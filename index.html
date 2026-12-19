@@ -39,6 +39,9 @@
     .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .muted { color: var(--muted); font-size: 12px; }
     .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
     .fab { position: fixed; bottom: 78px; right: 18px; background: var(--accent); color: #020617; border: none; border-radius: 50%; width: 54px; height: 54px; font-size: 28px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(16,185,129,.4); z-index: 15; }
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; }
     nav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 4px; position: relative; }
@@ -68,7 +71,17 @@
 
     <!-- SUMMARY TAB -->
     <div id="tab-summary" class="section active">
+      <div class="seg-bar">
+        <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
+        <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
+      </div>
+      <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
+        <label class="muted">Select Month</label>
+        <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
+      </div>
       <div id="kpi-container" class="kpi-grid"></div>
+      <h3 style="margin:12px 0 8px;font-size:15px;">Payment Received By (Total)</h3>
+      <div id="collectors-container"></div>
       <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
       <div id="slots-container"></div>
     </div>
@@ -111,6 +124,8 @@
         <button class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
       </div>
       <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+      <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Handled By</h3>
+      <div id="expense-handlers-container"></div>
       <div id="expenses-container"></div>
     </div>
 
@@ -161,6 +176,8 @@
             </select>
           </div>
         </div>
+        <label class="muted">Team A Fee (₹)</label>
+        <input type="number" id="ed-teamA-fee" placeholder="0">
 
         <div class="team-grid">
           <div>
@@ -174,10 +191,12 @@
             </select>
           </div>
         </div>
+        <label class="muted">Team B Fee (₹)</label>
+        <input type="number" id="ed-teamB-fee" placeholder="0">
 
         <div class="team-grid">
           <div>
-            <label class="muted">Ground Fee (₹)</label>
+            <label class="muted">Ground Fee Fallback (₹)</label>
             <input type="number" id="ed-fee" required>
           </div>
           <div>
@@ -236,6 +255,8 @@
             <select id="f-teamA-status"><option>Paid</option><option>Pending</option></select>
           </div>
         </div>
+        <label class="muted">Team A Fee (₹)</label>
+        <input type="number" id="f-teamA-fee" placeholder="e.g. 3250">
 
         <div class="team-grid">
           <div>
@@ -247,10 +268,12 @@
             <select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select>
           </div>
         </div>
+        <label class="muted">Team B Fee (₹)</label>
+        <input type="number" id="f-teamB-fee" placeholder="e.g. 3250">
 
         <div class="team-grid">
           <div>
-            <label class="muted">Ground Fee (₹)</label>
+            <label class="muted">Total Ground Fee (₹)</label>
             <input type="number" id="f-fee" required placeholder="6500">
           </div>
           <div>
@@ -282,7 +305,7 @@
         <input type="text" id="e-cat" placeholder="e.g. Grinder blade, Water, Balls" required>
         <label class="muted">Amount (₹)</label>
         <input type="number" id="e-amt" required placeholder="60">
-        <label class="muted">Paid By</label>
+        <label class="muted">Paid By / Handled By</label>
         <input type="text" id="e-by" placeholder="e.g. Rahul">
         <label class="muted">Notes</label>
         <input type="text" id="e-notes" placeholder="Optional details">
@@ -293,14 +316,18 @@
 
   <script>
     // ⬇️ REPLACE THIS ONE LINE WITH YOUR APPS SCRIPT /exec URL
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyIQ4DgWd_ekCvYXFZuhuNEn7CAbFGBGtNEUPNmIKsWrUGXAp5QWLxEqHeh1TQvej3r9g/exec';
+    const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [] };
+    let APP_DATA = {
+      matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [],
+      collectorTotals: {}, expenseByPerson: {}, monthwise: []
+    };
     let ACTIVE_MATCH_ID = null;
+    let SUMMARY_MODE = 'overall';
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
@@ -316,6 +343,15 @@
         body: JSON.stringify(body)
       });
       return await res.json();
+    }
+
+    function formatINR(num) {
+      return '₹' + (Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    function parseCurrencyNum(val) {
+      const n = Number(String(val || '0').replace(/[^0-9.-]/g, ''));
+      return isNaN(n) ? 0 : n;
     }
 
     function parseDateSafe(val) {
@@ -340,24 +376,13 @@
     function formatDisplayDate(val) {
       const d = parseDateSafe(val);
       if (!d) return String(val || '');
-      const day = String(d.getDate()).padStart(2, '0');
-      const mon = MONTHS[d.getMonth()];
-      const yr = d.getFullYear();
-      return `${day} ${mon} ${yr}`;
+      return `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
     }
 
     function toIsoDate(val) {
       const d = parseDateSafe(val);
       if (!d) return '';
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function parseCurrencyNum(val) {
-      const n = Number(String(val || '0').replace(/[^0-9.-]/g, ''));
-      return isNaN(n) ? 0 : n;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function autoFillDay() {
@@ -384,6 +409,14 @@
       btn.classList.add('active');
     }
 
+    function setSummaryMode(mode) {
+      SUMMARY_MODE = mode;
+      document.getElementById('mode-overall').classList.toggle('active', mode === 'overall');
+      document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise');
+      document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none';
+      renderSummary();
+    }
+
     function toggleModal(id, open) {
       document.getElementById(id).classList.toggle('open', open);
       if (open && id === 'match-modal') {
@@ -396,9 +429,7 @@
     }
 
     function handleBackdropClose(e, id) {
-      if (e.target && e.target.id === id) {
-        toggleModal(id, false);
-      }
+      if (e.target && e.target.id === id) toggleModal(id, false);
     }
 
     function clearDateFilter() {
@@ -438,145 +469,53 @@
       return 'na';
     }
 
-    function openMatchDetail(matchId, startEditing) {
-      ACTIVE_MATCH_ID = matchId;
-      renderMatchDetailModal(matchId, !!startEditing);
-      toggleModal('detail-modal', true);
-    }
+    function renderSummary() {
+      const months = APP_DATA.monthwise || [];
+      const sel = document.getElementById('month-select');
+      const prevVal = sel.value;
+      sel.innerHTML = months.map(m => `<option value="${m.month}">${m.month}</option>`).join('');
+      if (prevVal && months.some(m => m.month === prevVal)) sel.value = prevVal;
 
-    function renderMatchDetailModal(matchId, startEditing) {
-      const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
-      if (!m) return;
-
-      const dateLabel = formatDisplayDate(m['Date']);
-      const slot = m['Time Slot'] || '';
-      document.getElementById('detail-title').textContent = `${dateLabel}${slot ? ', ' + slot : ''}`;
-      document.getElementById('detail-subtitle').textContent = `${m['Match ID'] || ''} · ${m['Day'] || ''}`;
-
-      document.getElementById('detail-view').innerHTML = `
-        <div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'}</strong></div>
-        <div class="detail-row"><span class="muted">Team A Payment</span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span></div>
-        <div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'}</strong></div>
-        <div class="detail-row"><span class="muted">Team B Payment</span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span></div>
-        <div class="detail-row"><span class="muted">Ground Fee</span><strong>${m['Ground Fee'] || '₹0'}</strong></div>
-        <div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${m['Umpire Cost'] || '₹0'})</strong></div>
-        <div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${m['Net Total'] || '₹0'}</strong></div>
-        <div class="detail-row"><span class="muted">Received By</span><span>${m['Received By'] || '—'}</span></div>
-        <div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div>
-      `;
-
-      document.getElementById('ed-match-id').value = m['Match ID'] || '';
-      document.getElementById('ed-teamA').value = m['Team A'] || 'TBD';
-      document.getElementById('ed-teamA-status').value = m['Team A Status'] || 'Pending';
-      document.getElementById('ed-teamB').value = m['Team B'] || 'TBD';
-      document.getElementById('ed-teamB-status').value = m['Team B Status'] || 'N/A';
-      document.getElementById('ed-fee').value = parseCurrencyNum(m['Ground Fee']);
-      document.getElementById('ed-ump').value = parseCurrencyNum(m['Umpire Count']);
-      document.getElementById('ed-by').value = m['Received By'] || '';
-      document.getElementById('ed-rem').value = m['Remarks'] || '';
-
-      if (startEditing) enableMatchEditMode();
-      else cancelMatchEdit();
-    }
-
-    function enableMatchEditMode() {
-      document.getElementById('detail-view').style.display = 'none';
-      document.getElementById('edit-match-form').style.display = 'block';
-      document.getElementById('edit-pencil-btn').style.borderColor = 'var(--accent)';
-      document.getElementById('edit-pencil-btn').style.color = 'var(--accent)';
-    }
-
-    function cancelMatchEdit() {
-      document.getElementById('edit-match-form').style.display = 'none';
-      document.getElementById('detail-view').style.display = 'block';
-      document.getElementById('edit-pencil-btn').style.borderColor = 'var(--border)';
-      document.getElementById('edit-pencil-btn').style.color = 'var(--text)';
-    }
-
-    async function submitMatchEdit(e) {
-      e.preventDefault();
-      const btn = document.getElementById('save-edit-btn');
-      btn.textContent = 'Saving...';
-      btn.disabled = true;
-
-      const payload = {
-        matchId: document.getElementById('ed-match-id').value,
-        teamA: document.getElementById('ed-teamA').value,
-        teamAStatus: document.getElementById('ed-teamA-status').value,
-        teamB: document.getElementById('ed-teamB').value,
-        teamBStatus: document.getElementById('ed-teamB-status').value,
-        groundFee: document.getElementById('ed-fee').value,
-        umpireCount: document.getElementById('ed-ump').value,
-        receivedBy: document.getElementById('ed-by').value,
-        remarks: document.getElementById('ed-rem').value
-      };
-
-      try {
-        const res = await apiPost({ action: 'updateMatchDetails', payload });
-        btn.textContent = 'Save Changes';
-        btn.disabled = false;
-        if (!res || !res.ok) {
-          showBanner('Update failed: ' + (res && res.error ? res.error : 'Unknown error'), true);
-          return;
-        }
-        cancelMatchEdit();
-        showBanner(`Updated ${payload.matchId}. Syncing...`, false);
-        loadData();
-      } catch (err) {
-        btn.textContent = 'Save Changes';
-        btn.disabled = false;
-        showBanner('Update failed: ' + err.message, true);
+      if (SUMMARY_MODE === 'monthwise' && months.length) {
+        const chosen = months.find(m => m.month === sel.value) || months[0];
+        document.getElementById('kpi-container').innerHTML = `
+          <div class="card" style="margin:0;"><div class="kpi-label">Month Revenue</div><div class="kpi-val">${formatINR(chosen.revenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Month Umpire Cost</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.umpireCost)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Month Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Month Net</div><div class="kpi-val">${formatINR(chosen.net)}</div></div>
+        `;
+      } else {
+        const totalRev = months.reduce((acc, m) => acc + (m.revenue || 0), 0);
+        const totalExp = months.reduce((acc, m) => acc + (m.expenses || 0), 0);
+        const totalUmp = months.reduce((acc, m) => acc + (m.umpireCost || 0), 0);
+        const totalNet = months.reduce((acc, m) => acc + (m.net || 0), 0);
+        const sheetSummary = APP_DATA.summary || [];
+        document.getElementById('kpi-container').innerHTML = sheetSummary.length
+          ? sheetSummary.map(r => `
+              <div class="card" style="margin:0;">
+                <div class="kpi-label">${r['Category'] || ''}</div>
+                <div class="kpi-val">${r['Amount'] || ''}</div>
+              </div>`).join('')
+          : `
+              <div class="card" style="margin:0;"><div class="kpi-label">Overall Revenue</div><div class="kpi-val">${formatINR(totalRev)}</div></div>
+              <div class="card" style="margin:0;"><div class="kpi-label">Overall Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp + totalUmp)}</div></div>
+              <div class="card" style="margin:0;"><div class="kpi-label">Overall Net</div><div class="kpi-val">${formatINR(totalNet)}</div></div>
+            `;
       }
-    }
 
-    async function togglePayment(event, matchId, side, currentStatus, btnEl) {
-      if (event) event.stopPropagation();
-      const nextStatus = String(currentStatus || '').trim().toLowerCase() === 'paid' ? 'Pending' : 'Paid';
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = 'Updating...';
-      }
-      showBanner(`Updating ${matchId} Team ${side} to ${nextStatus}...`, false);
-
-      try {
-        const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus });
-        if (!res || !res.ok) {
-          if (btnEl) btnEl.disabled = false;
-          showBanner('Update failed: ' + (res && res.error ? res.error : 'Unknown error'), true);
-          return;
-        }
-        const match = (APP_DATA.matches || []).find(m => String(m['Match ID']).trim() === String(matchId).trim());
-        if (match) {
-          match[side === 'A' ? 'Team A Status' : 'Team B Status'] = res.status;
-        }
-        renderMatches();
-        renderDues();
-        showBanner(`${matchId} Team ${side} marked as ${res.status}.`, false);
-      } catch (err) {
-        if (btnEl) btnEl.disabled = false;
-        showBanner('Update failed: ' + err.message, true);
-      }
-    }
-
-    function renderTeamToggleButton(matchId, side, status) {
-      const isPaid = String(status || '').trim().toLowerCase() === 'paid';
-      const isNA = String(status || '').trim().toLowerCase() === 'n/a';
-      const displayStatus = isNA ? 'N/A' : (isPaid ? 'Paid' : 'Pending');
-      const nextLabel = isPaid ? 'Mark Pending' : 'Mark Paid';
-      if (isNA) return `<span class="badge na">N/A</span>`;
-      return `
-        <button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}"
-          onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">
-          ${displayStatus} · ${nextLabel}
-        </button>`;
+      const collectors = APP_DATA.collectorTotals || {};
+      const cKeys = Object.keys(collectors);
+      document.getElementById('collectors-container').innerHTML = cKeys.length
+        ? cKeys.map(k => `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${k}</strong>
+              <span class="kpi-val" style="margin:0;">${formatINR(collectors[k])}</span>
+            </div>`).join('')
+        : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
     function renderAll() {
-      document.getElementById('kpi-container').innerHTML = (APP_DATA.summary || []).map(r => `
-        <div class="card" style="margin:0;">
-          <div class="kpi-label">${r['Category'] || ''}</div>
-          <div class="kpi-val">${r['Amount'] || ''}</div>
-        </div>`).join('');
+      renderSummary();
 
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `
         <div class="card">
@@ -603,10 +542,133 @@
         </div>`).join('');
     }
 
+    function openMatchDetail(matchId, startEditing) {
+      ACTIVE_MATCH_ID = matchId;
+      renderMatchDetailModal(matchId, !!startEditing);
+      toggleModal('detail-modal', true);
+    }
+
+    function renderMatchDetailModal(matchId, startEditing) {
+      const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
+      if (!m) return;
+
+      const dateLabel = formatDisplayDate(m['Date']);
+      const slot = m['Time Slot'] || '';
+      const feeA = parseCurrencyNum(m['Team A Fee']);
+      const feeB = parseCurrencyNum(m['Team B Fee']);
+
+      document.getElementById('detail-title').textContent = `${dateLabel}${slot ? ', ' + slot : ''}`;
+      document.getElementById('detail-subtitle').textContent = `${m['Match ID'] || ''} · ${m['Day'] || ''}`;
+
+      document.getElementById('detail-view').innerHTML = `
+        <div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'} (${formatINR(feeA)})</strong></div>
+        <div class="detail-row"><span class="muted">Team A Payment</span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span></div>
+        <div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'} (${formatINR(feeB)})</strong></div>
+        <div class="detail-row"><span class="muted">Team B Payment</span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span></div>
+        <div class="detail-row"><span class="muted">Ground Fee</span><strong>${m['Ground Fee'] || '₹0'}</strong></div>
+        <div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${m['Umpire Cost'] || '₹0'})</strong></div>
+        <div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${m['Net Total'] || '₹0'}</strong></div>
+        <div class="detail-row"><span class="muted">Received By</span><span>${m['Received By'] || '—'}</span></div>
+        <div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div>
+      `;
+
+      document.getElementById('ed-match-id').value = m['Match ID'] || '';
+      document.getElementById('ed-teamA').value = m['Team A'] || 'TBD';
+      document.getElementById('ed-teamA-status').value = m['Team A Status'] || 'Pending';
+      document.getElementById('ed-teamA-fee').value = feeA || '';
+      document.getElementById('ed-teamB').value = m['Team B'] || 'TBD';
+      document.getElementById('ed-teamB-status').value = m['Team B Status'] || 'N/A';
+      document.getElementById('ed-teamB-fee').value = feeB || '';
+      document.getElementById('ed-fee').value = parseCurrencyNum(m['Ground Fee']);
+      document.getElementById('ed-ump').value = parseCurrencyNum(m['Umpire Count']);
+      document.getElementById('ed-by').value = m['Received By'] || '';
+      document.getElementById('ed-rem').value = m['Remarks'] || '';
+
+      if (startEditing) enableMatchEditMode();
+      else cancelMatchEdit();
+    }
+
+    function enableMatchEditMode() {
+      document.getElementById('detail-view').style.display = 'none';
+      document.getElementById('edit-match-form').style.display = 'block';
+      document.getElementById('edit-pencil-btn').style.borderColor = 'var(--accent)';
+      document.getElementById('edit-pencil-btn').style.color = 'var(--accent)';
+    }
+
+    function cancelMatchEdit() {
+      document.getElementById('edit-match-form').style.display = 'none';
+      document.getElementById('detail-view').style.display = 'block';
+      document.getElementById('edit-pencil-btn').style.borderColor = 'var(--border)';
+      document.getElementById('edit-pencil-btn').style.color = 'var(--text)';
+    }
+
+    async function submitMatchEdit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-edit-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+
+      const payload = {
+        matchId: document.getElementById('ed-match-id').value,
+        teamA: document.getElementById('ed-teamA').value,
+        teamAStatus: document.getElementById('ed-teamA-status').value,
+        teamAFee: document.getElementById('ed-teamA-fee').value,
+        teamB: document.getElementById('ed-teamB').value,
+        teamBStatus: document.getElementById('ed-teamB-status').value,
+        teamBFee: document.getElementById('ed-teamB-fee').value,
+        groundFee: document.getElementById('ed-fee').value,
+        umpireCount: document.getElementById('ed-ump').value,
+        receivedBy: document.getElementById('ed-by').value,
+        remarks: document.getElementById('ed-rem').value
+      };
+
+      try {
+        const res = await apiPost({ action: 'updateMatchDetails', payload });
+        btn.textContent = 'Save Changes'; btn.disabled = false;
+        if (!res || !res.ok) return showBanner('Update failed: ' + (res && res.error), true);
+        cancelMatchEdit();
+        showBanner(`Updated ${payload.matchId}. Syncing...`, false);
+        loadData();
+      } catch (err) {
+        btn.textContent = 'Save Changes'; btn.disabled = false;
+        showBanner('Update failed: ' + err.message, true);
+      }
+    }
+
+    async function togglePayment(event, matchId, side, currentStatus, btnEl) {
+      if (event) event.stopPropagation();
+      const nextStatus = String(currentStatus || '').trim().toLowerCase() === 'paid' ? 'Pending' : 'Paid';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Updating...'; }
+      showBanner(`Updating ${matchId} Team ${side} to ${nextStatus}...`, false);
+
+      try {
+        const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus });
+        if (!res || !res.ok) {
+          if (btnEl) btnEl.disabled = false;
+          return showBanner('Update failed: ' + (res && res.error), true);
+        }
+        loadData();
+      } catch (err) {
+        if (btnEl) btnEl.disabled = false;
+        showBanner('Update failed: ' + err.message, true);
+      }
+    }
+
+    function renderTeamToggleButton(matchId, side, status) {
+      const isPaid = String(status || '').trim().toLowerCase() === 'paid';
+      const isNA = String(status || '').trim().toLowerCase() === 'n/a';
+      const displayStatus = isNA ? 'N/A' : (isPaid ? 'Paid' : 'Pending');
+      const nextLabel = isPaid ? 'Mark Pending' : 'Mark Paid';
+      if (isNA) return `<span class="badge na">N/A</span>`;
+      return `
+        <button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}"
+          onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">
+          ${displayStatus} · ${nextLabel}
+        </button>`;
+    }
+
     function renderMatches() {
       const from = document.getElementById('filter-from').value;
       const to = document.getElementById('filter-to').value;
-
       const list = (APP_DATA.matches || []).slice().reverse().filter(m => {
         const iso = toIsoDate(m['Date']);
         if (from && iso && iso < from) return false;
@@ -617,12 +679,10 @@
       document.getElementById('matches-container').innerHTML = list.length
         ? list.map(m => {
             const matchId = m['Match ID'] || '';
-            const teamA = m['Team A'] || 'TBD';
-            const teamB = m['Team B'] || 'TBD';
-            const statusA = m['Team A Status'] || 'Pending';
-            const statusB = m['Team B Status'] || 'N/A';
-            const slot = m['Time Slot'] || '';
+            const feeA = parseCurrencyNum(m['Team A Fee']);
+            const feeB = parseCurrencyNum(m['Team B Fee']);
             const dateLabel = formatDisplayDate(m['Date']);
+            const slot = m['Time Slot'] || '';
             return `
               <div class="card clickable" onclick="openMatchDetail('${matchId}', false)">
                 <div class="row-top">
@@ -631,14 +691,14 @@
                 </div>
                 <div class="team-grid">
                   <div class="team-box">
-                    <div class="muted">Team A</div>
-                    <div style="font-weight:600;margin:3px 0;">${teamA}</div>
-                    ${renderTeamToggleButton(matchId, 'A', statusA)}
+                    <div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div>
+                    <div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>
+                    ${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}
                   </div>
                   <div class="team-box">
-                    <div class="muted">Team B</div>
-                    <div style="font-weight:600;margin:3px 0;">${teamB}</div>
-                    ${renderTeamToggleButton(matchId, 'B', statusB)}
+                    <div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div>
+                    <div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>
+                    ${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}
                   </div>
                 </div>
                 <div class="muted">Fee: ${m['Ground Fee'] || '₹0'} · Umpire: ${m['Umpire Cost'] || '₹0'} · <strong>Net: ${m['Net Total'] || '₹0'}</strong></div>
@@ -659,14 +719,16 @@
           dues.push({
             matchId, side: 'A', team: m['Team A'] || 'TBD',
             status: m['Team A Status'] || 'Pending', dateLabel, slot,
-            fee: m['Ground Fee'] || '₹0', receivedBy: m['Received By'] || ''
+            fee: parseCurrencyNum(m['Team A Fee']) || parseCurrencyNum(m['Ground Fee']),
+            receivedBy: m['Received By'] || ''
           });
         }
         if (isUnpaidStatus(m['Team B Status'])) {
           dues.push({
             matchId, side: 'B', team: m['Team B'] || 'TBD',
             status: m['Team B Status'] || 'Pending', dateLabel, slot,
-            fee: m['Ground Fee'] || '₹0', receivedBy: m['Received By'] || ''
+            fee: parseCurrencyNum(m['Team B Fee']) || parseCurrencyNum(m['Ground Fee']),
+            receivedBy: m['Received By'] || ''
           });
         }
       });
@@ -685,7 +747,7 @@
                 <strong>${d.team}</strong>
                 <span class="muted">${d.dateLabel}${d.slot ? ', ' + d.slot : ''}</span>
               </div>
-              <div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Ground Fee: ${d.fee}${d.receivedBy ? ' · Collector: ' + d.receivedBy : ''}</div>
+              <div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: ${formatINR(d.fee)}${d.receivedBy ? ' · Collector: ' + d.receivedBy : ''}</div>
               ${renderTeamToggleButton(d.matchId, d.side, d.status)}
             </div>`).join('')
         : '<div class="card muted">All logged teams are marked Paid.</div>';
@@ -706,19 +768,13 @@
           const teams = [match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved';
           return `
             <div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)">
-              <div class="row-top">
-                <strong>${formatDisplayDate(selDate)}, ${slot}</strong>
-                <span class="badge booked">Booked</span>
-              </div>
+              <div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge booked">Booked</span></div>
               <div class="muted">${teams}</div>
             </div>`;
         }
         return `
           <div class="card">
-            <div class="row-top">
-              <strong>${formatDisplayDate(selDate)}, ${slot}</strong>
-              <span class="badge vacant">Vacant</span>
-            </div>
+            <div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div>
             <div class="muted">Available for booking</div>
           </div>`;
       }).join('');
@@ -730,7 +786,17 @@
       exps.forEach(e => total += parseCurrencyNum(e['Amount']));
       document.getElementById('expenses-total').innerHTML = `
         <span class="kpi-label">Total Logged Expenses</span>
-        <span class="kpi-val" style="color:var(--warn);margin:0;">₹${total.toLocaleString('en-IN')}</span>`;
+        <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(total)}</span>`;
+
+      const handlers = APP_DATA.expenseByPerson || {};
+      const hKeys = Object.keys(handlers);
+      document.getElementById('expense-handlers-container').innerHTML = hKeys.length
+        ? hKeys.map(k => `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${k}</strong>
+              <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(handlers[k])}</span>
+            </div>`).join('')
+        : '';
 
       document.getElementById('expenses-container').innerHTML = exps.length
         ? exps.slice().reverse().map(e => `
@@ -739,7 +805,7 @@
                 <strong>${e['Category'] || ''}</strong>
                 <strong style="color:var(--warn);">${e['Amount'] || '₹0'}</strong>
               </div>
-              <div class="muted">${formatDisplayDate(e['Date'])} · Paid by: ${e['Paid By'] || '—'}</div>
+              <div class="muted">${formatDisplayDate(e['Date'])} · Handled by: ${e['Paid By'] || '—'}</div>
               ${e['Notes'] ? `<div class="muted" style="margin-top:4px;">${e['Notes']}</div>` : ''}
             </div>`).join('')
         : '<div class="card muted">No daily expenses logged yet.</div>';
@@ -755,8 +821,10 @@
         slot: document.getElementById('f-slot').value,
         teamA: document.getElementById('f-teamA').value,
         teamAStatus: document.getElementById('f-teamA-status').value,
+        teamAFee: document.getElementById('f-teamA-fee').value,
         teamB: document.getElementById('f-teamB').value,
         teamBStatus: document.getElementById('f-teamB-status').value,
+        teamBFee: document.getElementById('f-teamB-fee').value,
         groundFee: document.getElementById('f-fee').value,
         umpireCount: document.getElementById('f-ump').value,
         receivedBy: document.getElementById('f-by').value,
