@@ -68,7 +68,9 @@
     .nav-pill { background: var(--warn); color: #020617; border-radius: 99px; padding: 1px 5px; font-size: 10px; margin-left: 3px; font-weight: 700; }
     input, select { width: 100%; padding: 9px 10px; margin: 4px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
     .btn { width: 100%; padding: 12px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-sm { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
+    .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; }
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 25; align-items: center; justify-content: center; padding: 14px; }
@@ -138,7 +140,7 @@
         <div id="vacant-container"></div>
       </div>
 
-      <!-- DAILY EXPENSES TAB -->
+      <!-- DAILY EXPENSES TAB (excludes match refreshments) -->
       <div id="tab-expenses" class="section">
         <div class="row-top">
           <h3 style="margin:0;font-size:15px;">Daily Expenses</h3>
@@ -156,6 +158,12 @@
       </div>
     </div>
   </div>
+
+  <datalist id="team-suggestions"></datalist>
+  <datalist id="collector-suggestions">
+    <option value="Raj"></option>
+    <option value="Rahul"></option>
+  </datalist>
 
   <button class="fab" onclick="toggleModal('match-modal', true)">+</button>
 
@@ -187,29 +195,40 @@
       <form id="edit-match-form" onsubmit="submitMatchEdit(event)" style="display:none;margin-top:8px;">
         <input type="hidden" id="ed-match-id">
         <div class="team-grid">
-          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" required></div>
+          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" list="team-suggestions" required></div>
           <div><label class="muted">Team A Status</label><select id="ed-teamA-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0">
+        <div class="team-grid">
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0"></div>
+          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions" placeholder="Raj / Rahul"></div>
+        </div>
 
         <div class="team-grid">
-          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB"></div>
+          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB" list="team-suggestions"></div>
           <div><label class="muted">Team B Status</label><select id="ed-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0">
+        <div class="team-grid">
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0"></div>
+          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions" placeholder="Raj / Rahul"></div>
+        </div>
 
         <div class="team-grid">
           <div><label class="muted">Ground Fee Fallback (₹)</label><input type="number" id="ed-fee" required></div>
           <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="ed-ump" min="0" max="6" required></div>
         </div>
 
-        <label class="muted">Received By</label><input type="text" id="ed-by" placeholder="e.g. Rahul">
+        <div class="team-grid">
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="ed-ref-detail" placeholder="e.g. Water, Bananas"></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="ed-ref-amt" min="0" placeholder="0"></div>
+        </div>
+
         <label class="muted">Remarks</label><input type="text" id="ed-rem" placeholder="Optional notes">
 
         <div style="display:flex;gap:8px;margin-top:4px;">
           <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="cancelMatchEdit()">Cancel</button>
           <button type="submit" class="btn" id="save-edit-btn" style="flex:2;">Save Changes</button>
         </div>
+        <button type="button" class="btn-danger" id="delete-slot-modal-btn" style="margin-top:10px;" onclick="deleteSlot(document.getElementById('ed-match-id').value)">Delete Slot</button>
       </form>
     </div>
   </div>
@@ -228,20 +247,29 @@
           <div><label class="muted">Time Slot</label><select id="f-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" placeholder="e.g. Zodiac" required></div>
+          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" placeholder="Type to search past teams..." required></div>
           <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option>Paid</option><option>Pending</option></select></div>
         </div>
-        <label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" placeholder="e.g. 3250">
         <div class="team-grid">
-          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" placeholder="e.g. Virat's Team"></div>
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" placeholder="e.g. 3250"></div>
+          <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions" placeholder="Type to search past teams..."></div>
           <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" placeholder="e.g. 3250">
+        <div class="team-grid">
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" placeholder="e.g. 3250"></div>
+          <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+        </div>
         <div class="team-grid">
           <div><label class="muted">Total Ground Fee (₹)</label><input type="number" id="f-fee" required placeholder="6500"></div>
           <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4"></div>
         </div>
-        <label class="muted">Received By</label><input type="text" id="f-by" placeholder="e.g. Rahul">
+        <div class="team-grid">
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="f-ref-detail" placeholder="e.g. Water, Tea, Snacks"></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="f-ref-amt" min="0" placeholder="0"></div>
+        </div>
         <label class="muted">Remarks</label><input type="text" id="f-rem" placeholder="Optional notes">
         <button type="submit" class="btn" id="save-match-btn">Save Booking</button>
       </form>
@@ -259,7 +287,7 @@
         <label class="muted">Date</label><input type="date" id="e-date" required>
         <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Grinder blade, Water, Balls" required>
         <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required placeholder="60">
-        <label class="muted">Paid By / Handled By</label><input type="text" id="e-by" placeholder="e.g. Rahul">
+        <label class="muted">Paid By / Handled By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul">
         <label class="muted">Notes</label><input type="text" id="e-notes" placeholder="Optional details">
         <button type="submit" class="btn" id="save-exp-btn">Save Expense</button>
       </form>
@@ -281,7 +309,7 @@
         <label class="muted">Date</label><input type="date" id="ee-date" required>
         <label class="muted">Category</label><input type="text" id="ee-cat" required>
         <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required>
-        <label class="muted">Paid By / Handled By</label><input type="text" id="ee-by">
+        <label class="muted">Paid By / Handled By</label><input type="text" id="ee-by" list="collector-suggestions">
         <label class="muted">Notes</label><input type="text" id="ee-notes">
         <button type="submit" class="btn" id="save-edit-exp-btn">Save Expense Changes</button>
       </form>
@@ -494,6 +522,7 @@
     function toggleModal(id, open) {
       document.getElementById(id).classList.toggle('open', open);
       if (open && id === 'match-modal') {
+        syncTeamSuggestions();
         const today = new Date().toISOString().split('T')[0];
         if (!document.getElementById('f-date').value) {
           document.getElementById('f-date').value = today;
@@ -543,6 +572,21 @@
       return 'na';
     }
 
+    function getCollectorLabel(m) {
+      const a = String(m['Team A Collector'] || '').trim();
+      const b = String(m['Team B Collector'] || '').trim();
+      const fallback = String(m['Received By'] || '').trim();
+      if (a && b && a.toLowerCase() !== b.toLowerCase()) return `A: ${a} · B: ${b}`;
+      return a || b || fallback || '';
+    }
+
+    function syncTeamSuggestions() {
+      const dl = document.getElementById('team-suggestions');
+      if (!dl) return;
+      const names = getMergedTeams().map(t => t['Team Name']);
+      dl.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+
     function renderSummary() {
       const months = APP_DATA.monthwise || [];
       const sel = document.getElementById('month-select');
@@ -552,23 +596,25 @@
 
       if (SUMMARY_MODE === 'monthwise' && months.length) {
         const chosen = months.find(m => m.month === sel.value) || months[0];
+        const matchExp = (chosen.umpireCost || 0) + (chosen.refreshments || 0);
         document.getElementById('kpi-container').innerHTML = `
           <div class="card" style="margin:0;"><div class="kpi-label">Month Revenue</div><div class="kpi-val">${formatINR(chosen.revenue)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Month Umpire Cost</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.umpireCost)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Month Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Match Exp (Ump + Ref)</div><div class="kpi-val" style="color:var(--warn);">${formatINR(matchExp)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Daily Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
           <div class="card" style="margin:0;"><div class="kpi-label">Month Net</div><div class="kpi-val">${formatINR(chosen.net)}</div></div>
         `;
       } else {
         const totalRev = months.reduce((acc, m) => acc + (m.revenue || 0), 0);
         const totalExp = months.reduce((acc, m) => acc + (m.expenses || 0), 0);
         const totalUmp = months.reduce((acc, m) => acc + (m.umpireCost || 0), 0);
+        const totalRef = months.reduce((acc, m) => acc + (m.refreshments || 0), 0);
         const totalNet = months.reduce((acc, m) => acc + (m.net || 0), 0);
         const sheetSummary = APP_DATA.summary || [];
         document.getElementById('kpi-container').innerHTML = sheetSummary.length
           ? sheetSummary.map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('')
           : `
               <div class="card" style="margin:0;"><div class="kpi-label">Overall Revenue</div><div class="kpi-val">${formatINR(totalRev)}</div></div>
-              <div class="card" style="margin:0;"><div class="kpi-label">Overall Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp + totalUmp)}</div></div>
+              <div class="card" style="margin:0;"><div class="kpi-label">Overall Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp + totalUmp + totalRef)}</div></div>
               <div class="card" style="margin:0;"><div class="kpi-label">Overall Net</div><div class="kpi-val">${formatINR(totalNet)}</div></div>
             `;
       }
@@ -714,6 +760,7 @@
     }
 
     function renderAll() {
+      syncTeamSuggestions();
       renderSummary();
 
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `
@@ -731,6 +778,7 @@
 
     function openMatchDetail(matchId, startEditing) {
       ACTIVE_MATCH_ID = matchId;
+      syncTeamSuggestions();
       renderMatchDetailModal(matchId, !!startEditing);
       toggleModal('detail-modal', true);
     }
@@ -742,32 +790,42 @@
       const slot = m['Time Slot'] || '';
       const feeA = parseCurrencyNum(m['Team A Fee']);
       const feeB = parseCurrencyNum(m['Team B Fee']);
+      const refAmt = parseCurrencyNum(m['Refreshment Amount']);
+      const refDetail = String(m['Refreshment Detail'] || '').trim();
+      const byA = String(m['Team A Collector'] || m['Received By'] || '').trim();
+      const byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
 
       document.getElementById('detail-title').textContent = `${dateLabel}${slot ? ', ' + slot : ''}`;
       document.getElementById('detail-subtitle').textContent = `${m['Match ID'] || ''} · ${m['Day'] || ''}`;
 
       document.getElementById('detail-view').innerHTML = `
         <div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'} (${formatINR(feeA)})</strong></div>
-        <div class="detail-row"><span class="muted">Team A Payment</span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span></div>
+        <div class="detail-row"><span class="muted">Team A Payment</span><span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span>${byA ? ' · ' + byA : ''}</span></div>
         <div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'} (${formatINR(feeB)})</strong></div>
-        <div class="detail-row"><span class="muted">Team B Payment</span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span></div>
+        <div class="detail-row"><span class="muted">Team B Payment</span><span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span>${byB ? ' · ' + byB : ''}</span></div>
         <div class="detail-row"><span class="muted">Ground Fee</span><strong>${m['Ground Fee'] || '₹0'}</strong></div>
         <div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${m['Umpire Cost'] || '₹0'})</strong></div>
+        <div class="detail-row"><span class="muted">Refreshment Expense</span><strong style="color:var(--warn);">${formatINR(refAmt)}${refDetail ? ' · ' + refDetail : ''}</strong></div>
         <div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${m['Net Total'] || '₹0'}</strong></div>
-        <div class="detail-row"><span class="muted">Received By</span><span>${m['Received By'] || '—'}</span></div>
         <div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-danger" onclick="deleteSlot('${m['Match ID'] || ''}')">Delete Slot</button>
+        </div>
       `;
 
       document.getElementById('ed-match-id').value = m['Match ID'] || '';
       document.getElementById('ed-teamA').value = m['Team A'] || 'TBD';
       document.getElementById('ed-teamA-status').value = m['Team A Status'] || 'Pending';
       document.getElementById('ed-teamA-fee').value = feeA || '';
+      document.getElementById('ed-by-a').value = byA;
       document.getElementById('ed-teamB').value = m['Team B'] || 'TBD';
       document.getElementById('ed-teamB-status').value = m['Team B Status'] || 'N/A';
       document.getElementById('ed-teamB-fee').value = feeB || '';
+      document.getElementById('ed-by-b').value = byB;
       document.getElementById('ed-fee').value = parseCurrencyNum(m['Ground Fee']);
       document.getElementById('ed-ump').value = parseCurrencyNum(m['Umpire Count']);
-      document.getElementById('ed-by').value = m['Received By'] || '';
+      document.getElementById('ed-ref-detail').value = refDetail;
+      document.getElementById('ed-ref-amt').value = refAmt || '';
       document.getElementById('ed-rem').value = m['Remarks'] || '';
 
       if (startEditing) enableMatchEditMode();
@@ -788,21 +846,44 @@
       document.getElementById('edit-pencil-btn').style.color = 'var(--text)';
     }
 
+    async function deleteSlot(matchId) {
+      if (!matchId) return;
+      if (!confirm(`Delete slot ${matchId}? This removes the match row from Google Sheets.`)) return;
+      try {
+        const res = await apiPost({ action: 'deleteMatch', matchId });
+        if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
+        if (ACTIVE_MATCH_ID === matchId) {
+          ACTIVE_MATCH_ID = null;
+          toggleModal('detail-modal', false);
+        }
+        showBanner(`Deleted ${matchId}. Syncing...`, false);
+        loadData();
+      } catch (err) {
+        showBanner('Delete failed: ' + err.message, true);
+      }
+    }
+
     async function submitMatchEdit(e) {
       e.preventDefault();
       const btn = document.getElementById('save-edit-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
+      const byA = document.getElementById('ed-by-a').value.trim();
+      const byB = document.getElementById('ed-by-b').value.trim();
       const payload = {
         matchId: document.getElementById('ed-match-id').value,
         teamA: document.getElementById('ed-teamA').value,
         teamAStatus: document.getElementById('ed-teamA-status').value,
         teamAFee: document.getElementById('ed-teamA-fee').value,
+        teamACollector: byA,
         teamB: document.getElementById('ed-teamB').value,
         teamBStatus: document.getElementById('ed-teamB-status').value,
         teamBFee: document.getElementById('ed-teamB-fee').value,
+        teamBCollector: byB,
         groundFee: document.getElementById('ed-fee').value,
         umpireCount: document.getElementById('ed-ump').value,
-        receivedBy: document.getElementById('ed-by').value,
+        refreshmentDetail: document.getElementById('ed-ref-detail').value,
+        refreshmentAmount: document.getElementById('ed-ref-amt').value,
+        receivedBy: [byA, byB].filter(Boolean).join(' / '),
         remarks: document.getElementById('ed-rem').value
       };
       try {
@@ -858,17 +939,37 @@
             const matchId = m['Match ID'] || '';
             const feeA = parseCurrencyNum(m['Team A Fee']);
             const feeB = parseCurrencyNum(m['Team B Fee']);
+            const refAmt = parseCurrencyNum(m['Refreshment Amount']);
+            const refDetail = String(m['Refreshment Detail'] || '').trim();
+            const byA = String(m['Team A Collector'] || m['Received By'] || '').trim();
+            const byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
             const dateLabel = formatDisplayDate(m['Date']);
             const slot = m['Time Slot'] || '';
             return `
               <div class="card clickable" onclick="openMatchDetail('${matchId}', false)">
-                <div class="row-top"><strong>${dateLabel}${slot ? ', ' + slot : ''}</strong><span class="muted">${m['Day'] || ''} · ✎</span></div>
+                <div class="row-top">
+                  <strong>${dateLabel}${slot ? ', ' + slot : ''}</strong>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="muted">${m['Day'] || ''} · ✎</span>
+                    <button type="button" class="btn-danger-sm" onclick="event.stopPropagation();deleteSlot('${matchId}')">Delete Slot</button>
+                  </div>
+                </div>
                 <div class="team-grid">
-                  <div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}</div>
-                  <div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}</div>
+                  <div class="team-box">
+                    <div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div>
+                    <div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>
+                    ${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}
+                    ${byA ? `<div class="muted" style="margin-top:4px;">By: ${byA}</div>` : ''}
+                  </div>
+                  <div class="team-box">
+                    <div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div>
+                    <div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>
+                    ${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}
+                    ${byB ? `<div class="muted" style="margin-top:4px;">By: ${byB}</div>` : ''}
+                  </div>
                 </div>
                 <div class="muted">Fee: ${m['Ground Fee'] || '₹0'} · Umpire: ${m['Umpire Cost'] || '₹0'} · <strong>Net: ${m['Net Total'] || '₹0'}</strong></div>
-                ${m['Received By'] ? `<div class="muted" style="margin-top:4px;">Received by: ${m['Received By']}</div>` : ''}
+                ${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''}</div>` : ''}
                 ${m['Remarks'] ? `<div class="muted" style="margin-top:4px;">Note: ${m['Remarks']}</div>` : ''}
               </div>`;
           }).join('')
@@ -881,11 +982,13 @@
         const matchId = m['Match ID'] || '';
         const dateLabel = formatDisplayDate(m['Date']);
         const slot = m['Time Slot'] || '';
+        const byA = String(m['Team A Collector'] || m['Received By'] || '').trim();
+        const byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
         if (isUnpaidStatus(m['Team A Status'])) {
-          dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team A Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: m['Received By'] || '' });
+          dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team A Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: byA });
         }
         if (isUnpaidStatus(m['Team B Status'])) {
-          dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team B Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: m['Received By'] || '' });
+          dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team B Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: byB });
         }
       });
       const pill = document.getElementById('dues-count-pill');
@@ -912,7 +1015,17 @@
         const match = dayMatches.find(m => m['Time Slot'] === slot);
         if (match) {
           const teams = [match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved';
-          return `<div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${teams}</div></div>`;
+          return `
+            <div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)">
+              <div class="row-top">
+                <strong>${formatDisplayDate(selDate)}, ${slot}</strong>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="badge booked">Booked</span>
+                  <button type="button" class="btn-danger-sm" onclick="event.stopPropagation();deleteSlot('${match['Match ID']}')">Delete Slot</button>
+                </div>
+              </div>
+              <div class="muted">${teams}</div>
+            </div>`;
         }
         return `<div class="card"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
       }).join('');
@@ -923,7 +1036,7 @@
       let total = 0;
       exps.forEach(e => { total += parseCurrencyNum(e['Amount']); });
       document.getElementById('expenses-total').innerHTML = `
-        <div><div class="kpi-label">Total Logged Expenses</div><div class="muted">${exps.length} item${exps.length === 1 ? '' : 's'}</div></div>
+        <div><div class="kpi-label">Total Logged Expenses</div><div class="muted">${exps.length} item${exps.length === 1 ? '' : 's'} · Match refreshments stay in Matches</div></div>
         <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(total)}</span>`;
 
       const sortedHandlers = Object.entries(APP_DATA.expenseByPerson || {}).sort((a, b) => b[1] - a[1]);
@@ -957,12 +1070,26 @@
       e.preventDefault();
       const btn = document.getElementById('save-match-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
+      const byA = document.getElementById('f-by-a').value.trim();
+      const byB = document.getElementById('f-by-b').value.trim();
       const payload = {
-        date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value,
-        teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value,
-        teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value,
-        groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value,
-        receivedBy: document.getElementById('f-by').value, remarks: document.getElementById('f-rem').value
+        date: document.getElementById('f-date').value,
+        day: document.getElementById('f-day').value,
+        slot: document.getElementById('f-slot').value,
+        teamA: document.getElementById('f-teamA').value,
+        teamAStatus: document.getElementById('f-teamA-status').value,
+        teamAFee: document.getElementById('f-teamA-fee').value,
+        teamACollector: byA,
+        teamB: document.getElementById('f-teamB').value,
+        teamBStatus: document.getElementById('f-teamB-status').value,
+        teamBFee: document.getElementById('f-teamB-fee').value,
+        teamBCollector: byB,
+        groundFee: document.getElementById('f-fee').value,
+        umpireCount: document.getElementById('f-ump').value,
+        refreshmentDetail: document.getElementById('f-ref-detail').value,
+        refreshmentAmount: document.getElementById('f-ref-amt').value,
+        receivedBy: [byA, byB].filter(Boolean).join(' / '),
+        remarks: document.getElementById('f-rem').value
       };
       try {
         const res = await apiPost({ action: 'addMatch', payload });
