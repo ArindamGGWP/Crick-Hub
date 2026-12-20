@@ -13,29 +13,34 @@
       --warn: #f59e0b; --danger: #ef4444; --info: #38bdf8;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; }
-    header { padding: 14px 18px; background: #020617; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; overflow-x: hidden; }
+    header { padding: 12px 16px; background: #020617; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .container { padding: 14px; max-width: 780px; margin: 0 auto; min-height: 75vh; touch-action: pan-y; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
+    .container { padding: 14px; max-width: 780px; margin: 0 auto; min-height: 75vh; }
     .swipe-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
-    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .22s ease, background .22s ease; }
-    .swipe-dot.active { width: 18px; background: var(--accent); }
-    .swipe-track { overflow: hidden; width: 100%; }
-    .section { display: none; will-change: transform, opacity; }
-    .section.active { display: block; }
-    @keyframes slideFromRight {
-      from { opacity: 0.35; transform: translate3d(28px, 0, 0); }
-      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .24s cubic-bezier(0.22, 1, 0.36, 1), background .24s ease; }
+    .swipe-dot.active { width: 20px; background: var(--accent); }
+    .swipe-viewport { overflow: hidden; width: 100%; touch-action: pan-y; position: relative; }
+    .swipe-track {
+      display: flex;
+      width: 600%;
+      transform: translate3d(0%, 0, 0);
+      transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      align-items: flex-start;
     }
-    @keyframes slideFromLeft {
-      from { opacity: 0.35; transform: translate3d(-28px, 0, 0); }
-      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    .section {
+      flex: 0 0 16.666667%;
+      width: 16.666667%;
+      padding-right: 2px;
+      contain: layout style;
     }
-    .section.anim-next { animation: slideFromRight .24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .section.anim-prev { animation: slideFromLeft .24s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .1s ease; }
+    .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
     .card.clickable:hover { border-color: var(--accent); }
     .card.clickable:active { transform: scale(0.99); }
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
@@ -57,7 +62,10 @@
     .handler-chip strong { color: var(--warn); }
     .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
-    .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .q-chip.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
     .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
@@ -79,82 +87,126 @@
     .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .detail-row:last-child { border-bottom: none; }
     .status-banner { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
+    .check-inline input { width: auto; margin: 0; }
+    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; }
+    #login-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    #login-screen.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 380px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+    }
+    .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
   </style>
 </head>
 <body>
+  <!-- LOGIN GATE -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h2 style="margin:0 0 4px;">Crick Hub</h2>
+      <div class="muted" style="margin-bottom:14px;">Authorized access only · Arindam, Rahul, Raj</div>
+      <form id="login-form" onsubmit="submitLogin(event)">
+        <label class="muted">User ID</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="arindam / rahul / raj" required>
+        <label class="muted">Password</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
+        <div id="login-error" class="err-text"></div>
+        <button type="submit" class="btn" id="login-btn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
   <header>
     <h1>Crick Hub</h1>
-    <button class="btn-sm" onclick="loadData()">Sync</button>
+    <div class="header-right">
+      <span id="user-badge" class="user-pill" style="display:none;"></span>
+      <span id="last-synced" class="sync-time">Not synced</span>
+      <button class="btn-sm" onclick="loadData()">Sync</button>
+      <button class="btn-sm" onclick="logout()">Logout</button>
+    </div>
   </header>
 
   <div class="container" id="swipe-container">
     <div id="status-banner" class="status-banner"></div>
     <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
 
-    <div class="swipe-track" id="swipe-track">
-      <!-- SUMMARY TAB -->
-      <div id="tab-summary" class="section active">
-        <div class="seg-bar">
-          <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
-          <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
-        </div>
-        <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
-          <label class="muted">Select Month</label>
-          <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
-        </div>
-        <div id="kpi-container" class="kpi-grid"></div>
-        <h3 style="margin:12px 0 8px;font-size:15px;">Payment Received By (Total)</h3>
-        <div id="collectors-container"></div>
-        <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
-        <div id="slots-container"></div>
-      </div>
-
-      <!-- MATCHES TAB -->
-      <div id="tab-matches" class="section">
-        <div class="filter-bar">
-          <div>
-            <label class="muted">From Date</label>
-            <input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;">
+    <div class="swipe-viewport" id="swipe-viewport">
+      <div class="swipe-track" id="swipe-track">
+        <!-- SUMMARY TAB -->
+        <div id="tab-summary" class="section">
+          <div class="seg-bar">
+            <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
+            <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
           </div>
-          <div>
-            <label class="muted">To Date</label>
-            <input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;">
+          <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
+            <label class="muted">Select Month</label>
+            <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
           </div>
-          <button class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;">Clear</button>
+          <div id="kpi-container" class="kpi-grid"></div>
+          <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement (Raj vs. Rahul)</h3>
+          <div id="collectors-container"></div>
+          <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
+          <div id="slots-container"></div>
         </div>
-        <div id="matches-container"></div>
-      </div>
 
-      <!-- DUES / UNPAID TAB -->
-      <div id="tab-dues" class="section">
-        <div id="dues-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
-        <div id="dues-container"></div>
-      </div>
-
-      <!-- VACANT SLOTS TAB -->
-      <div id="tab-vacant" class="section">
-        <div class="card">
-          <label class="muted">Select Date to Check Vacant Slots</label>
-          <input type="date" id="vacant-date" onchange="renderVacant()" style="margin-bottom:4px;">
+        <!-- MATCHES TAB -->
+        <div id="tab-matches" class="section">
+          <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
+          <div class="filter-bar">
+            <div>
+              <label class="muted">From Date</label>
+              <input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="muted">To Date</label>
+              <input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;">
+            </div>
+            <button class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;">Clear</button>
+          </div>
+          <div class="quick-filters">
+            <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
+            <button type="button" class="q-chip" data-q="unpaid" onclick="setMatchFilter('unpaid', this)">Unpaid</button>
+            <button type="button" class="q-chip" data-q="refreshment" onclick="setMatchFilter('refreshment', this)">Has Refreshment</button>
+          </div>
+          <div id="matches-container"></div>
         </div>
-        <div id="vacant-container"></div>
-      </div>
 
-      <!-- DAILY EXPENSES TAB (excludes match refreshments) -->
-      <div id="tab-expenses" class="section">
-        <div class="row-top">
-          <h3 style="margin:0;font-size:15px;">Daily Expenses</h3>
-          <button class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+        <!-- DUES / UNPAID TAB -->
+        <div id="tab-dues" class="section">
+          <div id="dues-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+          <div id="dues-container"></div>
         </div>
-        <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
-        <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Handled By</h3>
-        <div id="expense-handlers-container"></div>
-        <div id="expenses-container"></div>
-      </div>
 
-      <!-- TEAMS TAB -->
-      <div id="tab-teams" class="section">
-        <div id="teams-container"></div>
+        <!-- VACANT SLOTS TAB -->
+        <div id="tab-vacant" class="section">
+          <div class="card">
+            <label class="muted">Select Date to Check Vacant Slots</label>
+            <input type="date" id="vacant-date" onchange="renderVacant()" style="margin-bottom:4px;">
+          </div>
+          <div id="vacant-container"></div>
+        </div>
+
+        <!-- DAILY EXPENSES TAB (excludes match refreshments) -->
+        <div id="tab-expenses" class="section">
+          <div class="row-top">
+            <h3 style="margin:0;font-size:15px;">Daily Expenses</h3>
+            <button class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+          </div>
+          <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+          <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Handled By</h3>
+          <div id="expense-handlers-container"></div>
+          <div id="expenses-container"></div>
+        </div>
+
+        <!-- TEAMS TAB -->
+        <div id="tab-teams" class="section">
+          <div id="teams-container"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -241,11 +293,15 @@
         <button class="btn-sm" onclick="toggleModal('match-modal', false)">X</button>
       </div>
       <form id="match-form" onsubmit="submitMatch(event)">
-        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay()">
+        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();">
         <div class="team-grid">
           <div><label class="muted">Day</label><select id="f-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
-          <div><label class="muted">Time Slot</label><select id="f-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
+          <div><label class="muted">Time Slot</label><select id="f-slot" onchange="checkDoubleBooking()"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
         </div>
+        <div id="double-book-warn" class="warn-box"></div>
+        <label id="double-book-override-wrap" class="check-inline" style="display:none;">
+          <input type="checkbox" id="f-override-booking"> Book anyway (override double-booking warning)
+        </label>
         <div class="team-grid">
           <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" placeholder="Type to search past teams..." required></div>
           <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option>Paid</option><option>Pending</option></select></div>
@@ -339,7 +395,9 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw_PxIVvzVerdTqgq55U56ymxnueAFKMuhtxSksKQgktLEzwwlpbfOsc_AWO5JoNl8pTQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby1W28fFnl65nvd9kZ9QcyHFWRH9oNVOojTXCxhQI8TNqtuIPKiKwOU5sWuj_-R0Ex-dg/exec';
+    const TOKEN_KEY = 'crick_hub_token';
+    const USER_KEY = 'crick_hub_user';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -348,26 +406,103 @@
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams'];
     let APP_DATA = {
       matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [],
-      collectorTotals: {}, expenseByPerson: {}, monthwise: []
+      collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: []
     };
     let ACTIVE_MATCH_ID = null;
     let SUMMARY_MODE = 'overall';
+    let MATCH_FILTER = 'all';
     let CURRENT_TAB = 'summary';
+    let CURRENT_USER = null;
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+
+    function setSession(token, user) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      if (user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        CURRENT_USER = user;
+        const badge = document.getElementById('user-badge');
+        badge.textContent = `${user.name} (${user.role})`;
+        badge.style.display = 'inline-block';
+      }
+    }
+
+    function clearSession() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      CURRENT_USER = null;
+      document.getElementById('user-badge').style.display = 'none';
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = '';
+      btn.textContent = 'Signing in...'; btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'login',
+            username: document.getElementById('login-user').value.trim(),
+            password: document.getElementById('login-pass').value
+          })
+        });
+        const data = await res.json();
+        btn.textContent = 'Sign In'; btn.disabled = false;
+        if (!data || !data.ok) {
+          errEl.textContent = (data && data.error) || 'Login failed.';
+          return;
+        }
+        setSession(data.token, data.user);
+        document.getElementById('login-pass').value = '';
+        document.getElementById('login-screen').classList.add('hidden');
+        loadData();
+      } catch (err) {
+        btn.textContent = 'Sign In'; btn.disabled = false;
+        errEl.textContent = 'Network error: ' + err.message;
+      }
+    }
+
+    async function logout() {
+      const token = getToken();
+      if (token) {
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'logout', token })
+        }).catch(() => {});
+      }
+      clearSession();
+    }
+
     async function apiGet() {
-      const res = await fetch(API_URL + '?action=get');
-      return await res.json();
+      const token = encodeURIComponent(getToken());
+      const res = await fetch(`${API_URL}?action=get&token=${token}`);
+      const data = await res.json();
+      if (data && data.authError) {
+        clearSession();
+      }
+      return data;
     }
 
     async function apiPost(body) {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ ...body, token: getToken() })
       });
-      return await res.json();
+      const data = await res.json();
+      if (data && data.authError) {
+        clearSession();
+      }
+      return data;
     }
 
     function formatINR(num) { return '₹' + (Number(num) || 0).toLocaleString('en-IN'); }
@@ -431,84 +566,87 @@
       ).join('');
     }
 
-    function switchTab(id, btn, direction) {
-      const prevIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-      const nextIdx = TAB_ORDER.indexOf(id);
-      const dir = direction || (nextIdx >= prevIdx ? 'next' : 'prev');
+    function setTrackPosition(idx, percentOffset) {
+      const track = document.getElementById('swipe-track');
+      const basePercent = -(idx * 100) / TAB_ORDER.length;
+      const offsetPercent = (percentOffset || 0) / TAB_ORDER.length;
+      track.style.transform = `translate3d(${basePercent + offsetPercent}%, 0, 0)`;
+    }
 
-      document.querySelectorAll('.section').forEach(s => {
-        s.classList.remove('active', 'anim-next', 'anim-prev');
-      });
-
-      const nextSec = document.getElementById('tab-' + id);
-      nextSec.classList.add('active');
-      void nextSec.offsetWidth;
-      nextSec.classList.add(dir === 'prev' ? 'anim-prev' : 'anim-next');
+    function switchTab(id, btn) {
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
+      const track = document.getElementById('swipe-track');
+      track.style.transition = 'transform .32s cubic-bezier(0.22, 1, 0.36, 1)';
+      CURRENT_TAB = id;
+      setTrackPosition(nextIdx, 0);
 
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       const targetBtn = btn || document.querySelector(`nav button[data-tab="${id}"]`);
       if (targetBtn) targetBtn.classList.add('active');
-
-      CURRENT_TAB = id;
       renderSwipeDots(id);
     }
 
     (function initTabSwipe() {
-      const area = document.getElementById('swipe-container');
+      const viewport = document.getElementById('swipe-viewport');
       const track = document.getElementById('swipe-track');
-      let startX = 0, startY = 0, deltaX = 0, tracking = false, lockedHorizontal = false;
+      let startX = 0, startY = 0, dx = 0, tracking = false, lockedHorizontal = false;
 
-      area.addEventListener('touchstart', (e) => {
+      viewport.addEventListener('touchstart', (e) => {
         if (document.querySelector('.modal.open')) return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
         const t = e.touches[0];
         startX = t.clientX;
         startY = t.clientY;
-        deltaX = 0;
+        dx = 0;
         tracking = true;
         lockedHorizontal = false;
         track.style.transition = 'none';
       }, { passive: true });
 
-      area.addEventListener('touchmove', (e) => {
+      viewport.addEventListener('touchmove', (e) => {
         if (!tracking) return;
         const t = e.touches[0];
-        const dx = t.clientX - startX;
-        const dy = t.clientY - startY;
+        const moveX = t.clientX - startX;
+        const moveY = t.clientY - startY;
 
         if (!lockedHorizontal) {
-          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (Math.abs(moveX) > 10 && Math.abs(moveX) > Math.abs(moveY) * 1.35) {
             lockedHorizontal = true;
-          } else if (Math.abs(dy) > 12) {
+          } else if (Math.abs(moveY) > 10) {
             tracking = false;
             return;
           }
         }
 
         if (!lockedHorizontal) return;
+        dx = moveX;
         const idx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const width = viewport.clientWidth || 1;
         const atEdge = (idx === 0 && dx > 0) || (idx === TAB_ORDER.length - 1 && dx < 0);
-        deltaX = atEdge ? dx * 0.25 : dx;
-        track.style.transform = `translate3d(${deltaX * 0.35}px, 0, 0)`;
+        const resistedDx = atEdge ? dx * 0.25 : dx;
+        setTrackPosition(idx, (resistedDx / width) * 100);
       }, { passive: true });
 
-      area.addEventListener('touchend', () => {
+      viewport.addEventListener('touchend', () => {
         if (!tracking) return;
         tracking = false;
-        track.style.transition = 'transform .2s cubic-bezier(0.22, 1, 0.36, 1)';
-        track.style.transform = 'translate3d(0, 0, 0)';
-
-        if (!lockedHorizontal || Math.abs(deltaX) < 60) return;
         const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        if (deltaX < 0 && idx < TAB_ORDER.length - 1) {
-          switchTab(TAB_ORDER[idx + 1], null, 'next');
-        } else if (deltaX > 0 && idx > 0) {
-          switchTab(TAB_ORDER[idx - 1], null, 'prev');
+        const width = viewport.clientWidth || 1;
+        const threshold = Math.min(80, width * 0.22);
+
+        track.style.transition = 'transform .32s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (lockedHorizontal && dx < -threshold && idx < TAB_ORDER.length - 1) {
+          switchTab(TAB_ORDER[idx + 1]);
+        } else if (lockedHorizontal && dx > threshold && idx > 0) {
+          switchTab(TAB_ORDER[idx - 1]);
+        } else {
+          setTrackPosition(idx, 0);
         }
       }, { passive: true });
 
       renderSwipeDots(CURRENT_TAB);
+      setTrackPosition(0, 0);
     })();
 
     function setSummaryMode(mode) {
@@ -517,6 +655,13 @@
       document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise');
       document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none';
       renderSummary();
+    }
+
+    function setMatchFilter(filter, btn) {
+      MATCH_FILTER = filter;
+      document.querySelectorAll('.q-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderMatches();
     }
 
     function toggleModal(id, open) {
@@ -528,6 +673,13 @@
           document.getElementById('f-date').value = today;
           autoFillDay();
         }
+        checkDoubleBooking();
+      }
+      if (open && id === 'exp-modal') {
+        if (CURRENT_USER && (CURRENT_USER.name === 'Raj' || CURRENT_USER.name === 'Rahul')) {
+          const byEl = document.getElementById('e-by');
+          if (!byEl.value) byEl.value = CURRENT_USER.name;
+        }
       }
     }
 
@@ -538,19 +690,52 @@
     function clearDateFilter() {
       document.getElementById('filter-from').value = '';
       document.getElementById('filter-to').value = '';
+      document.getElementById('match-search').value = '';
       renderMatches();
     }
 
+    function checkDoubleBooking() {
+      const dateVal = document.getElementById('f-date').value;
+      const slotVal = document.getElementById('f-slot').value;
+      const warnEl = document.getElementById('double-book-warn');
+      const wrapEl = document.getElementById('double-book-override-wrap');
+      const chkEl = document.getElementById('f-override-booking');
+
+      const existing = (APP_DATA.matches || []).find(m =>
+        toIsoDate(m['Date']) === dateVal && String(m['Time Slot'] || '') === slotVal
+      );
+
+      if (existing) {
+        const teams = [existing['Team A'], existing['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved';
+        warnEl.textContent = `Already booked: ${formatDisplayDate(dateVal)}, ${slotVal} (${existing['Match ID']} · ${teams}).`;
+        warnEl.style.display = 'block';
+        wrapEl.style.display = 'flex';
+      } else {
+        warnEl.style.display = 'none';
+        wrapEl.style.display = 'none';
+        chkEl.checked = false;
+      }
+    }
+
     async function loadData() {
+      if (!getToken()) {
+        document.getElementById('login-screen').classList.remove('hidden');
+        return;
+      }
       showBanner('Syncing with Google Sheets...', false);
       try {
         const res = await apiGet();
         if (!res || res.ok === false) {
+          if (res && res.authError) return;
           showBanner('Error: ' + (res && res.error ? res.error : 'Empty response'), true);
           return;
         }
         hideBanner();
         APP_DATA = res;
+        if (res.user) setSession(getToken(), res.user);
+        const now = new Date();
+        document.getElementById('last-synced').textContent =
+          `Synced ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         renderAll();
         if (ACTIVE_MATCH_ID && document.getElementById('detail-modal').classList.contains('open')) {
           renderMatchDetailModal(ACTIVE_MATCH_ID, false);
@@ -612,9 +797,33 @@
       }
 
       const collectors = APP_DATA.collectorTotals || {};
-      const cKeys = Object.keys(collectors);
-      document.getElementById('collectors-container').innerHTML = cKeys.length
-        ? cKeys.map(k => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>${k}</strong><span class="kpi-val" style="margin:0;">${formatINR(collectors[k])}</span></div>`).join('')
+      const expByPerson = APP_DATA.expenseByPerson || {};
+      const refByPerson = APP_DATA.refreshmentByPerson || {};
+      const people = Array.from(new Set([
+        ...Object.keys(collectors),
+        ...Object.keys(expByPerson),
+        ...Object.keys(refByPerson)
+      ])).filter(p => p && p !== 'Unassigned');
+
+      document.getElementById('collectors-container').innerHTML = people.length
+        ? people.map(person => {
+            const collected = collectors[person] || 0;
+            const dailyExp = expByPerson[person] || 0;
+            const refExp = refByPerson[person] || 0;
+            const netHeld = collected - dailyExp - refExp;
+            return `
+              <div class="card">
+                <div class="row-top">
+                  <strong>${person}</strong>
+                  <span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR(netHeld)}</span>
+                </div>
+                <div class="settlement-grid">
+                  <div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collected)}</strong></div>
+                  <div class="settlement-cell"><div class="muted">Daily Exp</div><strong style="color:var(--warn);">${formatINR(dailyExp)}</strong></div>
+                  <div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refExp)}</strong></div>
+                </div>
+              </div>`;
+          }).join('')
         : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
@@ -633,13 +842,7 @@
           if (!st.lastDate || (iso && iso > st.lastDate)) st.lastDate = iso;
           stats.set(key, st);
           if (!map.has(key)) {
-            map.set(key, {
-              'Team ID': '',
-              'Team Name': name,
-              'Captain / Contact': '',
-              'Active Status': 'Active',
-              'Notes': ''
-            });
+            map.set(key, { 'Team ID': '', 'Team Name': name, 'Captain / Contact': '', 'Active Status': 'Active', 'Notes': '' });
           }
         });
       });
@@ -648,8 +851,7 @@
         const name = String(t['Team Name'] || '').trim();
         if (!name) return;
         const key = name.toLowerCase();
-        const existing = map.get(key) || {};
-        map.set(key, { ...existing, ...t, 'Team Name': name });
+        map.set(key, { ...(map.get(key) || {}), ...t, 'Team Name': name });
       });
 
       return Array.from(map.entries())
@@ -840,7 +1042,11 @@
 
     async function deleteSlot(matchId) {
       if (!matchId) return;
-      if (!confirm(`Delete slot ${matchId}? This removes the match row from Google Sheets.`)) return;
+      const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
+      const desc = m
+        ? `${matchId} (${formatDisplayDate(m['Date'])}, ${m['Time Slot'] || ''} · ${m['Team A'] || 'TBD'} vs ${m['Team B'] || 'TBD'})`
+        : matchId;
+      if (!confirm(`Delete slot ${desc}? This removes the match row from Google Sheets.`)) return;
       try {
         const res = await apiPost({ action: 'deleteMatch', matchId });
         if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
@@ -920,12 +1126,26 @@
     function renderMatches() {
       const from = document.getElementById('filter-from').value;
       const to = document.getElementById('filter-to').value;
+      const q = (document.getElementById('match-search').value || '').trim().toLowerCase();
+
       const list = (APP_DATA.matches || []).slice().reverse().filter(m => {
         const iso = toIsoDate(m['Date']);
         if (from && iso && iso < from) return false;
         if (to && iso && iso > to) return false;
+        if (q) {
+          const hay = `${m['Team A'] || ''} ${m['Team B'] || ''} ${m['Match ID'] || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (MATCH_FILTER === 'unpaid') {
+          if (!isUnpaidStatus(m['Team A Status']) && !isUnpaidStatus(m['Team B Status'])) return false;
+        } else if (MATCH_FILTER === 'refreshment') {
+          const refAmt = parseCurrencyNum(m['Refreshment Amount']);
+          const refDetail = String(m['Refreshment Detail'] || '').trim();
+          if (refAmt <= 0 && !refDetail) return false;
+        }
         return true;
       });
+
       document.getElementById('matches-container').innerHTML = list.length
         ? list.map(m => {
             const matchId = m['Match ID'] || '';
@@ -965,7 +1185,7 @@
                 ${m['Remarks'] ? `<div class="muted" style="margin-top:4px;">Note: ${m['Remarks']}</div>` : ''}
               </div>`;
           }).join('')
-        : '<div class="card muted">No matches found for the selected duration.</div>';
+        : '<div class="card muted">No matches found for the selected filter.</div>';
     }
 
     function renderDues() {
@@ -1060,6 +1280,11 @@
 
     async function submitMatch(e) {
       e.preventDefault();
+      const warnVisible = document.getElementById('double-book-warn').style.display === 'block';
+      const overrideChecked = document.getElementById('f-override-booking').checked;
+      if (warnVisible && !overrideChecked) {
+        return showBanner('Slot already booked. Check "Book anyway" to override.', true);
+      }
       const btn = document.getElementById('save-match-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
       const byA = document.getElementById('f-by-a').value.trim();
@@ -1120,7 +1345,17 @@
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('vacant-date').value = todayIso;
     document.getElementById('e-date').value = todayIso;
-    loadData();
+
+    const savedUser = localStorage.getItem(USER_KEY);
+    if (getToken() && savedUser) {
+      try {
+        setSession(getToken(), JSON.parse(savedUser));
+        document.getElementById('login-screen').classList.add('hidden');
+        loadData();
+      } catch (_) {
+        clearSession();
+      }
+    }
   </script>
 </body>
 </html>
