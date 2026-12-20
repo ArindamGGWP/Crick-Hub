@@ -167,6 +167,13 @@
       width: 100%; max-width: 380px; background: var(--card);
       border: 1px solid var(--border); border-radius: 18px; padding: 22px;
     }
+    .pass-wrap { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
+    .pass-wrap input { margin: 0; padding-right: 44px; }
+    .eye-btn {
+      position: absolute; right: 8px; background: none; border: none;
+      color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px;
+    }
+    .eye-btn:hover { color: var(--accent); }
     .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
   </style>
 </head>
@@ -180,7 +187,10 @@
         <label class="muted">User ID</label>
         <input type="text" id="login-user" autocomplete="username" placeholder="Enter user ID" required>
         <label class="muted">Password</label>
-        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
+        <div class="pass-wrap">
+          <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
+          <button type="button" id="toggle-pass-btn" class="eye-btn" aria-label="Show password" onclick="toggleLoginPassword()">👁</button>
+        </div>
         <div id="login-error" class="err-text"></div>
         <button type="submit" class="btn" id="login-btn">Sign In</button>
       </form>
@@ -214,7 +224,7 @@
             <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
           </div>
           <div id="kpi-container" class="kpi-grid"></div>
-          <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement (Raj vs. Rahul)</h3>
+          <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
           <div id="collectors-container"></div>
           <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
           <div id="slots-container"></div>
@@ -279,6 +289,7 @@
 
   <datalist id="team-suggestions"></datalist>
   <datalist id="collector-suggestions">
+    <option value="Arindam"></option>
     <option value="Raj"></option>
     <option value="Rahul"></option>
   </datalist>
@@ -318,7 +329,7 @@
         </div>
         <div class="team-grid">
           <div><label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0"></div>
-          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions" placeholder="Raj / Rahul"></div>
+          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions" placeholder="Arindam / Raj / Rahul"></div>
         </div>
 
         <div class="team-grid">
@@ -327,7 +338,7 @@
         </div>
         <div class="team-grid">
           <div><label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0"></div>
-          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions" placeholder="Raj / Rahul"></div>
+          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions" placeholder="Arindam / Raj / Rahul"></div>
         </div>
 
         <div class="team-grid">
@@ -374,7 +385,7 @@
         </div>
         <div class="team-grid">
           <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" placeholder="e.g. 3250"></div>
-          <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+          <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
           <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions" placeholder="Type to search past teams..."></div>
@@ -382,7 +393,7 @@
         </div>
         <div class="team-grid">
           <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" placeholder="e.g. 3250"></div>
-          <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+          <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
           <div><label class="muted">Total Ground Fee (₹)</label><input type="number" id="f-fee" required placeholder="6500"></div>
@@ -409,7 +420,7 @@
         <label class="muted">Date</label><input type="date" id="e-date" required>
         <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Grinder blade, Water, Balls" required>
         <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required placeholder="60">
-        <label class="muted">Paid By / Handled By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul">
+        <label class="muted">Paid By / Handled By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Arindam / Raj / Rahul">
         <label class="muted">Notes</label><input type="text" id="e-notes" placeholder="Optional details">
         <button type="submit" class="btn" id="save-exp-btn">Save Expense</button>
       </form>
@@ -461,7 +472,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwikDj9eWvFv_lsLtPNbktYDbkEe7XIB8g9PuajPktcSAy-8CmXwXYmXik73xbzDB_rlg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-Q8L89pB6I8u6kd27QOOVc0am3EK52VW2WhB4kyLHepcoOQEXFybnRoWusuIzWRH20Q/exec';
     const TOKEN_KEY = 'crick_hub_token';
     const USER_KEY = 'crick_hub_user';
 
@@ -483,6 +494,15 @@
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
+    function toggleLoginPassword() {
+      const input = document.getElementById('login-pass');
+      const btn = document.getElementById('toggle-pass-btn');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+
     function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
 
     function setSession(token, user) {
@@ -491,8 +511,8 @@
         localStorage.setItem(USER_KEY, JSON.stringify(user));
         CURRENT_USER = user;
         const badge = document.getElementById('user-badge');
-        badge.textContent = `${user.name} (${user.role})`;
-        badge.style.display = 'inline-block';
+        badge.textContent = user.name || user.username || '';
+        badge.style.display = badge.textContent ? 'inline-block' : 'none';
       }
     }
 
@@ -529,6 +549,9 @@
         }
         setSession(data.token, data.user);
         document.getElementById('login-pass').value = '';
+        document.getElementById('login-pass').type = 'password';
+        const eyeBtn = document.getElementById('toggle-pass-btn');
+        if (eyeBtn) { eyeBtn.textContent = '👁'; eyeBtn.setAttribute('aria-label', 'Show password'); }
         document.getElementById('login-screen').classList.add('hidden');
         loadData();
       } catch (err) {
@@ -712,7 +735,7 @@
         checkDoubleBooking();
       }
       if (open && id === 'exp-modal') {
-        if (CURRENT_USER && (CURRENT_USER.name === 'Raj' || CURRENT_USER.name === 'Rahul')) {
+        if (CURRENT_USER && ['Arindam', 'Raj', 'Rahul'].includes(CURRENT_USER.name)) {
           const byEl = document.getElementById('e-by');
           if (!byEl.value) byEl.value = CURRENT_USER.name;
         }
