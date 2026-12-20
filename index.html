@@ -415,7 +415,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx6Aq9P0SEyFlsFyeqXGIHjM3zXsL8NurTbUHRAZdv0sY6nHONP9IGH8t-EnkKyp902nw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxNOjcqPtWj8Q1Hrfu6xHTL8R2oHTDBUMGHrtQeBIDHpThZ6EhpEhmhL6LDVkaT-UvyIg/exec';
     const TOKEN_KEY = 'crick_hub_token';
     const USER_KEY = 'crick_hub_user';
 
@@ -482,27 +482,49 @@
       return data;
     }
     async function exportExcel() {
-      if (!getToken()) { document.getElementById('login-screen').classList.remove('hidden'); return; }
       const btn = document.getElementById('export-excel-btn');
       const prev = btn.textContent;
       btn.textContent = 'Exporting...'; btn.disabled = true;
-      showBanner('Preparing Excel (.xlsx) download...', false);
       try {
-        const res = await apiGet('exportExcel');
-        if (!res || !res.ok || !res.base64) {
-          showBanner('Export failed: ' + ((res && res.error) || 'No file returned'), true);
-          return;
-        }
-        const binary = atob(res.base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const blob = new Blob([bytes], { type: res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const makeSheet = (name, headers, rows) => {
+          const headXml = '<Row>' + headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('') + '</Row>';
+          const bodyXml = rows.map(r => '<Row>' + r.map(val => {
+            const isNum = typeof val === 'number' && !isNaN(val);
+            return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`;
+          }).join('') + '</Row>').join('');
+          return `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table>${headXml}${bodyXml}</Table></Worksheet>`;
+        };
+        const matches = APP_DATA.matches || [];
+        const matchHeaders = ['Match ID', 'Date', 'Day', 'Time Slot', 'Team A', 'Team A Status', 'Team A Fee', 'Team B', 'Team B Status', 'Team B Fee', 'Ground Fee', 'Umpire Count', 'Umpire Cost', 'Refreshment Detail', 'Refreshment Amount', 'Refreshment Paid By', 'Net Total', 'Remarks'];
+        const matchRows = matches.map(m => [
+          m['Match ID'] || '', toIsoDate(m['Date']) || m['Date'] || '', m['Day'] || '', m['Time Slot'] || '',
+          m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']),
+          m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']),
+          parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Count']), parseCurrencyNum(m['Umpire Cost']),
+          m['Refreshment Detail'] || '', parseCurrencyNum(m['Refreshment Amount']),
+          normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']),
+          parseCurrencyNum(m['Net Total']), m['Remarks'] || ''
+        ]);
+        const expRows = (APP_DATA.expenses || []).map(e => [
+          e['Expense ID'] || '', toIsoDate(e['Date']) || e['Date'] || '',
+          e['Category'] || '', parseCurrencyNum(e['Amount']),
+          normalizeOwner(e['Paid By']), e['Notes'] || ''
+        ]);
+        const summaryRows = (APP_DATA.summary || []).map(s => [s['Category'] || '', s['Amount'] || '']);
+        const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
+        const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
+        const collectorRows = people.map(p => [p, collectors[p] || 0, expByPerson[p] || 0, refByPerson[p] || 0, (collectors[p] || 0) - (expByPerson[p] || 0) - (refByPerson[p] || 0)]);
+        const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t['Captain / Contact'] || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate || '', t['Notes'] || '']);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  ${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}\n  ${makeSheet('Matches', matchHeaders, matchRows)}\n  ${makeSheet('Expenses', ['Expense ID', 'Date', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}\n  ${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}\n  ${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain / Contact', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}\n</Workbook>`;
+        const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
+        const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = res.filename || 'Crick_Hub_Backup.xlsx';
+        a.href = url; a.download = filename;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showBanner(`Downloaded ${a.download}`, false);
+        showBanner(`Downloaded ${filename}`, false);
       } catch (err) {
         showBanner('Export error: ' + err.message, true);
       } finally {
