@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crick-hub-v3';
+const CACHE_NAME = 'crick-hub-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
