@@ -339,7 +339,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxqfHZgLwXsBowZKHyFwS9dDveTVO12GFSbMXTMUJtZMZIQuajSjWslt4pRBu9tzdsYCQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw_PxIVvzVerdTqgq55U56ymxnueAFKMuhtxSksKQgktLEzwwlpbfOsc_AWO5JoNl8pTQ/exec';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -570,14 +570,6 @@
       if (s === 'paid' || s === 'active') return 'paid';
       if (s === 'pending' || s === 'unpaid' || s === 'due') return 'pending';
       return 'na';
-    }
-
-    function getCollectorLabel(m) {
-      const a = String(m['Team A Collector'] || '').trim();
-      const b = String(m['Team B Collector'] || '').trim();
-      const fallback = String(m['Received By'] || '').trim();
-      if (a && b && a.toLowerCase() !== b.toLowerCase()) return `A: ${a} · B: ${b}`;
-      return a || b || fallback || '';
     }
 
     function syncTeamSuggestions() {
