@@ -13,30 +13,80 @@
       --warn: #f59e0b; --danger: #ef4444; --info: #38bdf8;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; overflow-x: hidden; }
-    header { padding: 12px 16px; background: #020617; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      flex: 0 0 auto;
+      padding: 12px 16px;
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
     .header-right { display: flex; align-items: center; gap: 8px; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
     .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
-    .container { padding: 14px; max-width: 780px; margin: 0 auto; min-height: 75vh; }
-    .swipe-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .container {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 0 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .swipe-dots {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .24s cubic-bezier(0.22, 1, 0.36, 1), background .24s ease; }
     .swipe-dot.active { width: 20px; background: var(--accent); }
-    .swipe-viewport { overflow: hidden; width: 100%; touch-action: pan-y; position: relative; }
+    .swipe-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .swipe-viewport::-webkit-scrollbar { display: none; }
     .swipe-track {
       display: flex;
-      width: 600%;
-      transform: translate3d(0%, 0, 0);
-      transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-      align-items: flex-start;
+      height: 100%;
+      width: 100%;
     }
     .section {
-      flex: 0 0 16.666667%;
-      width: 16.666667%;
-      padding-right: 2px;
-      contain: layout style;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 4px 14px 110px;
+      overscroll-behavior-y: contain;
     }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
@@ -70,7 +120,7 @@
     .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
     .fab { position: fixed; bottom: 78px; right: 18px; background: var(--accent); color: #020617; border: none; border-radius: 50%; width: 54px; height: 54px; font-size: 28px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(16,185,129,.4); z-index: 15; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; }
+    nav { flex: 0 0 auto; position: relative; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; }
     nav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 4px; position: relative; }
     nav button.active { color: var(--accent); }
     .nav-pill { background: var(--warn); color: #020617; border-radius: 99px; padding: 1px 5px; font-size: 10px; margin-left: 3px; font-weight: 700; }
@@ -86,7 +136,7 @@
     .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .detail-row:last-child { border-bottom: none; }
-    .status-banner { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .status-banner { margin: 0 14px 10px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: none; }
     .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
     .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
     .check-inline input { width: auto; margin: 0; }
@@ -109,10 +159,10 @@
   <div id="login-screen">
     <div class="login-card">
       <h2 style="margin:0 0 4px;">Crick Hub</h2>
-      <div class="muted" style="margin-bottom:14px;">Authorized access only · Arindam, Rahul, Raj</div>
+      <div class="muted" style="margin-bottom:14px;">Authorized access only</div>
       <form id="login-form" onsubmit="submitLogin(event)">
         <label class="muted">User ID</label>
-        <input type="text" id="login-user" autocomplete="username" placeholder="arindam / rahul / raj" required>
+        <input type="text" id="login-user" autocomplete="username" placeholder="Enter user ID" required>
         <label class="muted">Password</label>
         <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
         <div id="login-error" class="err-text"></div>
@@ -566,19 +616,14 @@
       ).join('');
     }
 
-    function setTrackPosition(idx, percentOffset) {
-      const track = document.getElementById('swipe-track');
-      const basePercent = -(idx * 100) / TAB_ORDER.length;
-      const offsetPercent = (percentOffset || 0) / TAB_ORDER.length;
-      track.style.transform = `translate3d(${basePercent + offsetPercent}%, 0, 0)`;
-    }
-
     function switchTab(id, btn) {
       const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
-      const track = document.getElementById('swipe-track');
-      track.style.transition = 'transform .32s cubic-bezier(0.22, 1, 0.36, 1)';
+      const viewport = document.getElementById('swipe-viewport');
       CURRENT_TAB = id;
-      setTrackPosition(nextIdx, 0);
+
+      if (viewport) {
+        viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
+      }
 
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       const targetBtn = btn || document.querySelector(`nav button[data-tab="${id}"]`);
@@ -588,65 +633,25 @@
 
     (function initTabSwipe() {
       const viewport = document.getElementById('swipe-viewport');
-      const track = document.getElementById('swipe-track');
-      let startX = 0, startY = 0, dx = 0, tracking = false, lockedHorizontal = false;
+      let scrollTimer = null;
 
-      viewport.addEventListener('touchstart', (e) => {
-        if (document.querySelector('.modal.open')) return;
-        const tag = (e.target && e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-        const t = e.touches[0];
-        startX = t.clientX;
-        startY = t.clientY;
-        dx = 0;
-        tracking = true;
-        lockedHorizontal = false;
-        track.style.transition = 'none';
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (!tracking) return;
-        const t = e.touches[0];
-        const moveX = t.clientX - startX;
-        const moveY = t.clientY - startY;
-
-        if (!lockedHorizontal) {
-          if (Math.abs(moveX) > 10 && Math.abs(moveX) > Math.abs(moveY) * 1.35) {
-            lockedHorizontal = true;
-          } else if (Math.abs(moveY) > 10) {
-            tracking = false;
-            return;
+      viewport.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const width = viewport.clientWidth || 1;
+          const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(viewport.scrollLeft / width)));
+          const tabId = TAB_ORDER[idx];
+          if (tabId !== CURRENT_TAB) {
+            CURRENT_TAB = tabId;
+            document.querySelectorAll('nav button').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+            });
+            renderSwipeDots(tabId);
           }
-        }
-
-        if (!lockedHorizontal) return;
-        dx = moveX;
-        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const width = viewport.clientWidth || 1;
-        const atEdge = (idx === 0 && dx > 0) || (idx === TAB_ORDER.length - 1 && dx < 0);
-        const resistedDx = atEdge ? dx * 0.25 : dx;
-        setTrackPosition(idx, (resistedDx / width) * 100);
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', () => {
-        if (!tracking) return;
-        tracking = false;
-        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const width = viewport.clientWidth || 1;
-        const threshold = Math.min(80, width * 0.22);
-
-        track.style.transition = 'transform .32s cubic-bezier(0.22, 1, 0.36, 1)';
-        if (lockedHorizontal && dx < -threshold && idx < TAB_ORDER.length - 1) {
-          switchTab(TAB_ORDER[idx + 1]);
-        } else if (lockedHorizontal && dx > threshold && idx > 0) {
-          switchTab(TAB_ORDER[idx - 1]);
-        } else {
-          setTrackPosition(idx, 0);
-        }
+        }, 60);
       }, { passive: true });
 
       renderSwipeDots(CURRENT_TAB);
-      setTrackPosition(0, 0);
     })();
 
     function setSummaryMode(mode) {
