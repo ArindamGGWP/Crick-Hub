@@ -16,7 +16,7 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; }
     header { padding: 14px 18px; background: #020617; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .container { padding: 14px; max-width: 780px; margin: 0 auto; }
+    .container { padding: 14px; max-width: 780px; margin: 0 auto; min-height: 75vh; touch-action: pan-y; }
     .section { display: none; }
     .section.active { display: block; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -38,6 +38,11 @@
     .toggle-btn:active { transform: scale(0.96); }
     .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .muted { color: var(--muted); font-size: 12px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .handler-chip strong { color: var(--warn); }
+    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -66,7 +71,7 @@
     <button class="btn-sm" onclick="loadData()">Sync</button>
   </header>
 
-  <div class="container">
+  <div class="container" id="swipe-container">
     <div id="status-banner" class="status-banner"></div>
 
     <!-- SUMMARY TAB -->
@@ -138,12 +143,12 @@
   <button class="fab" onclick="toggleModal('match-modal', true)">+</button>
 
   <nav>
-    <button class="active" onclick="switchTab('summary', this)">Summary</button>
-    <button onclick="switchTab('matches', this)">Matches</button>
-    <button onclick="switchTab('dues', this)">Dues<span id="dues-count-pill" class="nav-pill">0</span></button>
-    <button onclick="switchTab('vacant', this)">Vacant</button>
-    <button onclick="switchTab('expenses', this)">Expenses</button>
-    <button onclick="switchTab('teams', this)">Teams</button>
+    <button class="active" data-tab="summary" onclick="switchTab('summary', this)">Summary</button>
+    <button data-tab="matches" onclick="switchTab('matches', this)">Matches</button>
+    <button data-tab="dues" onclick="switchTab('dues', this)">Dues<span id="dues-count-pill" class="nav-pill">0</span></button>
+    <button data-tab="vacant" onclick="switchTab('vacant', this)">Vacant</button>
+    <button data-tab="expenses" onclick="switchTab('expenses', this)">Expenses</button>
+    <button data-tab="teams" onclick="switchTab('teams', this)">Teams</button>
   </nav>
 
   <!-- MATCH DETAIL & EDIT MODAL -->
@@ -165,50 +170,24 @@
       <form id="edit-match-form" onsubmit="submitMatchEdit(event)" style="display:none;margin-top:8px;">
         <input type="hidden" id="ed-match-id">
         <div class="team-grid">
-          <div>
-            <label class="muted">Team A Name</label>
-            <input type="text" id="ed-teamA" required>
-          </div>
-          <div>
-            <label class="muted">Team A Status</label>
-            <select id="ed-teamA-status">
-              <option>Paid</option><option>Pending</option><option>N/A</option>
-            </select>
-          </div>
+          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" required></div>
+          <div><label class="muted">Team A Status</label><select id="ed-teamA-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team A Fee (₹)</label>
-        <input type="number" id="ed-teamA-fee" placeholder="0">
+        <label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0">
 
         <div class="team-grid">
-          <div>
-            <label class="muted">Team B Name</label>
-            <input type="text" id="ed-teamB">
-          </div>
-          <div>
-            <label class="muted">Team B Status</label>
-            <select id="ed-teamB-status">
-              <option>Paid</option><option>Pending</option><option>N/A</option>
-            </select>
-          </div>
+          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB"></div>
+          <div><label class="muted">Team B Status</label><select id="ed-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team B Fee (₹)</label>
-        <input type="number" id="ed-teamB-fee" placeholder="0">
+        <label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0">
 
         <div class="team-grid">
-          <div>
-            <label class="muted">Ground Fee Fallback (₹)</label>
-            <input type="number" id="ed-fee" required>
-          </div>
-          <div>
-            <label class="muted">Umpires (₹400 ea)</label>
-            <input type="number" id="ed-ump" min="0" max="6" required>
-          </div>
+          <div><label class="muted">Ground Fee Fallback (₹)</label><input type="number" id="ed-fee" required></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="ed-ump" min="0" max="6" required></div>
         </div>
 
-        <label class="muted">Received By</label>
-        <input type="text" id="ed-by" placeholder="e.g. Rahul">
-        <label class="muted">Remarks</label>
-        <input type="text" id="ed-rem" placeholder="Optional notes">
+        <label class="muted">Received By</label><input type="text" id="ed-by" placeholder="e.g. Rahul">
+        <label class="muted">Remarks</label><input type="text" id="ed-rem" placeholder="Optional notes">
 
         <div style="display:flex;gap:8px;margin-top:4px;">
           <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="cancelMatchEdit()">Cancel</button>
@@ -226,66 +205,27 @@
         <button class="btn-sm" onclick="toggleModal('match-modal', false)">X</button>
       </div>
       <form id="match-form" onsubmit="submitMatch(event)">
-        <label class="muted">Date</label>
-        <input type="date" id="f-date" required onchange="autoFillDay()">
-
+        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay()">
         <div class="team-grid">
-          <div>
-            <label class="muted">Day</label>
-            <select id="f-day">
-              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
-              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
-            </select>
-          </div>
-          <div>
-            <label class="muted">Time Slot</label>
-            <select id="f-slot">
-              <option>Slot 1</option><option>Slot 2</option><option>Slot 3</option>
-            </select>
-          </div>
+          <div><label class="muted">Day</label><select id="f-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+          <div><label class="muted">Time Slot</label><select id="f-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
         </div>
-
         <div class="team-grid">
-          <div>
-            <label class="muted">Team A Name</label>
-            <input type="text" id="f-teamA" placeholder="e.g. Zodiac" required>
-          </div>
-          <div>
-            <label class="muted">Team A Payment</label>
-            <select id="f-teamA-status"><option>Paid</option><option>Pending</option></select>
-          </div>
+          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" placeholder="e.g. Zodiac" required></div>
+          <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option>Paid</option><option>Pending</option></select></div>
         </div>
-        <label class="muted">Team A Fee (₹)</label>
-        <input type="number" id="f-teamA-fee" placeholder="e.g. 3250">
-
+        <label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" placeholder="e.g. 3250">
         <div class="team-grid">
-          <div>
-            <label class="muted">Team B Name</label>
-            <input type="text" id="f-teamB" placeholder="e.g. Virat's Team">
-          </div>
-          <div>
-            <label class="muted">Team B Payment</label>
-            <select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select>
-          </div>
+          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" placeholder="e.g. Virat's Team"></div>
+          <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
-        <label class="muted">Team B Fee (₹)</label>
-        <input type="number" id="f-teamB-fee" placeholder="e.g. 3250">
-
+        <label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" placeholder="e.g. 3250">
         <div class="team-grid">
-          <div>
-            <label class="muted">Total Ground Fee (₹)</label>
-            <input type="number" id="f-fee" required placeholder="6500">
-          </div>
-          <div>
-            <label class="muted">Umpires (₹400 ea)</label>
-            <input type="number" id="f-ump" value="0" min="0" max="4">
-          </div>
+          <div><label class="muted">Total Ground Fee (₹)</label><input type="number" id="f-fee" required placeholder="6500"></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4"></div>
         </div>
-
-        <label class="muted">Received By</label>
-        <input type="text" id="f-by" placeholder="e.g. Rahul">
-        <label class="muted">Remarks</label>
-        <input type="text" id="f-rem" placeholder="Optional notes">
+        <label class="muted">Received By</label><input type="text" id="f-by" placeholder="e.g. Rahul">
+        <label class="muted">Remarks</label><input type="text" id="f-rem" placeholder="Optional notes">
         <button type="submit" class="btn" id="save-match-btn">Save Booking</button>
       </form>
     </div>
@@ -299,29 +239,69 @@
         <button class="btn-sm" onclick="toggleModal('exp-modal', false)">X</button>
       </div>
       <form id="exp-form" onsubmit="submitExpense(event)">
-        <label class="muted">Date</label>
-        <input type="date" id="e-date" required>
-        <label class="muted">Category</label>
-        <input type="text" id="e-cat" placeholder="e.g. Grinder blade, Water, Balls" required>
-        <label class="muted">Amount (₹)</label>
-        <input type="number" id="e-amt" required placeholder="60">
-        <label class="muted">Paid By / Handled By</label>
-        <input type="text" id="e-by" placeholder="e.g. Rahul">
-        <label class="muted">Notes</label>
-        <input type="text" id="e-notes" placeholder="Optional details">
+        <label class="muted">Date</label><input type="date" id="e-date" required>
+        <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Grinder blade, Water, Balls" required>
+        <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required placeholder="60">
+        <label class="muted">Paid By / Handled By</label><input type="text" id="e-by" placeholder="e.g. Rahul">
+        <label class="muted">Notes</label><input type="text" id="e-notes" placeholder="Optional details">
         <button type="submit" class="btn" id="save-exp-btn">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT EXPENSE MODAL -->
+  <div id="edit-exp-modal" class="modal" onclick="handleBackdropClose(event, 'edit-exp-modal')">
+    <div class="modal-box">
+      <div class="row-top">
+        <div>
+          <h3 style="margin:0;">Edit Expense</h3>
+          <div id="ee-id-label" class="muted"></div>
+        </div>
+        <button class="btn-sm" onclick="toggleModal('edit-exp-modal', false)">X</button>
+      </div>
+      <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
+        <input type="hidden" id="ee-id">
+        <label class="muted">Date</label><input type="date" id="ee-date" required>
+        <label class="muted">Category</label><input type="text" id="ee-cat" required>
+        <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required>
+        <label class="muted">Paid By / Handled By</label><input type="text" id="ee-by">
+        <label class="muted">Notes</label><input type="text" id="ee-notes">
+        <button type="submit" class="btn" id="save-edit-exp-btn">Save Expense Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT TEAM MODAL -->
+  <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
+    <div class="modal-box">
+      <div class="row-top">
+        <div>
+          <h3 style="margin:0;">Edit Team Details</h3>
+          <div id="et-id-label" class="muted"></div>
+        </div>
+        <button class="btn-sm" onclick="toggleModal('edit-team-modal', false)">X</button>
+      </div>
+      <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
+        <input type="hidden" id="et-id">
+        <label class="muted">Team Name</label><input type="text" id="et-name" required>
+        <label class="muted">Captain / Contact Number</label><input type="text" id="et-contact" placeholder="e.g. Rahul - 9876543210">
+        <label class="muted">Status</label>
+        <select id="et-status"><option>Active</option><option>Inactive</option></select>
+        <label class="muted">Notes</label><input type="text" id="et-notes" placeholder="Payment history, slot preferences, etc.">
+        <button type="submit" class="btn" id="save-edit-team-btn">Save Team Details</button>
       </form>
     </div>
   </div>
 
   <script>
     // ⬇️ REPLACE THIS ONE LINE WITH YOUR APPS SCRIPT /exec URL
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxtkaX9zzqHnUHaJ_MDNvozKs6BkCCnlNP2JGzA3BvF3myZB6zgnGTXG21fuu9UeH5DrQ/exec';
+    const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
+    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams'];
     let APP_DATA = {
       matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [],
       collectorTotals: {}, expenseByPerson: {}, monthwise: []
@@ -345,9 +325,7 @@
       return await res.json();
     }
 
-    function formatINR(num) {
-      return '₹' + (Number(num) || 0).toLocaleString('en-IN');
-    }
+    function formatINR(num) { return '₹' + (Number(num) || 0).toLocaleString('en-IN'); }
 
     function parseCurrencyNum(val) {
       const n = Number(String(val || '0').replace(/[^0-9.-]/g, ''));
@@ -398,16 +376,40 @@
       el.style.color = isError ? '#fca5a5' : '#6ee7b7';
     }
 
-    function hideBanner() {
-      document.getElementById('status-banner').style.display = 'none';
-    }
+    function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
 
     function switchTab(id, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      const targetBtn = btn || document.querySelector(`nav button[data-tab="${id}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
     }
+
+    (function initTabSwipe() {
+      const area = document.getElementById('swipe-container');
+      let startX = 0, startY = 0, tracking = false;
+      area.addEventListener('touchstart', (e) => {
+        if (document.querySelector('.modal.open')) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY; tracking = true;
+      }, { passive: true });
+      area.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const activeBtn = document.querySelector('nav button.active');
+        const currentTab = activeBtn ? activeBtn.dataset.tab : 'summary';
+        const idx = TAB_ORDER.indexOf(currentTab);
+        const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (nextIdx !== idx) switchTab(TAB_ORDER[nextIdx]);
+      }, { passive: true });
+    })();
 
     function setSummaryMode(mode) {
       SUMMARY_MODE = mode;
@@ -464,7 +466,7 @@
 
     function badgeClass(status) {
       const s = String(status || '').trim().toLowerCase();
-      if (s === 'paid') return 'paid';
+      if (s === 'paid' || s === 'active') return 'paid';
       if (s === 'pending' || s === 'unpaid' || s === 'due') return 'pending';
       return 'na';
     }
@@ -491,11 +493,7 @@
         const totalNet = months.reduce((acc, m) => acc + (m.net || 0), 0);
         const sheetSummary = APP_DATA.summary || [];
         document.getElementById('kpi-container').innerHTML = sheetSummary.length
-          ? sheetSummary.map(r => `
-              <div class="card" style="margin:0;">
-                <div class="kpi-label">${r['Category'] || ''}</div>
-                <div class="kpi-val">${r['Amount'] || ''}</div>
-              </div>`).join('')
+          ? sheetSummary.map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('')
           : `
               <div class="card" style="margin:0;"><div class="kpi-label">Overall Revenue</div><div class="kpi-val">${formatINR(totalRev)}</div></div>
               <div class="card" style="margin:0;"><div class="kpi-label">Overall Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp + totalUmp)}</div></div>
@@ -506,12 +504,141 @@
       const collectors = APP_DATA.collectorTotals || {};
       const cKeys = Object.keys(collectors);
       document.getElementById('collectors-container').innerHTML = cKeys.length
-        ? cKeys.map(k => `
-            <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${k}</strong>
-              <span class="kpi-val" style="margin:0;">${formatINR(collectors[k])}</span>
-            </div>`).join('')
+        ? cKeys.map(k => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>${k}</strong><span class="kpi-val" style="margin:0;">${formatINR(collectors[k])}</span></div>`).join('')
         : '<div class="card muted">No collected payments logged yet.</div>';
+    }
+
+    function getMergedTeams() {
+      const map = new Map();
+      const stats = new Map();
+
+      (APP_DATA.matches || []).forEach(m => {
+        ['Team A', 'Team B'].forEach(col => {
+          const name = String(m[col] || '').trim();
+          if (!name || ['tbd', 'n/a', 'na', 'open', '-'].includes(name.toLowerCase())) return;
+          const key = name.toLowerCase();
+          const st = stats.get(key) || { matches: 0, lastDate: '' };
+          st.matches += 1;
+          const iso = toIsoDate(m['Date']);
+          if (!st.lastDate || (iso && iso > st.lastDate)) st.lastDate = iso;
+          stats.set(key, st);
+          if (!map.has(key)) {
+            map.set(key, {
+              'Team ID': '',
+              'Team Name': name,
+              'Captain / Contact': '',
+              'Active Status': 'Active',
+              'Notes': ''
+            });
+          }
+        });
+      });
+
+      (APP_DATA.teams || []).forEach(t => {
+        const name = String(t['Team Name'] || '').trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        const existing = map.get(key) || {};
+        map.set(key, { ...existing, ...t, 'Team Name': name });
+      });
+
+      return Array.from(map.entries())
+        .map(([key, t]) => ({ ...t, _stats: stats.get(key) || { matches: 0, lastDate: '' } }))
+        .sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name']));
+    }
+
+    function renderTeams() {
+      const teams = getMergedTeams();
+      document.getElementById('teams-container').innerHTML = teams.length
+        ? teams.map(t => {
+            const safeName = encodeURIComponent(t['Team Name']);
+            const lastLabel = t._stats.lastDate ? formatDisplayDate(t._stats.lastDate) : 'Roster only';
+            return `
+              <div class="card clickable" onclick="openEditTeam(decodeURIComponent('${safeName}'))">
+                <div class="row-top">
+                  <strong>${t['Team Name']}</strong>
+                  <span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'} · ✎</span>
+                </div>
+                <div class="muted">Captain / Contact: ${t['Captain / Contact'] || 'Tap to add'}</div>
+                <div class="muted" style="margin-top:4px;">Matches played: ${t._stats.matches} · Last seen: ${lastLabel}</div>
+                ${t['Notes'] ? `<div class="muted" style="margin-top:4px;">${t['Notes']}</div>` : ''}
+              </div>`;
+          }).join('')
+        : '<div class="card muted">No teams found yet.</div>';
+    }
+
+    function openEditTeam(teamName) {
+      const t = getMergedTeams().find(x => x['Team Name'].toLowerCase() === String(teamName).trim().toLowerCase());
+      if (!t) return;
+      document.getElementById('et-id').value = t['Team ID'] || '';
+      document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`;
+      document.getElementById('et-name').value = t['Team Name'] || '';
+      document.getElementById('et-contact').value = t['Captain / Contact'] || '';
+      document.getElementById('et-status').value = t['Active Status'] || 'Active';
+      document.getElementById('et-notes').value = t['Notes'] || '';
+      toggleModal('edit-team-modal', true);
+    }
+
+    async function submitTeamEdit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-edit-team-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+      const payload = {
+        teamId: document.getElementById('et-id').value,
+        teamName: document.getElementById('et-name').value,
+        contact: document.getElementById('et-contact').value,
+        status: document.getElementById('et-status').value,
+        notes: document.getElementById('et-notes').value
+      };
+      try {
+        const res = await apiPost({ action: 'updateTeamDetails', payload });
+        btn.textContent = 'Save Team Details'; btn.disabled = false;
+        if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
+        toggleModal('edit-team-modal', false);
+        showBanner(`Updated ${payload.teamName}. Syncing...`, false);
+        loadData();
+      } catch (err) {
+        btn.textContent = 'Save Team Details'; btn.disabled = false;
+        showBanner('Team update failed: ' + err.message, true);
+      }
+    }
+
+    function openEditExpense(expenseId) {
+      const exp = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expenseId).trim());
+      if (!exp) return;
+      document.getElementById('ee-id').value = exp['Expense ID'] || '';
+      document.getElementById('ee-id-label').textContent = exp['Expense ID'] || '';
+      document.getElementById('ee-date').value = toIsoDate(exp['Date']) || new Date().toISOString().split('T')[0];
+      document.getElementById('ee-cat').value = exp['Category'] || '';
+      document.getElementById('ee-amt').value = parseCurrencyNum(exp['Amount']);
+      document.getElementById('ee-by').value = exp['Paid By'] || '';
+      document.getElementById('ee-notes').value = exp['Notes'] || '';
+      toggleModal('edit-exp-modal', true);
+    }
+
+    async function submitExpenseEdit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-edit-exp-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+      const payload = {
+        expenseId: document.getElementById('ee-id').value,
+        date: document.getElementById('ee-date').value,
+        category: document.getElementById('ee-cat').value,
+        amount: document.getElementById('ee-amt').value,
+        paidBy: document.getElementById('ee-by').value,
+        notes: document.getElementById('ee-notes').value
+      };
+      try {
+        const res = await apiPost({ action: 'updateExpense', payload });
+        btn.textContent = 'Save Expense Changes'; btn.disabled = false;
+        if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
+        toggleModal('edit-exp-modal', false);
+        showBanner(`Updated ${payload.expenseId}. Syncing...`, false);
+        loadData();
+      } catch (err) {
+        btn.textContent = 'Save Expense Changes'; btn.disabled = false;
+        showBanner('Expense update failed: ' + err.message, true);
+      }
     }
 
     function renderAll() {
@@ -519,10 +646,7 @@
 
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `
         <div class="card">
-          <div class="row-top">
-            <strong>${s['Slot Label'] || ''}</strong>
-            <span class="badge paid">${s['Matches Booked'] || 0} bookings</span>
-          </div>
+          <div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div>
           <div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div>
         </div>`).join('');
 
@@ -530,16 +654,7 @@
       renderDues();
       renderVacant();
       renderExpenses();
-
-      document.getElementById('teams-container').innerHTML = (APP_DATA.teams || []).map(t => `
-        <div class="card">
-          <div class="row-top">
-            <strong>${t['Team Name'] || ''}</strong>
-            <span class="badge paid">${t['Active Status'] || 'Active'}</span>
-          </div>
-          <div class="muted">Contact: ${t['Captain / Contact'] || '—'}</div>
-          <div class="muted" style="margin-top:4px;">${t['Notes'] || ''}</div>
-        </div>`).join('');
+      renderTeams();
     }
 
     function openMatchDetail(matchId, startEditing) {
@@ -551,7 +666,6 @@
     function renderMatchDetailModal(matchId, startEditing) {
       const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
       if (!m) return;
-
       const dateLabel = formatDisplayDate(m['Date']);
       const slot = m['Time Slot'] || '';
       const feeA = parseCurrencyNum(m['Team A Fee']);
@@ -606,7 +720,6 @@
       e.preventDefault();
       const btn = document.getElementById('save-edit-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
-
       const payload = {
         matchId: document.getElementById('ed-match-id').value,
         teamA: document.getElementById('ed-teamA').value,
@@ -620,7 +733,6 @@
         receivedBy: document.getElementById('ed-by').value,
         remarks: document.getElementById('ed-rem').value
       };
-
       try {
         const res = await apiPost({ action: 'updateMatchDetails', payload });
         btn.textContent = 'Save Changes'; btn.disabled = false;
@@ -638,8 +750,6 @@
       if (event) event.stopPropagation();
       const nextStatus = String(currentStatus || '').trim().toLowerCase() === 'paid' ? 'Pending' : 'Paid';
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Updating...'; }
-      showBanner(`Updating ${matchId} Team ${side} to ${nextStatus}...`, false);
-
       try {
         const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus });
         if (!res || !res.ok) {
@@ -659,11 +769,7 @@
       const displayStatus = isNA ? 'N/A' : (isPaid ? 'Paid' : 'Pending');
       const nextLabel = isPaid ? 'Mark Pending' : 'Mark Paid';
       if (isNA) return `<span class="badge na">N/A</span>`;
-      return `
-        <button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}"
-          onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">
-          ${displayStatus} · ${nextLabel}
-        </button>`;
+      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">${displayStatus} · ${nextLabel}</button>`;
     }
 
     function renderMatches() {
@@ -675,7 +781,6 @@
         if (to && iso && iso > to) return false;
         return true;
       });
-
       document.getElementById('matches-container').innerHTML = list.length
         ? list.map(m => {
             const matchId = m['Match ID'] || '';
@@ -685,21 +790,10 @@
             const slot = m['Time Slot'] || '';
             return `
               <div class="card clickable" onclick="openMatchDetail('${matchId}', false)">
-                <div class="row-top">
-                  <strong>${dateLabel}${slot ? ', ' + slot : ''}</strong>
-                  <span class="muted">${m['Day'] || ''} · ✎</span>
-                </div>
+                <div class="row-top"><strong>${dateLabel}${slot ? ', ' + slot : ''}</strong><span class="muted">${m['Day'] || ''} · ✎</span></div>
                 <div class="team-grid">
-                  <div class="team-box">
-                    <div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div>
-                    <div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>
-                    ${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}
-                  </div>
-                  <div class="team-box">
-                    <div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div>
-                    <div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>
-                    ${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}
-                  </div>
+                  <div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}</div>
+                  <div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}</div>
                 </div>
                 <div class="muted">Fee: ${m['Ground Fee'] || '₹0'} · Umpire: ${m['Umpire Cost'] || '₹0'} · <strong>Net: ${m['Net Total'] || '₹0'}</strong></div>
                 ${m['Received By'] ? `<div class="muted" style="margin-top:4px;">Received by: ${m['Received By']}</div>` : ''}
@@ -716,37 +810,19 @@
         const dateLabel = formatDisplayDate(m['Date']);
         const slot = m['Time Slot'] || '';
         if (isUnpaidStatus(m['Team A Status'])) {
-          dues.push({
-            matchId, side: 'A', team: m['Team A'] || 'TBD',
-            status: m['Team A Status'] || 'Pending', dateLabel, slot,
-            fee: parseCurrencyNum(m['Team A Fee']) || parseCurrencyNum(m['Ground Fee']),
-            receivedBy: m['Received By'] || ''
-          });
+          dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team A Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: m['Received By'] || '' });
         }
         if (isUnpaidStatus(m['Team B Status'])) {
-          dues.push({
-            matchId, side: 'B', team: m['Team B'] || 'TBD',
-            status: m['Team B Status'] || 'Pending', dateLabel, slot,
-            fee: parseCurrencyNum(m['Team B Fee']) || parseCurrencyNum(m['Ground Fee']),
-            receivedBy: m['Received By'] || ''
-          });
+          dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'] || 'Pending', dateLabel, slot, fee: parseCurrencyNum(m['Team B Fee']) || parseCurrencyNum(m['Ground Fee']), receivedBy: m['Received By'] || '' });
         }
       });
-
       const pill = document.getElementById('dues-count-pill');
       if (pill) pill.textContent = dues.length;
-
-      document.getElementById('dues-summary').innerHTML = `
-        <span class="kpi-label">Unpaid / Pending Teams</span>
-        <span class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};margin:0;">${dues.length}</span>`;
-
+      document.getElementById('dues-summary').innerHTML = `<span class="kpi-label">Unpaid / Pending Teams</span><span class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};margin:0;">${dues.length}</span>`;
       document.getElementById('dues-container').innerHTML = dues.length
         ? dues.map(d => `
             <div class="card clickable" onclick="openMatchDetail('${d.matchId}', false)">
-              <div class="row-top">
-                <strong>${d.team}</strong>
-                <span class="muted">${d.dateLabel}${d.slot ? ', ' + d.slot : ''}</span>
-              </div>
+              <div class="row-top"><strong>${d.team}</strong><span class="muted">${d.dateLabel}${d.slot ? ', ' + d.slot : ''}</span></div>
               <div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: ${formatINR(d.fee)}${d.receivedBy ? ' · Collector: ' + d.receivedBy : ''}</div>
               ${renderTeamToggleButton(d.matchId, d.side, d.status)}
             </div>`).join('')
@@ -759,54 +835,48 @@
         document.getElementById('vacant-container').innerHTML = '<div class="card muted">Pick a date to view vacant slots.</div>';
         return;
       }
-      const slots = ['Slot 1', 'Slot 2', 'Slot 3'];
       const dayMatches = (APP_DATA.matches || []).filter(m => toIsoDate(m['Date']) === selDate && m['Time Slot'] !== 'Open');
-
-      document.getElementById('vacant-container').innerHTML = slots.map(slot => {
+      document.getElementById('vacant-container').innerHTML = ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
         const match = dayMatches.find(m => m['Time Slot'] === slot);
         if (match) {
           const teams = [match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved';
-          return `
-            <div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)">
-              <div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge booked">Booked</span></div>
-              <div class="muted">${teams}</div>
-            </div>`;
+          return `<div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${teams}</div></div>`;
         }
-        return `
-          <div class="card">
-            <div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div>
-            <div class="muted">Available for booking</div>
-          </div>`;
+        return `<div class="card"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
       }).join('');
     }
 
     function renderExpenses() {
       const exps = APP_DATA.expenses || [];
       let total = 0;
-      exps.forEach(e => total += parseCurrencyNum(e['Amount']));
+      exps.forEach(e => { total += parseCurrencyNum(e['Amount']); });
       document.getElementById('expenses-total').innerHTML = `
-        <span class="kpi-label">Total Logged Expenses</span>
+        <div><div class="kpi-label">Total Logged Expenses</div><div class="muted">${exps.length} item${exps.length === 1 ? '' : 's'}</div></div>
         <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(total)}</span>`;
 
-      const handlers = APP_DATA.expenseByPerson || {};
-      const hKeys = Object.keys(handlers);
-      document.getElementById('expense-handlers-container').innerHTML = hKeys.length
-        ? hKeys.map(k => `
-            <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${k}</strong>
-              <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(handlers[k])}</span>
-            </div>`).join('')
+      const sortedHandlers = Object.entries(APP_DATA.expenseByPerson || {}).sort((a, b) => b[1] - a[1]);
+      document.getElementById('expense-handlers-container').innerHTML = sortedHandlers.length
+        ? `<div class="chip-row">${sortedHandlers.map(([person, amt]) => `<span class="handler-chip"><span>${person}</span><strong>${formatINR(amt)}</strong></span>`).join('')}</div>`
         : '';
 
-      document.getElementById('expenses-container').innerHTML = exps.length
-        ? exps.slice().reverse().map(e => `
-            <div class="card">
+      const sortedExps = exps.slice().sort((a, b) => {
+        const da = parseDateSafe(a['Date']); const db = parseDateSafe(b['Date']);
+        if (da && db && db - da !== 0) return db - da;
+        return String(b['Expense ID'] || '').localeCompare(String(a['Expense ID'] || ''));
+      });
+
+      document.getElementById('expenses-container').innerHTML = sortedExps.length
+        ? sortedExps.map(e => `
+            <div class="card clickable" onclick="openEditExpense('${e['Expense ID'] || ''}')">
               <div class="row-top">
-                <strong>${e['Category'] || ''}</strong>
-                <strong style="color:var(--warn);">${e['Amount'] || '₹0'}</strong>
+                <div><strong>${e['Category'] || ''}</strong><span class="muted" style="margin-left:6px;">${e['Expense ID'] || ''} · ✎</span></div>
+                <strong style="color:var(--warn);font-size:15px;">${e['Amount'] || '₹0'}</strong>
               </div>
-              <div class="muted">${formatDisplayDate(e['Date'])} · Handled by: ${e['Paid By'] || '—'}</div>
-              ${e['Notes'] ? `<div class="muted" style="margin-top:4px;">${e['Notes']}</div>` : ''}
+              <div class="exp-meta">
+                <span class="exp-tag">${formatDisplayDate(e['Date'])}</span>
+                <span class="exp-tag">Paid by: ${e['Paid By'] || 'Unassigned'}</span>
+              </div>
+              ${e['Notes'] ? `<div class="muted" style="margin-top:8px;">${e['Notes']}</div>` : ''}
             </div>`).join('')
         : '<div class="card muted">No daily expenses logged yet.</div>';
     }
@@ -816,19 +886,11 @@
       const btn = document.getElementById('save-match-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
       const payload = {
-        date: document.getElementById('f-date').value,
-        day: document.getElementById('f-day').value,
-        slot: document.getElementById('f-slot').value,
-        teamA: document.getElementById('f-teamA').value,
-        teamAStatus: document.getElementById('f-teamA-status').value,
-        teamAFee: document.getElementById('f-teamA-fee').value,
-        teamB: document.getElementById('f-teamB').value,
-        teamBStatus: document.getElementById('f-teamB-status').value,
-        teamBFee: document.getElementById('f-teamB-fee').value,
-        groundFee: document.getElementById('f-fee').value,
-        umpireCount: document.getElementById('f-ump').value,
-        receivedBy: document.getElementById('f-by').value,
-        remarks: document.getElementById('f-rem').value
+        date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value,
+        teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value,
+        teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value,
+        groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value,
+        receivedBy: document.getElementById('f-by').value, remarks: document.getElementById('f-rem').value
       };
       try {
         const res = await apiPost({ action: 'addMatch', payload });
@@ -848,11 +910,8 @@
       const btn = document.getElementById('save-exp-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
       const payload = {
-        date: document.getElementById('e-date').value,
-        category: document.getElementById('e-cat').value,
-        amount: document.getElementById('e-amt').value,
-        paidBy: document.getElementById('e-by').value,
-        notes: document.getElementById('e-notes').value
+        date: document.getElementById('e-date').value, category: document.getElementById('e-cat').value,
+        amount: document.getElementById('e-amt').value, paidBy: document.getElementById('e-by').value, notes: document.getElementById('e-notes').value
       };
       try {
         const res = await apiPost({ action: 'addExpense', payload });
