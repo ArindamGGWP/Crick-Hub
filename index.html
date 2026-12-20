@@ -101,6 +101,10 @@
       max-width: 100%;
       overflow: hidden;
     }
+    .card.open-slot-card {
+      opacity: 0.85;
+      border-style: dashed;
+    }
     .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
     .card.clickable:hover { border-color: var(--accent); }
     .card.clickable:active { transform: scale(0.99); }
@@ -253,7 +257,7 @@
           <div id="vacant-container"></div>
         </div>
 
-        <!-- EXPENSES TAB (daily expenses + match refreshments) -->
+        <!-- EXPENSES TAB -->
         <div id="tab-expenses" class="section">
           <div class="row-top">
             <h3 style="margin:0;font-size:15px;">Expenses</h3>
@@ -457,7 +461,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycby1W28fFnl65nvd9kZ9QcyHFWRH9oNVOojTXCxhQI8TNqtuIPKiKwOU5sWuj_-R0Ex-dg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzLqKMbSvd4egY73fytApRCThTNn7Atfzs6dUInuxwOwr-XecYqtsaiXcguTgizM1vLLA/exec';
     const TOKEN_KEY = 'crick_hub_token';
     const USER_KEY = 'crick_hub_user';
 
@@ -604,6 +608,20 @@
       const d = parseDateSafe(val);
       if (!d) return '';
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function slotRank(slot) {
+      const s = String(slot || '').trim().toLowerCase();
+      if (s === 'slot 1') return 1;
+      if (s === 'slot 2') return 2;
+      if (s === 'slot 3') return 3;
+      if (s === 'open' || s === '') return 99;
+      return 50;
+    }
+
+    function findMatchById(matchId) {
+      const target = String(matchId || '').trim();
+      return (APP_DATA.matches || []).find(x => String(x['Match ID'] || '').trim() === target) || null;
     }
 
     function autoFillDay() {
@@ -989,15 +1007,20 @@
     }
 
     function openMatchDetail(matchId, startEditing) {
-      if (Date.now() - LAST_DELETE_TS < 450) return;
-      ACTIVE_MATCH_ID = matchId;
+      if (Date.now() - LAST_DELETE_TS < 500) return;
+      const m = findMatchById(matchId);
+      if (!m) {
+        showBanner(`Could not find match ${matchId}. Try Sync.`, true);
+        return;
+      }
+      ACTIVE_MATCH_ID = String(m['Match ID'] || '').trim();
       syncTeamSuggestions();
-      renderMatchDetailModal(matchId, !!startEditing);
+      renderMatchDetailModal(ACTIVE_MATCH_ID, !!startEditing);
       toggleModal('detail-modal', true);
     }
 
     function renderMatchDetailModal(matchId, startEditing) {
-      const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
+      const m = findMatchById(matchId);
       if (!m) return;
       const dateLabel = formatDisplayDate(m['Date']);
       const slot = m['Time Slot'] || '';
@@ -1061,22 +1084,26 @@
 
     async function deleteSlot(matchId) {
       LAST_DELETE_TS = Date.now();
-      if (!matchId) return;
-      const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
+      const m = findMatchById(matchId);
+      const cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim();
+      if (!cleanId) return;
+
       const desc = m
-        ? `${matchId} (${formatDisplayDate(m['Date'])}, ${m['Time Slot'] || ''} · ${m['Team A'] || 'TBD'} vs ${m['Team B'] || 'TBD'})`
-        : matchId;
+        ? `${cleanId} (${formatDisplayDate(m['Date'])}, ${m['Time Slot'] || 'Open'} · ${m['Team A'] || 'TBD'} vs ${m['Team B'] || 'TBD'})`
+        : cleanId;
+
       const ok = confirm(`Delete slot ${desc}? This removes the match row from Google Sheets.`);
       LAST_DELETE_TS = Date.now();
       if (!ok) return;
+
       try {
-        const res = await apiPost({ action: 'deleteMatch', matchId });
+        const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
         if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
-        if (ACTIVE_MATCH_ID === matchId) {
+        if (ACTIVE_MATCH_ID === cleanId) {
           ACTIVE_MATCH_ID = null;
           toggleModal('detail-modal', false);
         }
-        showBanner(`Deleted ${matchId}. Syncing...`, false);
+        showBanner(`Deleted ${cleanId}. Syncing...`, false);
         loadData();
       } catch (err) {
         showBanner('Delete failed: ' + err.message, true);
@@ -1150,27 +1177,41 @@
       const to = document.getElementById('filter-to').value;
       const q = (document.getElementById('match-search').value || '').trim().toLowerCase();
 
-      const list = (APP_DATA.matches || []).slice().reverse().filter(m => {
-        const iso = toIsoDate(m['Date']);
-        if (from && iso && iso < from) return false;
-        if (to && iso && iso > to) return false;
-        if (q) {
-          const hay = `${m['Team A'] || ''} ${m['Team B'] || ''} ${m['Match ID'] || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        if (MATCH_FILTER === 'unpaid') {
-          if (!isUnpaidStatus(m['Team A Status']) && !isUnpaidStatus(m['Team B Status'])) return false;
-        } else if (MATCH_FILTER === 'refreshment') {
-          const refAmt = parseCurrencyNum(m['Refreshment Amount']);
-          const refDetail = String(m['Refreshment Detail'] || '').trim();
-          if (refAmt <= 0 && !refDetail) return false;
-        }
-        return true;
-      });
+      const list = (APP_DATA.matches || [])
+        .slice()
+        .filter(m => {
+          const iso = toIsoDate(m['Date']);
+          if (from && iso && iso < from) return false;
+          if (to && iso && iso > to) return false;
+          if (q) {
+            const hay = `${m['Team A'] || ''} ${m['Team B'] || ''} ${m['Match ID'] || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (MATCH_FILTER === 'unpaid') {
+            if (!isUnpaidStatus(m['Team A Status']) && !isUnpaidStatus(m['Team B Status'])) return false;
+          } else if (MATCH_FILTER === 'refreshment') {
+            const refAmt = parseCurrencyNum(m['Refreshment Amount']);
+            const refDetail = String(m['Refreshment Detail'] || '').trim();
+            if (refAmt <= 0 && !refDetail) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const da = toIsoDate(a['Date']) || '0000-00-00';
+          const db = toIsoDate(b['Date']) || '0000-00-00';
+          if (da !== db) return db.localeCompare(da);
 
-      document.getElementById('matches-container').innerHTML = list.length
+          const ra = slotRank(a['Time Slot']);
+          const rb = slotRank(b['Time Slot']);
+          if (ra !== rb) return ra - rb;
+
+          return String(a['Match ID'] || '').localeCompare(String(b['Match ID'] || ''));
+        });
+
+      const container = document.getElementById('matches-container');
+      container.innerHTML = list.length
         ? list.map(m => {
-            const matchId = m['Match ID'] || '';
+            const matchId = String(m['Match ID'] || '').trim();
             const feeA = parseCurrencyNum(m['Team A Fee']);
             const feeB = parseCurrencyNum(m['Team B Fee']);
             const refAmt = parseCurrencyNum(m['Refreshment Amount']);
@@ -1179,13 +1220,14 @@
             const byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
             const dateLabel = formatDisplayDate(m['Date']);
             const slot = m['Time Slot'] || '';
+            const isOpenSlot = String(slot).trim().toLowerCase() === 'open';
             return `
-              <div class="card clickable" onclick="openMatchDetail('${matchId}', false)">
+              <div class="card clickable${isOpenSlot ? ' open-slot-card' : ''}" data-match-id="${matchId}">
                 <div class="row-top">
                   <strong>${dateLabel}${slot ? ', ' + slot : ''}</strong>
                   <div style="display:flex;gap:6px;align-items:center;">
-                    <span class="muted">${m['Day'] || ''} · ✎</span>
-                    <button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteSlot('${matchId}')">Delete Slot</button>
+                    <span class="muted">${m['Day'] || ''} · ${matchId} · ✎</span>
+                    <button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button>
                   </div>
                 </div>
                 <div class="team-grid">
@@ -1209,6 +1251,34 @@
           }).join('')
         : '<div class="card muted">No matches found for the selected filter.</div>';
     }
+
+    (function bindMatchesDelegation() {
+      const container = document.getElementById('matches-container');
+      if (!container || container.dataset.bound) return;
+      container.dataset.bound = '1';
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('[data-delete-id]') || e.target.closest('.toggle-btn')) {
+          e.stopPropagation();
+        }
+      });
+
+      container.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          deleteSlot(delBtn.getAttribute('data-delete-id'));
+          return;
+        }
+        if (e.target.closest('.toggle-btn')) return;
+
+        const card = e.target.closest('.card[data-match-id]');
+        if (card) {
+          openMatchDetail(card.getAttribute('data-match-id'), false);
+        }
+      });
+    })();
 
     function renderDues() {
       const dues = [];
