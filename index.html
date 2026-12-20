@@ -112,6 +112,7 @@
     .handler-chip strong { color: var(--warn); }
     .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
     .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -241,10 +242,10 @@
           <div id="vacant-container"></div>
         </div>
 
-        <!-- DAILY EXPENSES TAB (excludes match refreshments) -->
+        <!-- EXPENSES TAB (daily expenses + match refreshments) -->
         <div id="tab-expenses" class="section">
           <div class="row-top">
-            <h3 style="margin:0;font-size:15px;">Daily Expenses</h3>
+            <h3 style="margin:0;font-size:15px;">Expenses</h3>
             <button class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
           </div>
           <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
@@ -1249,38 +1250,92 @@
     }
 
     function renderExpenses() {
-      const exps = APP_DATA.expenses || [];
-      let total = 0;
-      exps.forEach(e => { total += parseCurrencyNum(e['Amount']); });
+      const exps = (APP_DATA.expenses || []).map(e => ({
+        kind: 'daily',
+        id: e['Expense ID'] || '',
+        dateRaw: e['Date'],
+        category: e['Category'] || 'Daily Expense',
+        amount: parseCurrencyNum(e['Amount']),
+        paidBy: e['Paid By'] || 'Unassigned',
+        notes: e['Notes'] || ''
+      }));
+
+      const matchRefs = (APP_DATA.matches || [])
+        .map(m => {
+          const amt = parseCurrencyNum(m['Refreshment Amount']);
+          const detail = String(m['Refreshment Detail'] || '').trim();
+          const byA = String(m['Team A Collector'] || m['Received By'] || '').trim();
+          const byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
+          const paidBy = byA || byB || 'Unassigned';
+          const teams = [m['Team A'], m['Team B']].filter(x => x && x !== 'TBD').join(' vs ');
+          return {
+            kind: 'refreshment',
+            matchId: m['Match ID'] || '',
+            id: m['Match ID'] || '',
+            dateRaw: m['Date'],
+            slot: m['Time Slot'] || '',
+            category: detail ? `Refreshment · ${detail}` : 'Match Refreshment',
+            amount: amt,
+            paidBy,
+            notes: [m['Match ID'], m['Time Slot'], teams].filter(Boolean).join(' · ')
+          };
+        })
+        .filter(r => r.amount > 0);
+
+      const combined = [...exps, ...matchRefs];
+      const dailyTotal = exps.reduce((sum, x) => sum + x.amount, 0);
+      const refTotal = matchRefs.reduce((sum, x) => sum + x.amount, 0);
+      const total = dailyTotal + refTotal;
+
       document.getElementById('expenses-total').innerHTML = `
-        <div><div class="kpi-label">Total Logged Expenses</div><div class="muted">${exps.length} item${exps.length === 1 ? '' : 's'} · Match refreshments stay in Matches</div></div>
+        <div>
+          <div class="kpi-label">Total Expenses</div>
+          <div class="muted">Daily: ${formatINR(dailyTotal)} · Refreshments: ${formatINR(refTotal)} (${combined.length} item${combined.length === 1 ? '' : 's'})</div>
+        </div>
         <span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(total)}</span>`;
 
-      const sortedHandlers = Object.entries(APP_DATA.expenseByPerson || {}).sort((a, b) => b[1] - a[1]);
+      const handlerMap = {};
+      Object.entries(APP_DATA.expenseByPerson || {}).forEach(([person, amt]) => {
+        handlerMap[person] = (handlerMap[person] || 0) + (Number(amt) || 0);
+      });
+      Object.entries(APP_DATA.refreshmentByPerson || {}).forEach(([person, amt]) => {
+        handlerMap[person] = (handlerMap[person] || 0) + (Number(amt) || 0);
+      });
+      const sortedHandlers = Object.entries(handlerMap).sort((a, b) => b[1] - a[1]);
       document.getElementById('expense-handlers-container').innerHTML = sortedHandlers.length
         ? `<div class="chip-row">${sortedHandlers.map(([person, amt]) => `<span class="handler-chip"><span>${person}</span><strong>${formatINR(amt)}</strong></span>`).join('')}</div>`
         : '';
 
-      const sortedExps = exps.slice().sort((a, b) => {
-        const da = parseDateSafe(a['Date']); const db = parseDateSafe(b['Date']);
+      const sortedItems = combined.slice().sort((a, b) => {
+        const da = parseDateSafe(a.dateRaw); const db = parseDateSafe(b.dateRaw);
         if (da && db && db - da !== 0) return db - da;
-        return String(b['Expense ID'] || '').localeCompare(String(a['Expense ID'] || ''));
+        return String(b.id).localeCompare(String(a.id));
       });
 
-      document.getElementById('expenses-container').innerHTML = sortedExps.length
-        ? sortedExps.map(e => `
-            <div class="card clickable" onclick="openEditExpense('${e['Expense ID'] || ''}')">
-              <div class="row-top">
-                <div><strong>${e['Category'] || ''}</strong><span class="muted" style="margin-left:6px;">${e['Expense ID'] || ''} · ✎</span></div>
-                <strong style="color:var(--warn);font-size:15px;">${e['Amount'] || '₹0'}</strong>
-              </div>
-              <div class="exp-meta">
-                <span class="exp-tag">${formatDisplayDate(e['Date'])}</span>
-                <span class="exp-tag">Paid by: ${e['Paid By'] || 'Unassigned'}</span>
-              </div>
-              ${e['Notes'] ? `<div class="muted" style="margin-top:8px;">${e['Notes']}</div>` : ''}
-            </div>`).join('')
-        : '<div class="card muted">No daily expenses logged yet.</div>';
+      document.getElementById('expenses-container').innerHTML = sortedItems.length
+        ? sortedItems.map(item => {
+            const onClick = item.kind === 'refreshment'
+              ? `openMatchDetail('${item.matchId}', false)`
+              : `openEditExpense('${item.id}')`;
+            const typeTag = item.kind === 'refreshment'
+              ? `<span class="exp-tag ref">Match Refreshment</span>`
+              : `<span class="exp-tag">Daily Expense</span>`;
+            const editHint = item.kind === 'refreshment' ? 'Match' : '✎';
+            return `
+              <div class="card clickable" onclick="${onClick}">
+                <div class="row-top">
+                  <div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id} · ${editHint}</span></div>
+                  <strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>
+                </div>
+                <div class="exp-meta">
+                  ${typeTag}
+                  <span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span>
+                  <span class="exp-tag">Paid by: ${item.paidBy}</span>
+                </div>
+                ${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}
+              </div>`;
+          }).join('')
+        : '<div class="card muted">No expenses logged yet.</div>';
     }
 
     async function submitMatch(e) {
