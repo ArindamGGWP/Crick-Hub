@@ -26,19 +26,22 @@
     }
     header {
       flex: 0 0 auto;
-      padding: 12px 16px;
+      padding: 10px 12px;
       background: #020617;
       border-bottom: 1px solid var(--border);
       z-index: 10;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    header::-webkit-scrollbar { display: none; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
+    .user-pill { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
     .container {
       flex: 1 1 auto;
       display: flex;
@@ -66,7 +69,6 @@
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -79,6 +81,7 @@
     .section {
       flex: 0 0 100%;
       width: 100%;
+      max-width: 100%;
       height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
@@ -89,7 +92,15 @@
       overscroll-behavior-y: contain;
     }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      max-width: 100%;
+      overflow: hidden;
+    }
     .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
     .card.clickable:hover { border-color: var(--accent); }
     .card.clickable:active { transform: scale(0.99); }
@@ -128,8 +139,8 @@
     input, select { width: 100%; padding: 9px 10px; margin: 4px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
     .btn { width: 100%; padding: 12px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-sm { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
-    .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .btn-sm { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 25; align-items: center; justify-content: center; padding: 14px; }
@@ -464,6 +475,7 @@
     let MATCH_FILTER = 'all';
     let CURRENT_TAB = 'summary';
     let CURRENT_USER = null;
+    let LAST_DELETE_TS = 0;
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
@@ -977,6 +989,7 @@
     }
 
     function openMatchDetail(matchId, startEditing) {
+      if (Date.now() - LAST_DELETE_TS < 450) return;
       ACTIVE_MATCH_ID = matchId;
       syncTeamSuggestions();
       renderMatchDetailModal(matchId, !!startEditing);
@@ -1047,12 +1060,15 @@
     }
 
     async function deleteSlot(matchId) {
+      LAST_DELETE_TS = Date.now();
       if (!matchId) return;
       const m = (APP_DATA.matches || []).find(x => String(x['Match ID']).trim() === String(matchId).trim());
       const desc = m
         ? `${matchId} (${formatDisplayDate(m['Date'])}, ${m['Time Slot'] || ''} · ${m['Team A'] || 'TBD'} vs ${m['Team B'] || 'TBD'})`
         : matchId;
-      if (!confirm(`Delete slot ${desc}? This removes the match row from Google Sheets.`)) return;
+      const ok = confirm(`Delete slot ${desc}? This removes the match row from Google Sheets.`);
+      LAST_DELETE_TS = Date.now();
+      if (!ok) return;
       try {
         const res = await apiPost({ action: 'deleteMatch', matchId });
         if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
@@ -1126,7 +1142,7 @@
       const displayStatus = isNA ? 'N/A' : (isPaid ? 'Paid' : 'Pending');
       const nextLabel = isPaid ? 'Mark Pending' : 'Mark Paid';
       if (isNA) return `<span class="badge na">N/A</span>`;
-      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">${displayStatus} · ${nextLabel}</button>`;
+      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">${displayStatus} · ${nextLabel}</button>`;
     }
 
     function renderMatches() {
@@ -1169,7 +1185,7 @@
                   <strong>${dateLabel}${slot ? ', ' + slot : ''}</strong>
                   <div style="display:flex;gap:6px;align-items:center;">
                     <span class="muted">${m['Day'] || ''} · ✎</span>
-                    <button type="button" class="btn-danger-sm" onclick="event.stopPropagation();deleteSlot('${matchId}')">Delete Slot</button>
+                    <button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteSlot('${matchId}')">Delete Slot</button>
                   </div>
                 </div>
                 <div class="team-grid">
@@ -1239,7 +1255,7 @@
                 <strong>${formatDisplayDate(selDate)}, ${slot}</strong>
                 <div style="display:flex;gap:6px;align-items:center;">
                   <span class="badge booked">Booked</span>
-                  <button type="button" class="btn-danger-sm" onclick="event.stopPropagation();deleteSlot('${match['Match ID']}')">Delete Slot</button>
+                  <button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteSlot('${match['Match ID']}')">Delete Slot</button>
                 </div>
               </div>
               <div class="muted">${teams}</div>
