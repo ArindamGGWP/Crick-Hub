@@ -104,10 +104,10 @@
   <div id="login-screen">
     <div class="login-card">
       <h2 style="margin:0 0 4px;">Crick Hub</h2>
-      <div class="muted" style="margin-bottom:14px;">Authorized access only</div>
+      <div class="muted" style="margin-bottom:14px;">Authorized access only · Sign in required each session</div>
       <form id="login-form" onsubmit="submitLogin(event)">
         <label class="muted">User ID</label>
-        <input type="text" id="login-user" autocomplete="username" placeholder="Enter user ID" required>
+        <input type="text" id="login-user" autocomplete="off" placeholder="Enter user ID" required>
         <label class="muted">Password</label>
         <div class="pass-wrap">
           <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
@@ -416,12 +416,13 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxNOjcqPtWj8Q1Hrfu6xHTL8R2oHTDBUMGHrtQeBIDHpThZ6EhpEhmhL6LDVkaT-UvyIg/exec';
-    const TOKEN_KEY = 'crick_hub_token';
-    const USER_KEY = 'crick_hub_user';
+    const LEGACY_TOKEN_KEY = 'crick_hub_token';
+    const LEGACY_USER_KEY = 'crick_hub_user';
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams'];
+    let AUTH_TOKEN = '';
     let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
     let ACTIVE_MATCH_ID = null, SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -435,18 +436,20 @@
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁';
     }
-    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function getToken() { return AUTH_TOKEN; }
     function setSession(token, user) {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
+      if (token) AUTH_TOKEN = token;
       if (user) {
-        localStorage.setItem(USER_KEY, JSON.stringify(user)); CURRENT_USER = user;
+        CURRENT_USER = user;
         const badge = document.getElementById('user-badge');
         badge.textContent = user.name || user.username || ''; badge.style.display = badge.textContent ? 'inline-block' : 'none';
       }
     }
     function clearSession() {
-      localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); CURRENT_USER = null;
-      document.getElementById('user-badge').style.display = 'none';
+      AUTH_TOKEN = ''; CURRENT_USER = null;
+      try { localStorage.removeItem(LEGACY_TOKEN_KEY); localStorage.removeItem(LEGACY_USER_KEY); } catch (_) {}
+      const badge = document.getElementById('user-badge');
+      badge.textContent = ''; badge.style.display = 'none';
       document.getElementById('login-screen').classList.remove('hidden');
     }
     async function submitLogin(e) {
@@ -458,8 +461,11 @@
         const data = await res.json();
         btn.textContent = 'Sign In'; btn.disabled = false;
         if (!data || !data.ok) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
-        setSession(data.token, data.user); document.getElementById('login-pass').value = '';
-        document.getElementById('login-screen').classList.add('hidden'); loadData(true);
+        setSession(data.token, data.user);
+        document.getElementById('login-user').value = '';
+        document.getElementById('login-pass').value = '';
+        document.getElementById('login-screen').classList.add('hidden');
+        loadData(true);
       } catch (err) { btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; }
     }
     async function logout() {
@@ -624,7 +630,7 @@
       } else { warnEl.style.display = 'none'; wrapEl.style.display = 'none'; chkEl.checked = false; }
     }
     async function loadData(fresh) {
-      if (!getToken()) { document.getElementById('login-screen').classList.remove('hidden'); return; }
+      if (!getToken()) { clearSession(); return; }
       showBanner('Syncing with Google Sheets...', false);
       try {
         const res = await apiGet('get', fresh ? 'fresh=1' : '');
@@ -943,10 +949,8 @@
 
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('vacant-date').value = todayIso; document.getElementById('e-date').value = todayIso;
-    const savedUser = localStorage.getItem(USER_KEY);
-    if (getToken() && savedUser) {
-      try { setSession(getToken(), JSON.parse(savedUser)); document.getElementById('login-screen').classList.add('hidden'); loadData(true); } catch (_) { clearSession(); }
-    }
+    clearSession();
+    window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
   </script>
 </body>
 </html>
