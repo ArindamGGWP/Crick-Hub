@@ -25,7 +25,7 @@
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
     .user-pill { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
-    .container { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; max-width: 780px; margin: 0 auto; padding: 10px 0 0; min-height: 0; overflow: hidden; }
+    .container { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; max-width: 820px; margin: 0 auto; padding: 10px 0 0; min-height: 0; overflow: hidden; }
     .swipe-dots { flex: 0 0 auto; display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
     .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .24s cubic-bezier(0.22, 1, 0.36, 1), background .24s ease; }
     .swipe-dot.active { width: 20px; background: var(--accent); }
@@ -34,6 +34,7 @@
     .swipe-track { display: flex; height: 100%; width: 100%; }
     .section { flex: 0 0 100%; width: 100%; max-width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scroll-snap-align: start; scroll-snap-stop: always; padding: 4px 14px 110px; overscroll-behavior-y: contain; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; max-width: 100%; overflow: hidden; }
     .card.open-slot-card { opacity: 0.85; border-style: dashed; }
     .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
@@ -59,7 +60,9 @@
     .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
+    .exp-tag.fixed { border-color: #0369a1; color: #7dd3fc; background: #0c4a6e55; }
     .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
     .q-chip.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
@@ -67,10 +70,10 @@
     .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
     .fab { position: fixed; bottom: 78px; right: 18px; background: var(--accent); color: #020617; border: none; border-radius: 50%; width: 54px; height: 54px; font-size: 28px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(16,185,129,.4); z-index: 15; }
-    nav { flex: 0 0 auto; position: relative; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 4px; position: relative; }
+    nav { flex: 0 0 auto; position: relative; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; overflow-x: auto; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 4px 3px; position: relative; white-space: nowrap; }
     nav button.active { color: var(--accent); }
-    .nav-pill { background: var(--warn); color: #020617; border-radius: 99px; padding: 1px 5px; font-size: 10px; margin-left: 3px; font-weight: 700; }
+    .nav-pill { background: var(--warn); color: #020617; border-radius: 99px; padding: 1px 5px; font-size: 10px; margin-left: 2px; font-weight: 700; }
     input, select { width: 100%; padding: 9px 10px; margin: 4px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
     .btn { width: 100%; padding: 12px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
@@ -136,6 +139,7 @@
 
     <div class="swipe-viewport" id="swipe-viewport">
       <div class="swipe-track" id="swipe-track">
+        <!-- 1. SUMMARY -->
         <div id="tab-summary" class="section">
           <div class="seg-bar">
             <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
@@ -150,10 +154,9 @@
           <div id="collectors-container"></div>
           <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
           <div id="slots-container"></div>
-          <h3 style="margin:12px 0 8px;font-size:15px;">Recent Activity</h3>
-          <div id="audit-container"></div>
         </div>
 
+        <!-- 2. MATCHES -->
         <div id="tab-matches" class="section">
           <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
           <div class="filter-bar">
@@ -169,11 +172,13 @@
           <div id="matches-container"></div>
         </div>
 
+        <!-- 3. DUES -->
         <div id="tab-dues" class="section">
           <div id="dues-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
           <div id="dues-container"></div>
         </div>
 
+        <!-- 4. VACANT -->
         <div id="tab-vacant" class="section">
           <div class="card">
             <label class="muted">Select Date to Check Vacant Slots</label>
@@ -182,13 +187,21 @@
           <div id="vacant-container"></div>
         </div>
 
+        <!-- 5. EXPENSES -->
         <div id="tab-expenses" class="section">
           <div class="row-top">
             <h3 style="margin:0;font-size:15px;">Expenses</h3>
             <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
           </div>
+          <div class="exp-summary-grid" id="expense-type-kpis"></div>
+          <div class="quick-filters" id="expense-type-filters">
+            <button type="button" class="q-chip active" data-etype="all" onclick="setExpenseTypeFilter('all', this)">All Types</button>
+            <button type="button" class="q-chip" data-etype="Daily" onclick="setExpenseTypeFilter('Daily', this)">Daily Expenses</button>
+            <button type="button" class="q-chip" data-etype="Fixed" onclick="setExpenseTypeFilter('Fixed', this)">Fixed Expenses</button>
+            <button type="button" class="q-chip" data-etype="Refreshment" onclick="setExpenseTypeFilter('Refreshment', this)">Match Refreshment</button>
+          </div>
           <div class="quick-filters" id="expense-owner-filters">
-            <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">All</button>
+            <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">Paid By: All</button>
             <button type="button" class="q-chip" data-owner="Raj" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
             <button type="button" class="q-chip" data-owner="Rahul" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
             <button type="button" class="q-chip" data-owner="Unassigned" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
@@ -199,8 +212,33 @@
           <div id="expenses-container"></div>
         </div>
 
+        <!-- 6. TEAMS -->
         <div id="tab-teams" class="section">
           <div id="teams-container"></div>
+        </div>
+
+        <!-- 7. ACTIVITY (DEDICATED AUDIT LOG) -->
+        <div id="tab-activity" class="section">
+          <div class="row-top">
+            <h3 style="margin:0;font-size:15px;">Full Activity &amp; Audit Log</h3>
+            <span id="activity-count-label" class="muted">0 entries</span>
+          </div>
+          <input type="search" id="activity-search" placeholder="Search details, match ID, expense ID..." oninput="renderActivity()" style="margin-bottom:8px;">
+          <div class="activity-filters">
+            <div>
+              <label class="muted">Done By Whom</label>
+              <select id="activity-user-filter" onchange="renderActivity()" style="margin-bottom:0;">
+                <option value="all">All Users</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Action Type</label>
+              <select id="activity-action-filter" onchange="renderActivity()" style="margin-bottom:0;">
+                <option value="all">All Actions</option>
+              </select>
+            </div>
+          </div>
+          <div id="activity-container"></div>
         </div>
       </div>
     </div>
@@ -223,7 +261,40 @@
     <button data-tab="vacant" onclick="switchTab('vacant', this)">Vacant</button>
     <button data-tab="expenses" onclick="switchTab('expenses', this)">Expenses</button>
     <button data-tab="teams" onclick="switchTab('teams', this)">Teams</button>
+    <button data-tab="activity" onclick="switchTab('activity', this)">Activity</button>
   </nav>
+
+  <!-- PAYMENT RECEIVED-BY POPUP -->
+  <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
+    <div class="modal-box">
+      <div class="row-top">
+        <div>
+          <h3 id="pay-modal-title" style="margin:0;">Confirm Payment</h3>
+          <div id="pay-modal-subtitle" class="muted"></div>
+        </div>
+        <button type="button" class="btn-sm" onclick="toggleModal('payment-modal', false)">X</button>
+      </div>
+      <form id="payment-form" onsubmit="submitPaymentModal(event)">
+        <div id="pay-received-wrap">
+          <label class="muted">Received By Whom</label>
+          <select id="pay-received-select" onchange="syncCustomReceiver()">
+            <option value="Raj">Raj</option>
+            <option value="Rahul">Rahul</option>
+            <option value="Arindam">Arindam</option>
+            <option value="__custom__">Other (type name)...</option>
+          </select>
+          <input type="text" id="pay-received-custom" placeholder="Enter receiver name" style="display:none;">
+        </div>
+        <label class="muted">Note / Reference (optional)</label>
+        <input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert...">
+        <div id="pay-error" class="err-text"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="toggleModal('payment-modal', false)">Cancel</button>
+          <button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MATCH DETAIL & EDIT MODAL -->
   <div id="detail-modal" class="modal" onclick="handleBackdropClose(event, 'detail-modal')">
@@ -356,12 +427,21 @@
   <div id="exp-modal" class="modal" onclick="handleBackdropClose(event, 'exp-modal')">
     <div class="modal-box">
       <div class="row-top">
-        <h3 style="margin:0;">Add Daily Expense</h3>
+        <h3 style="margin:0;">Add Expense</h3>
         <button type="button" class="btn-sm" onclick="toggleModal('exp-modal', false)">X</button>
       </div>
       <form id="exp-form" onsubmit="submitExpense(event)">
-        <label class="muted">Date</label><input type="date" id="e-date" required>
-        <label class="muted">Category</label><input type="text" id="e-cat" required>
+        <div class="team-grid">
+          <div><label class="muted">Date</label><input type="date" id="e-date" required></div>
+          <div>
+            <label class="muted">Expense Type</label>
+            <select id="e-type">
+              <option value="Daily">Daily Expense</option>
+              <option value="Fixed">Fixed Expense</option>
+            </select>
+          </div>
+        </div>
+        <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Ground Rent, Balls, Water" required>
         <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required>
         <label class="muted">Paid By / Managed By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul / Unassigned">
         <label class="muted">Notes</label><input type="text" id="e-notes">
@@ -382,7 +462,16 @@
       </div>
       <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
         <input type="hidden" id="ee-id">
-        <label class="muted">Date</label><input type="date" id="ee-date" required>
+        <div class="team-grid">
+          <div><label class="muted">Date</label><input type="date" id="ee-date" required></div>
+          <div>
+            <label class="muted">Expense Type</label>
+            <select id="ee-type">
+              <option value="Daily">Daily Expense</option>
+              <option value="Fixed">Fixed Expense</option>
+            </select>
+          </div>
+        </div>
         <label class="muted">Category</label><input type="text" id="ee-cat" required>
         <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required>
         <label class="muted">Paid By / Managed By</label><input type="text" id="ee-by" list="collector-suggestions">
@@ -415,16 +504,18 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxNOjcqPtWj8Q1Hrfu6xHTL8R2oHTDBUMGHrtQeBIDHpThZ6EhpEhmhL6LDVkaT-UvyIg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzwW7p-Dnp0aUiZ4Tng0o0KflQqgL_Bzj49rlk-7rzoqt5rsCGuIhEXLOYOIQOUop25yQ/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams'];
+    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams', 'activity'];
     let AUTH_TOKEN = '';
     let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
-    let ACTIVE_MATCH_ID = null, SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
+    let ACTIVE_MATCH_ID = null, PENDING_PAYMENT = null;
+    let SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
+    let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
@@ -487,6 +578,11 @@
       if (data && data.authError) clearSession();
       return data;
     }
+    function recordClientEvent(eventAction, details) {
+      if (!getToken()) return;
+      apiPost({ action: 'logClientEvent', eventAction, details }).catch(() => {});
+    }
+
     async function exportExcel() {
       const btn = document.getElementById('export-excel-btn');
       const prev = btn.textContent;
@@ -514,7 +610,7 @@
         ]);
         const expRows = (APP_DATA.expenses || []).map(e => [
           e['Expense ID'] || '', toIsoDate(e['Date']) || e['Date'] || '',
-          e['Category'] || '', parseCurrencyNum(e['Amount']),
+          normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']),
           normalizeOwner(e['Paid By']), e['Notes'] || ''
         ]);
         const summaryRows = (APP_DATA.summary || []).map(s => [s['Category'] || '', s['Amount'] || '']);
@@ -522,7 +618,8 @@
         const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
         const collectorRows = people.map(p => [p, collectors[p] || 0, expByPerson[p] || 0, refByPerson[p] || 0, (collectors[p] || 0) - (expByPerson[p] || 0) - (refByPerson[p] || 0)]);
         const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t['Captain / Contact'] || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate || '', t['Notes'] || '']);
-        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  ${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}\n  ${makeSheet('Matches', matchHeaders, matchRows)}\n  ${makeSheet('Expenses', ['Expense ID', 'Date', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}\n  ${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}\n  ${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain / Contact', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}\n</Workbook>`;
+        const auditRows = (APP_DATA.recentAudit || []).map(a => [a['Timestamp'] || '', a['User'] || '', a['Action'] || '', a['Details'] || '']);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  ${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}\n  ${makeSheet('Matches', matchHeaders, matchRows)}\n  ${makeSheet('Expenses', ['Expense ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}\n  ${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}\n  ${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain / Contact', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}\n  ${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details'], auditRows)}\n</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -531,6 +628,7 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         showBanner(`Downloaded ${filename}`, false);
+        recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename} (${matches.length} matches, ${(APP_DATA.expenses || []).length} expenses)`);
       } catch (err) {
         showBanner('Export error: ' + err.message, true);
       } finally {
@@ -547,6 +645,14 @@
       if (s.toLowerCase() === 'rahul') return 'Rahul';
       if (s.toLowerCase() === 'arindam') return 'Arindam';
       return s;
+    }
+    function normalizeExpenseType(val, category) {
+      const raw = String(val || '').trim().toLowerCase();
+      if (raw === 'fixed') return 'Fixed';
+      if (raw === 'daily') return 'Daily';
+      const cat = String(category || '').toLowerCase();
+      if (cat.includes('rent') || cat.includes('salary') || cat.includes('fixed') || cat.includes('lease') || cat.includes('internet') || cat.includes('wifi')) return 'Fixed';
+      return 'Daily';
     }
     function parseDateSafe(val) {
       if (!val) return null;
@@ -608,6 +714,7 @@
     function setSummaryMode(mode) { SUMMARY_MODE = mode; document.getElementById('mode-overall').classList.toggle('active', mode === 'overall'); document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise'); document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none'; renderSummary(); }
     function setMatchFilter(filter, btn) { MATCH_FILTER = filter; document.querySelectorAll('#tab-matches .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderMatches(); }
     function setExpenseOwnerFilter(owner, btn) { EXPENSE_OWNER_FILTER = owner; document.querySelectorAll('#expense-owner-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
+    function setExpenseTypeFilter(etype, btn) { EXPENSE_TYPE_FILTER = etype; document.querySelectorAll('#expense-type-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
     function toggleModal(id, open) {
       document.getElementById(id).classList.toggle('open', open);
       if (open && id === 'match-modal') {
@@ -665,7 +772,7 @@
         document.getElementById('kpi-container').innerHTML = `
           <div class="card" style="margin:0;"><div class="kpi-label">Month Revenue</div><div class="kpi-val">${formatINR(chosen.revenue)}</div></div>
           <div class="card" style="margin:0;"><div class="kpi-label">Match Exp (Ump + Ref)</div><div class="kpi-val" style="color:var(--warn);">${formatINR(matchExp)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Daily Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Daily + Fixed Exp</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
           <div class="card" style="margin:0;"><div class="kpi-label">Month Net</div><div class="kpi-val">${formatINR(chosen.net)}</div></div>`;
       } else {
         document.getElementById('kpi-container').innerHTML = (APP_DATA.summary || []).map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('');
@@ -674,13 +781,40 @@
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
       document.getElementById('collectors-container').innerHTML = people.length ? people.map(person => {
         const collected = collectors[person] || 0, dailyExp = expByPerson[person] || 0, refExp = refByPerson[person] || 0;
-        return `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR(collected - dailyExp - refExp)}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collected)}</strong></div><div class="settlement-cell"><div class="muted">Daily Exp</div><strong style="color:var(--warn);">${formatINR(dailyExp)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refExp)}</strong></div></div></div>`;
+        return `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR(collected - dailyExp - refExp)}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collected)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(dailyExp)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refExp)}</strong></div></div></div>`;
       }).join('') : '<div class="card muted">No collected payments logged yet.</div>';
+    }
+    function renderActivity() {
+      const logs = APP_DATA.recentAudit || [];
+      const userSel = document.getElementById('activity-user-filter');
+      const actionSel = document.getElementById('activity-action-filter');
+      const prevUser = userSel.value || 'all';
+      const prevAction = actionSel.value || 'all';
 
-      const audit = APP_DATA.recentAudit || [];
-      document.getElementById('audit-container').innerHTML = audit.length
-        ? audit.slice(0, 6).map(a => `<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:2px;"><strong style="font-size:12px;">${a['Action'] || ''} · ${a['User'] || ''}</strong><span class="muted">${a['Timestamp'] || ''}</span></div><div class="muted">${a['Details'] || ''}</div></div>`).join('')
-        : '<div class="card muted">No recent audit entries.</div>';
+      const users = Array.from(new Set(logs.map(a => String(a['User'] || '').trim()).filter(Boolean))).sort();
+      const actions = Array.from(new Set(logs.map(a => String(a['Action'] || '').trim()).filter(Boolean))).sort();
+
+      userSel.innerHTML = `<option value="all">All Users</option>` + users.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join('');
+      actionSel.innerHTML = `<option value="all">All Actions</option>` + actions.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
+
+      if (users.includes(prevUser)) userSel.value = prevUser;
+      if (actions.includes(prevAction)) actionSel.value = prevAction;
+
+      const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
+      const filtered = logs.filter(a => {
+        const u = String(a['User'] || '').trim();
+        const act = String(a['Action'] || '').trim();
+        const det = String(a['Details'] || '').trim();
+        if (userSel.value !== 'all' && u !== userSel.value) return false;
+        if (actionSel.value !== 'all' && act !== actionSel.value) return false;
+        if (q && !`${u} ${act} ${det} ${a['Timestamp'] || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries`;
+      document.getElementById('activity-container').innerHTML = filtered.length
+        ? filtered.map(a => `<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('')
+        : '<div class="card muted">No matching activity entries.</div>';
     }
     function getMergedTeams() {
       const map = new Map(), stats = new Map();
@@ -726,6 +860,7 @@
       if (!exp) return;
       document.getElementById('ee-id').value = exp['Expense ID'] || ''; document.getElementById('ee-id-label').textContent = exp['Expense ID'] || '';
       document.getElementById('ee-date').value = toIsoDate(exp['Date']) || new Date().toISOString().split('T')[0];
+      document.getElementById('ee-type').value = normalizeExpenseType(exp['Type'], exp['Category']);
       document.getElementById('ee-cat').value = exp['Category'] || ''; document.getElementById('ee-amt').value = parseCurrencyNum(exp['Amount']);
       document.getElementById('ee-by').value = normalizeOwner(exp['Paid By']); document.getElementById('ee-notes').value = exp['Notes'] || '';
       toggleModal('edit-exp-modal', true);
@@ -733,7 +868,7 @@
     async function submitExpenseEdit(e) {
       e.preventDefault();
       const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      const res = await apiPost({ action: 'updateExpense', payload: { expenseId: document.getElementById('ee-id').value, date: document.getElementById('ee-date').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
+      const res = await apiPost({ action: 'updateExpense', payload: { expenseId: document.getElementById('ee-id').value, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
       btn.textContent = 'Save Expense Changes'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
       toggleModal('edit-exp-modal', false); loadData(true);
@@ -748,7 +883,7 @@
     function renderAll() {
       syncTeamSuggestions(); renderSummary();
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `<div class="card"><div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div><div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div></div>`).join('');
-      renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderTeams();
+      renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderTeams(); renderActivity();
     }
     function openMatchDetail(matchId, startEditing) {
       if (Date.now() - LAST_DELETE_TS < 500) return;
@@ -825,26 +960,94 @@
       }
       cancelMatchEdit(); loadData(true);
     }
-    async function togglePayment(event, matchId, side, currentStatus, btnEl) {
+
+    function syncCustomReceiver() {
+      const sel = document.getElementById('pay-received-select');
+      const custom = document.getElementById('pay-received-custom');
+      custom.style.display = sel.value === '__custom__' ? 'block' : 'none';
+      if (sel.value === '__custom__') custom.focus();
+    }
+    function openPaymentPopup(event, matchId, side, currentStatus) {
       if (event) event.stopPropagation();
-      const nextStatus = String(currentStatus || '').trim().toLowerCase() === 'paid' ? 'Pending' : 'Paid';
       const matchObj = findMatchById(matchId);
-      const prevStatus = matchObj ? (side === 'B' ? matchObj['Team B Status'] : matchObj['Team A Status']) : currentStatus;
-      if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus;
+      const isPaid = String(currentStatus || '').trim().toLowerCase() === 'paid';
+      const nextStatus = isPaid ? 'Pending' : 'Paid';
+      const teamName = matchObj ? (side === 'B' ? matchObj['Team B'] : matchObj['Team A']) : ('Team ' + side);
+      const existingCollector = matchObj ? String(matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] || matchObj['Received By'] || '').trim() : '';
+
+      PENDING_PAYMENT = { matchId, side, nextStatus, prevStatus: currentStatus };
+      document.getElementById('pay-modal-title').textContent = nextStatus === 'Paid' ? 'Mark as Paid' : 'Mark as Pending';
+      document.getElementById('pay-modal-subtitle').textContent = `${matchId} · ${teamName || ('Team ' + side)}`;
+      document.getElementById('pay-error').textContent = '';
+      document.getElementById('pay-note').value = '';
+
+      const recWrap = document.getElementById('pay-received-wrap');
+      const sel = document.getElementById('pay-received-select');
+      const custom = document.getElementById('pay-received-custom');
+      custom.value = '';
+      custom.style.display = 'none';
+
+      if (nextStatus === 'Paid') {
+        recWrap.style.display = 'block';
+        const preset = ['Raj', 'Rahul', 'Arindam'].find(p => p.toLowerCase() === existingCollector.toLowerCase());
+        if (preset) {
+          sel.value = preset;
+        } else if (existingCollector) {
+          sel.value = '__custom__';
+          custom.value = existingCollector;
+          custom.style.display = 'block';
+        } else {
+          sel.value = (CURRENT_USER && ['Raj', 'Rahul', 'Arindam'].includes(CURRENT_USER.name)) ? CURRENT_USER.name : 'Raj';
+        }
+        document.getElementById('pay-submit-btn').textContent = 'Confirm Paid';
+      } else {
+        recWrap.style.display = 'none';
+        document.getElementById('pay-submit-btn').textContent = 'Confirm Pending';
+      }
+      toggleModal('payment-modal', true);
+    }
+    async function submitPaymentModal(e) {
+      e.preventDefault();
+      if (!PENDING_PAYMENT) return;
+      const { matchId, side, nextStatus, prevStatus } = PENDING_PAYMENT;
+      let receivedBy = '';
+      if (nextStatus === 'Paid') {
+        const selVal = document.getElementById('pay-received-select').value;
+        receivedBy = selVal === '__custom__' ? document.getElementById('pay-received-custom').value.trim() : selVal;
+        if (!receivedBy) {
+          document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.';
+          return;
+        }
+      }
+      const note = document.getElementById('pay-note').value.trim();
+      const btn = document.getElementById('pay-submit-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+
+      const matchObj = findMatchById(matchId);
+      if (matchObj) {
+        matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus;
+        if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy;
+      }
       renderMatches(); renderDues();
-      const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus });
+
+      const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus, receivedBy, note });
+      btn.disabled = false;
       if (!res || !res.ok) {
         if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = prevStatus;
         renderMatches(); renderDues();
-        return showBanner('Update failed: ' + (res && res.error), true);
+        document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error');
+        return;
       }
+      PENDING_PAYMENT = null;
+      toggleModal('payment-modal', false);
       loadData(true);
     }
+
     function renderTeamToggleButton(matchId, side, status) {
       const isPaid = String(status || '').trim().toLowerCase() === 'paid', isNA = String(status || '').trim().toLowerCase() === 'n/a';
       if (isNA) return `<span class="badge na">N/A</span>`;
       const displayStatus = isPaid ? 'Paid' : 'Pending';
-      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="togglePayment(event, '${matchId}', '${side}', '${displayStatus}', this)">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`;
+      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="openPaymentPopup(event, '${matchId}', '${side}', '${displayStatus}')">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`;
     }
     function renderMatches() {
       const from = document.getElementById('filter-from').value, to = document.getElementById('filter-to').value, q = (document.getElementById('match-search').value || '').trim().toLowerCase();
@@ -863,8 +1066,9 @@
         const matchId = String(m['Match ID'] || '').trim(), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
         const refAmt = parseCurrencyNum(m['Refreshment Amount']), refDetail = String(m['Refreshment Detail'] || '').trim();
         const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
+        const byA = String(m['Team A Collector'] || '').trim(), byB = String(m['Team B Collector'] || '').trim();
         const dateLabel = formatDisplayDate(m['Date']), slot = m['Time Slot'] || '';
-        return `<div class="card clickable${String(slot).toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${dateLabel}${slot ? ', ' + slot : ''}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${m['Day'] || ''} · ${matchId} · ✎</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
+        return `<div class="card clickable${String(slot).toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${dateLabel}${slot ? ', ' + slot : ''}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${m['Day'] || ''} · ${matchId} · ✎</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">By: ${byA}</div>` : ''}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">By: ${byB}</div>` : ''}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No matches found.</div>';
     }
     (function bindMatchesDelegation() {
@@ -898,24 +1102,45 @@
       }).join('');
     }
     function renderExpenses() {
-      const exps = (APP_DATA.expenses || []).map(e => ({ kind: 'daily', id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Daily Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
+      const exps = (APP_DATA.expenses || []).map(e => {
+        const expType = normalizeExpenseType(e['Type'], e['Category']);
+        return { kind: expType.toLowerCase(), expType, id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || (expType + ' Expense'), amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' };
+      });
       const matchRefs = (APP_DATA.matches || []).map(m => {
         const amt = parseCurrencyNum(m['Refreshment Amount']), detail = String(m['Refreshment Detail'] || '').trim();
         const paidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']);
-        return { kind: 'refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], category: detail ? `Refreshment · ${detail}` : 'Match Refreshment', amount: amt, paidBy, notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') };
+        return { kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], category: detail ? `Refreshment · ${detail}` : 'Match Refreshment', amount: amt, paidBy, notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') };
       }).filter(r => r.amount > 0);
+
+      const dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0);
+      const fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0);
+      const refTotal = matchRefs.reduce((s, x) => s + x.amount, 0);
+
+      document.getElementById('expense-type-kpis').innerHTML = `
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:15px;color:var(--warn);">${formatINR(dailyTotal)}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:15px;color:var(--info);">${formatINR(fixedTotal)}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:15px;color:#fcd34d;">${formatINR(refTotal)}</div></div>`;
+
       const combined = [...exps, ...matchRefs];
       const handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 };
       combined.forEach(item => { const owner = normalizeOwner(item.paidBy); handlerMap[owner] = (handlerMap[owner] || 0) + item.amount; });
       document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(person => `<span class="handler-chip"><span>${person}</span><strong>${formatINR(handlerMap[person] || 0)}</strong></span>`).join('')}</div>`;
-      const filtered = EXPENSE_OWNER_FILTER === 'all' ? combined : combined.filter(item => normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER);
+
+      const filtered = combined.filter(item => {
+        if (EXPENSE_TYPE_FILTER !== 'all' && item.expType !== EXPENSE_TYPE_FILTER) return false;
+        if (EXPENSE_OWNER_FILTER !== 'all' && normalizeOwner(item.paidBy) !== EXPENSE_OWNER_FILTER) return false;
+        return true;
+      });
       const totalFiltered = filtered.reduce((sum, x) => sum + x.amount, 0);
-      document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${EXPENSE_OWNER_FILTER === 'all' ? 'Total Expenses' : EXPENSE_OWNER_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(totalFiltered)}</span>`;
+      document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${EXPENSE_TYPE_FILTER === 'all' ? 'Filtered Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(totalFiltered)}</span>`;
+
       const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); });
       document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => {
         const onClick = item.kind === 'refreshment' ? `openMatchDetail('${item.matchId}', false)` : `openEditExpense('${item.id}')`;
-        const typeTag = item.kind === 'refreshment' ? `<span class="exp-tag ref">Match Refreshment</span>` : `<span class="exp-tag">Daily Expense</span>`;
-        const delBtn = item.kind === 'daily' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : '';
+        const typeTag = item.kind === 'refreshment'
+          ? `<span class="exp-tag ref">Match Refreshment</span>`
+          : (item.expType === 'Fixed' ? `<span class="exp-tag fixed">Fixed Expense</span>` : `<span class="exp-tag">Daily Expense</span>`);
+        const delBtn = item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : '';
         return `<div class="card clickable" onclick="${onClick}"><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${delBtn}</div></div><div class="exp-meta">${typeTag}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No expenses for this filter.</div>';
     }
@@ -941,7 +1166,7 @@
     async function submitExpense(e) {
       e.preventDefault();
       const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
+      const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
       btn.textContent = 'Save Expense'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
       document.getElementById('exp-form').reset(); toggleModal('exp-modal', false); loadData(true);
