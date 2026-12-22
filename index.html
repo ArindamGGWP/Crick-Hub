@@ -1,1 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020617">
+  <title>Crick Hub</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #0f172a;
+      --card: #162033;
+      --border: #2a3a55;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --bottom-nav-h: 64px;
+    }
 
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+
+    .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; position: relative; }
+
+    header {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    header::-webkit-scrollbar { display: none; }
+    .header-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+    .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
+
+    .container {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 0 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .swipe-dots {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .swipe-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: width .28s cubic-bezier(.22, 1, .36, 1), background .28s ease;
+    }
+    .swipe-dot.active { width: 22px; background: var(--accent); }
+
+    .swipe-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .swipe-viewport::-webkit-scrollbar { display: none; }
+    .swipe-track { display: flex; height: 100%; width: 100%; will-change: transform; }
+    .section {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 4px 16px calc(var(--bottom-nav-h) + 84px);
+      overscroll-behavior-y: contain;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .bottom-nav {
+      flex: 0 0 var(--bottom-nav-h);
+      height: var(--bottom-nav-h);
+      background: #020617;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .bnav-btn {
+      flex: 1 0 74px;
+      min-width: 68px;
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      position: relative;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .bnav-btn.active { color: var(--accent); background: #064e3b24; border-top-color: var(--accent); }
+    .bnav-label { display: inline-flex; align-items: center; gap: 4px; }
+    .bnav-badge {
+      background: var(--warn);
+      color: #020617;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 15px;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .dues-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; max-width: 100%; overflow: hidden; }
+    .card.open-slot-card { opacity: 0.85; border-style: dashed; }
+    .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
+    .card.clickable:hover { border-color: var(--accent); }
+    .card.clickable:active { transform: scale(0.995); }
+
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-val { font-size: 19px; font-weight: 700; margin-top: 6px; color: var(--accent); }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 0; }
+    .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-width: 0; }
+
+    .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
+    .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
+    .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
+    .badge.vacant, .badge.na { background: #0c4a6e; color: #7dd3fc; }
+    .badge.booked, .badge.inactive { background: #7f1d1d; color: #fca5a5; }
+    .toggle-btn { cursor: pointer; margin-top: 6px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+    .handler-chip strong { color: var(--warn); }
+    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
+    .exp-tag.fixed { border-color: #0369a1; color: #7dd3fc; background: #0c4a6e55; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .filter-bar > div { flex: 1 1 130px; min-width: 0; }
+    .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .q-chip.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
+    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; max-width: 360px; }
+    .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
+
+    .fab {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + 16px);
+      right: 18px;
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, .38);
+      z-index: 20;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      margin: 4px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn { width: 100%; padding: 11px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .btn-export { border-color: var(--info); color: var(--info); }
+    .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .78);
+      z-index: 45;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    .modal.open { display: flex; opacity: 1; }
+    #confirm-modal { z-index: 60; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(14px);
+      transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+    }
+    .modal.open .modal-box { transform: translateY(0); }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .detail-row:last-child { border-bottom: none; }
+
+    .status-banner { margin: 0 16px 8px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 12px; display: none; }
+    .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
+    .check-inline input { width: auto; margin: 0; }
+    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; min-width: 0; }
+
+    .vacant-day-group { margin-bottom: 14px; }
+    .vacant-day-header { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; padding: 0 2px; }
+
+    #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    #login-screen.hidden { display: none; }
+    .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .pass-wrap { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
+    .pass-wrap input { margin: 0; padding-right: 44px; }
+    .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
+    .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
+
+    @media (max-width: 767px) {
+      .page-title { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
+      .status-banner { margin: 0 12px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="login-screen">
+    <div class="login-card">
+      <h2 style="margin:0 0 4px;">Crick Hub</h2>
+      <div class="muted" style="margin-bottom:14px;">Authorized access only · Sign in required each session</div>
+      <form id="login-form" onsubmit="submitLogin(event)">
+        <label class="muted">User ID</label>
+        <input type="text" id="login-user" autocomplete="off" placeholder="Enter user ID" required>
+        <label class="muted">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
+          <button type="button" id="toggle-pass-btn" class="eye-btn" aria-label="Show password" onclick="toggleLoginPassword()">👁</button>
+        </div>
+        <div id="login-error" class="err-text"></div>
+        <button type="submit" class="btn" id="login-btn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <header>
+      <div class="header-left">
+        <h2 id="page-title" class="page-title">Summary</h2>
+        <span id="user-badge" class="user-pill" style="display:none;"></span>
+      </div>
+      <div class="header-right">
+        <span id="last-synced" class="sync-time">Not synced</span>
+        <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
+        <button type="button" class="btn-sm" onclick="loadData(true)">Sync</button>
+        <button type="button" class="btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container" id="swipe-container">
+      <div id="status-banner" class="status-banner"></div>
+      <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
+
+      <div class="swipe-viewport" id="swipe-viewport">
+        <div class="swipe-track" id="swipe-track">
+          <div id="tab-summary" class="section">
+            <div class="seg-bar">
+              <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
+              <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
+            </div>
+            <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
+              <label class="muted">Select Month</label>
+              <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
+            </div>
+            <div id="kpi-container" class="kpi-grid"></div>
+            <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
+            <div id="collectors-container"></div>
+            <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
+            <div id="slots-container"></div>
+          </div>
+
+          <div id="tab-matches" class="section">
+            <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
+            <div class="filter-bar">
+              <div><label class="muted">From Date</label><input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;"></div>
+              <div><label class="muted">To Date</label><input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;"></div>
+              <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;height:36px;">Clear</button>
+            </div>
+            <div class="quick-filters">
+              <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
+              <button type="button" class="q-chip" data-q="unpaid" onclick="setMatchFilter('unpaid', this)">Unpaid</button>
+              <button type="button" class="q-chip" data-q="refreshment" onclick="setMatchFilter('refreshment', this)">Has Refreshment</button>
+            </div>
+            <div id="matches-container"></div>
+          </div>
+
+          <div id="tab-dues" class="section">
+            <div id="dues-summary" class="dues-summary-grid"></div>
+            <div id="dues-container"></div>
+          </div>
+
+          <div id="tab-vacant" class="section">
+            <div class="card">
+              <div class="team-grid" style="margin-top:0;">
+                <div><label class="muted">From Date</label><input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" style="margin-bottom:0;"></div>
+                <div><label class="muted">Till Date</label><input type="date" id="vacant-to" onchange="renderVacant();" style="margin-bottom:0;"></div>
+              </div>
+              <div class="quick-filters" style="margin:10px 0 0;">
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today Only</button>
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">Next 7 Days</button>
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">Next 14 Days</button>
+              </div>
+            </div>
+            <div id="vacant-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;"></div>
+            <div id="vacant-container"></div>
+          </div>
+
+          <div id="tab-expenses" class="section">
+            <div class="row-top">
+              <h3 style="margin:0;font-size:15px;">Expenses</h3>
+              <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+            </div>
+            <div class="exp-summary-grid" id="expense-type-kpis"></div>
+            <div class="quick-filters" id="expense-type-filters">
+              <button type="button" class="q-chip active" data-etype="all" onclick="setExpenseTypeFilter('all', this)">All Types</button>
+              <button type="button" class="q-chip" data-etype="Daily" onclick="setExpenseTypeFilter('Daily', this)">Daily Expenses</button>
+              <button type="button" class="q-chip" data-etype="Fixed" onclick="setExpenseTypeFilter('Fixed', this)">Fixed Expenses</button>
+              <button type="button" class="q-chip" data-etype="Refreshment" onclick="setExpenseTypeFilter('Refreshment', this)">Match Refreshment</button>
+            </div>
+            <div class="quick-filters" id="expense-owner-filters">
+              <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">Paid By: All</button>
+              <button type="button" class="q-chip" data-owner="Raj" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
+              <button type="button" class="q-chip" data-owner="Rahul" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
+              <button type="button" class="q-chip" data-owner="Unassigned" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
+            </div>
+            <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+            <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Managed By</h3>
+            <div id="expense-handlers-container"></div>
+            <div id="expenses-container"></div>
+          </div>
+
+          <div id="tab-teams" class="section"><div id="teams-container"></div></div>
+
+          <div id="tab-activity" class="section">
+            <div class="row-top">
+              <h3 style="margin:0;font-size:15px;">Full Activity &amp; Audit Log</h3>
+              <span id="activity-count-label" class="muted">0 entries</span>
+            </div>
+            <input type="search" id="activity-search" placeholder="Search details, match ID, expense ID..." oninput="renderActivity()" style="margin-bottom:8px;">
+            <div class="activity-filters">
+              <div><label class="muted">Done By Whom</label><select id="activity-user-filter" onchange="renderActivity()" style="margin-bottom:0;"><option value="all">All Users</option></select></div>
+              <div><label class="muted">Action Type</label><select id="activity-action-filter" onchange="renderActivity()" style="margin-bottom:0;"><option value="all">All Actions</option></select></div>
+            </div>
+            <div id="activity-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')"><span class="bnav-label">Summary</span></button>
+      <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')"><span class="bnav-label">Matches</span></button>
+      <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span class="bnav-label">Dues <span id="dues-count-pill" class="bnav-badge">0</span></span></button>
+      <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span class="bnav-label">Vacant</span></button>
+      <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="bnav-label">Expenses</span></button>
+      <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span class="bnav-label">Teams</span></button>
+      <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span class="bnav-label">Activity</span></button>
+    </nav>
+  </div>
+
+  <datalist id="team-suggestions"></datalist>
+  <datalist id="collector-suggestions">
+    <option value="Arindam"></option><option value="Raj"></option><option value="Rahul"></option><option value="Unassigned"></option>
+  </datalist>
+  <button type="button" class="fab" onclick="toggleModal('match-modal', true)">+</button>
+
+  <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="row-top"><h3 id="confirm-title" style="margin:0;">Are you sure?</h3><button type="button" class="btn-sm" onclick="closeModalByBack('confirm-modal')">← Back</button></div>
+      <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="resolveConfirm(false)">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn-danger" style="flex:1;" onclick="resolveConfirm(true)">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
+    <div class="modal-box">
+      <div class="row-top"><div><h3 id="pay-modal-title" style="margin:0;">Confirm Payment</h3><div id="pay-modal-subtitle" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('payment-modal')">← Back</button></div>
+      <form id="payment-form" onsubmit="submitPaymentModal(event)">
+        <div id="pay-received-wrap">
+          <label class="muted">Received By Whom</label>
+          <select id="pay-received-select" onchange="syncCustomReceiver()"><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option><option value="__custom__">Other (type name)...</option></select>
+          <input type="text" id="pay-received-custom" placeholder="Enter receiver name" style="display:none;">
+        </div>
+        <label class="muted">Note / Reference (optional)</label><input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert...">
+        <div id="pay-error" class="err-text"></div>
+        <div style="display:flex;gap:8px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="closeModalByBack('payment-modal')">Cancel</button><button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal" onclick="handleBackdropClose(event, 'detail-modal')">
+    <div class="modal-box">
+      <div class="row-top">
+        <div><h3 id="detail-title" style="margin:0;">Match Details</h3><div id="detail-subtitle" class="muted"></div></div>
+        <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="edit-pencil-btn" class="icon-btn" onclick="enableMatchEditMode()" title="Edit match">✎</button><button type="button" class="btn-sm" onclick="closeModalByBack('detail-modal')">← Back</button></div>
+      </div>
+      <div id="detail-view"></div>
+      <form id="edit-match-form" onsubmit="submitMatchEdit(event)" style="display:none;margin-top:8px;">
+        <input type="hidden" id="ed-match-id">
+        <div class="team-grid">
+          <div><label class="muted">Date</label><input type="date" id="ed-date" required></div>
+          <div><label class="muted">Change Slot</label><select id="ed-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option><option>Open</option></select></div>
+        </div>
+        <div id="edit-conflict-warn" class="warn-box"></div>
+        <label id="edit-conflict-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="ed-override-booking"> Overwrite existing match on target Date &amp; Slot</label>
+        <div class="team-grid">
+          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" list="team-suggestions" required></div>
+          <div><label class="muted">Team A Status</label><select id="ed-teamA-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0"></div>
+          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions"></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB" list="team-suggestions"></div>
+          <div><label class="muted">Team B Status</label><select id="ed-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0"></div>
+          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions"></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Ground Fee Fallback (₹)</label><input type="number" id="ed-fee" required></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="ed-ump" min="0" max="6" required></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="ed-ref-detail"></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="ed-ref-amt" min="0"></div>
+        </div>
+        <label class="muted">Refreshment Paid By</label>
+        <select id="ed-ref-by"><option value="Unassigned">Unassigned</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option></select>
+        <label class="muted">Remarks</label><input type="text" id="ed-rem">
+        <div style="display:flex;gap:8px;margin-top:4px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="cancelMatchEdit()">Cancel</button><button type="submit" class="btn" id="save-edit-btn" style="flex:2;">Save Changes</button></div>
+        <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteSlot(document.getElementById('ed-match-id').value)">Delete Slot</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="match-modal" class="modal" onclick="handleBackdropClose(event, 'match-modal')">
+    <div class="modal-box">
+      <div class="row-top"><h3 style="margin:0;">Log Match Booking</h3><button type="button" class="btn-sm" onclick="closeModalByBack('match-modal')">← Back</button></div>
+      <form id="match-form" onsubmit="submitMatch(event)">
+        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();">
+        <div class="team-grid">
+          <div><label class="muted">Day</label><select id="f-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+          <div><label class="muted">Time Slot</label><select id="f-slot" onchange="checkDoubleBooking()"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
+        </div>
+        <div id="double-book-warn" class="warn-box"></div>
+        <label id="double-book-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="f-override-booking"> Overwrite existing match on this Date &amp; Slot</label>
+        <div class="team-grid">
+          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" required></div>
+          <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option>Paid</option><option>Pending</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee"></div>
+          <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions"></div>
+          <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee"></div>
+          <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Total Ground Fee (₹)</label><input type="number" id="f-fee" required></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4"></div>
+        </div>
+        <div class="team-grid">
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="f-ref-detail"></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="f-ref-amt" min="0"></div>
+        </div>
+        <label class="muted">Refreshment Paid By</label>
+        <select id="f-ref-by"><option value="Unassigned">Unassigned</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option></select>
+        <label class="muted">Remarks</label><input type="text" id="f-rem">
+        <button type="submit" class="btn" id="save-match-btn">Save Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="exp-modal" class="modal" onclick="handleBackdropClose(event, 'exp-modal')">
+    <div class="modal-box">
+      <div class="row-top"><h3 style="margin:0;">Add Expense</h3><button type="button" class="btn-sm" onclick="closeModalByBack('exp-modal')">← Back</button></div>
+      <form id="exp-form" onsubmit="submitExpense(event)">
+        <div class="team-grid">
+          <div><label class="muted">Date</label><input type="date" id="e-date" required></div>
+          <div><label class="muted">Expense Type</label><select id="e-type"><option value="Daily">Daily Expense</option><option value="Fixed">Fixed Expense</option></select></div>
+        </div>
+        <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Ground Rent, Balls, Water" required>
+        <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required>
+        <label class="muted">Paid By / Managed By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul / Unassigned">
+        <label class="muted">Notes</label><input type="text" id="e-notes">
+        <button type="submit" class="btn" id="save-exp-btn">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="edit-exp-modal" class="modal" onclick="handleBackdropClose(event, 'edit-exp-modal')">
+    <div class="modal-box">
+      <div class="row-top"><div><h3 style="margin:0;">Edit Expense</h3><div id="ee-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-exp-modal')">← Back</button></div>
+      <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
+        <input type="hidden" id="ee-id">
+        <div class="team-grid">
+          <div><label class="muted">Date</label><input type="date" id="ee-date" required></div>
+          <div><label class="muted">Expense Type</label><select id="ee-type"><option value="Daily">Daily Expense</option><option value="Fixed">Fixed Expense</option></select></div>
+        </div>
+        <label class="muted">Category</label><input type="text" id="ee-cat" required>
+        <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required>
+        <label class="muted">Paid By / Managed By</label><input type="text" id="ee-by" list="collector-suggestions">
+        <label class="muted">Notes</label><input type="text" id="ee-notes">
+        <button type="submit" class="btn" id="save-edit-exp-btn">Save Expense Changes</button>
+        <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteExpense(document.getElementById('ee-id').value)">Delete Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
+    <div class="modal-box">
+      <div class="row-top"><div><h3 style="margin:0;">Edit Team Details</h3><div id="et-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-team-modal')">← Back</button></div>
+      <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
+        <input type="hidden" id="et-id">
+        <label class="muted">Team Name</label><input type="text" id="et-name" required>
+        <div class="team-grid">
+          <div><label class="muted">Captain Name</label><input type="text" id="et-captain" placeholder="e.g. Rohit Sharma"></div>
+          <div><label class="muted">Contact Number</label><input type="tel" id="et-contact" placeholder="e.g. 9876543210"></div>
+        </div>
+        <label class="muted">Status</label><select id="et-status"><option>Active</option><option>Inactive</option></select>
+        <label class="muted">Notes</label><input type="text" id="et-notes">
+        <button type="submit" class="btn" id="save-edit-team-btn">Save Team Details</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwAoVSTf5EaHxv8XN5vNKPw4n4BlDXSz4bi28Z8kyLhmt1TI6msOWgxBNQSPvISR2qH/exec';
+    const LEGACY_TOKEN_KEY = 'crick_hub_token';
+    const LEGACY_USER_KEY = 'crick_hub_user';
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams', 'activity'];
+    const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', teams: 'Teams', activity: 'Activity Log' };
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    let AUTH_TOKEN = '';
+    let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
+    let ACTIVE_MATCH_ID = null, PENDING_PAYMENT = null, CONFIRM_RESOLVER = null;
+    let SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
+    let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
+    const MODAL_STACK = [];
+    let IGNORING_POPSTATE = false;
+    let EXIT_CONFIRMED_PENDING = false;
+
+    function armBackSentinel() {
+      try {
+        history.replaceState({ crickRoot: true }, '', location.pathname + location.search + '#app-root');
+        history.pushState({ crickGuard: true }, '', location.pathname + location.search + '#app-guard');
+      } catch (_) {}
+    }
+    function pushModalHistory(modalId) {
+      const idx = MODAL_STACK.indexOf(modalId);
+      if (idx !== -1) MODAL_STACK.splice(idx, 1);
+      MODAL_STACK.push(modalId);
+      try { history.pushState({ crickModal: modalId, depth: MODAL_STACK.length }, '', '#modal-' + modalId); } catch (_) {}
+    }
+    function popModalHistory(modalId) {
+      const idx = MODAL_STACK.indexOf(modalId);
+      if (idx !== -1) MODAL_STACK.splice(idx, 1);
+    }
+    function closeModalByBack(modalId) {
+      if (MODAL_STACK.includes(modalId)) {
+        popModalHistory(modalId);
+        setModalVisible(modalId, false);
+        try { history.back(); } catch (_) {}
+      } else {
+        setModalVisible(modalId, false);
+      }
+    }
+    async function promptExitApp() {
+      if (MODAL_STACK.includes('confirm-modal')) return;
+      const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true });
+      if (!ok) { armBackSentinel(); return; }
+      EXIT_CONFIRMED_PENDING = true;
+      await logout();
+      try { window.close(); } catch (_) {}
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1120;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#162033;border:1px solid #2a3a55;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You can safely swipe away or close this window.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
+    }
+    window.addEventListener('popstate', () => {
+      if (IGNORING_POPSTATE || EXIT_CONFIRMED_PENDING) return;
+      if (MODAL_STACK.length > 0) {
+        const topModal = MODAL_STACK.pop();
+        setModalVisible(topModal, false);
+        if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
+        return;
+      }
+      if (CURRENT_TAB !== 'summary') { switchTab('summary'); armBackSentinel(); return; }
+      promptExitApp();
+    });
+
+    function setModalVisible(id, open) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (open) {
+        el.style.display = 'flex';
+        requestAnimationFrame(() => el.classList.add('open'));
+        if (id === 'match-modal') {
+          syncTeamSuggestions(); document.getElementById('f-fee').dataset.manual = '0';
+          const today = new Date().toISOString().split('T')[0];
+          if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
+          checkDoubleBooking();
+        }
+      } else {
+        el.classList.remove('open');
+        setTimeout(() => { if (!el.classList.contains('open')) el.style.display = 'none'; }, 180);
+      }
+    }
+    function toggleModal(id, open) {
+      const el = document.getElementById(id), isOpen = el && el.classList.contains('open');
+      if (open && !isOpen) { setModalVisible(id, true); pushModalHistory(id); }
+      else if (!open && isOpen) {
+        popModalHistory(id); setModalVisible(id, false);
+        if (location.hash.startsWith('#modal-')) {
+          IGNORING_POPSTATE = true;
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+          setTimeout(() => { IGNORING_POPSTATE = false; }, 40);
+        }
+      }
+    }
+    function askConfirm({ title = 'Are you sure?', message = 'Please confirm this action.', okText = 'Yes, Proceed', danger = true }) {
+      return new Promise((resolve) => {
+        CONFIRM_RESOLVER = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const okBtn = document.getElementById('confirm-ok-btn');
+        okBtn.textContent = okText; okBtn.className = danger ? 'btn-danger' : 'btn'; okBtn.style.flex = '1';
+        toggleModal('confirm-modal', true);
+      });
+    }
+    function resolveConfirm(accepted) {
+      const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null;
+      popModalHistory('confirm-modal'); setModalVisible('confirm-modal', false);
+      if (fn) fn(!!accepted);
+    }
+
+    function newRequestId() { return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9)); }
+    function toggleLoginPassword() {
+      const input = document.getElementById('login-pass'), btn = document.getElementById('toggle-pass-btn');
+      const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁';
+    }
+    function getToken() { return AUTH_TOKEN; }
+    function setSession(token, user) {
+      if (token) AUTH_TOKEN = token;
+      if (user) { CURRENT_USER = user; const badge = document.getElementById('user-badge'); badge.textContent = user.name || user.username || ''; badge.style.display = badge.textContent ? 'inline-block' : 'none'; }
+    }
+    function clearSession() {
+      AUTH_TOKEN = ''; CURRENT_USER = null;
+      try { localStorage.removeItem(LEGACY_TOKEN_KEY); localStorage.removeItem(LEGACY_USER_KEY); } catch (_) {}
+      const badge = document.getElementById('user-badge'); badge.textContent = ''; badge.style.display = 'none';
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+    async function submitLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn'), errEl = document.getElementById('login-error');
+      errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true;
+      try {
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) });
+        const data = await res.json();
+        btn.textContent = 'Sign In'; btn.disabled = false;
+        if (!data || !data.ok) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
+        setSession(data.token, data.user);
+        document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = '';
+        document.getElementById('login-screen').classList.add('hidden');
+        armBackSentinel(); loadData(true);
+      } catch (err) { btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; }
+    }
+    async function logout() {
+      const token = getToken();
+      if (token) fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token }) }).catch(() => {});
+      clearSession();
+    }
+    async function apiGet(action, extraQuery) {
+      const q = extraQuery ? '&' + extraQuery : '';
+      const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&token=${encodeURIComponent(getToken())}${q}`);
+      const data = await res.json();
+      if (data && data.authError) clearSession();
+      return data;
+    }
+    async function apiPost(body) {
+      const payload = { token: getToken(), requestId: newRequestId(), ...body };
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data && data.authError) clearSession();
+      return data;
+    }
+    function recordClientEvent(eventAction, details) { if (getToken()) apiPost({ action: 'logClientEvent', eventAction, details }).catch(() => {}); }
+
+    async function exportExcel() {
+      const btn = document.getElementById('export-excel-btn'), prev = btn.textContent;
+      btn.textContent = 'Exporting...'; btn.disabled = true;
+      try {
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const makeSheet = (name, headers, rows) => `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table><Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${r.map(val => `<Cell><Data ss:Type="${typeof val === 'number' && !isNaN(val) ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet>`;
+        const matches = APP_DATA.matches || [];
+        const matchRows = matches.map(m => [m['Match ID'] || '', toIsoDate(m['Date']) || m['Date'] || '', m['Day'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Count']), parseCurrencyNum(m['Umpire Cost']), m['Refreshment Detail'] || '', parseCurrencyNum(m['Refreshment Amount']), normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']), parseCurrencyNum(m['Net Total']), m['Remarks'] || '']);
+        const expRows = (APP_DATA.expenses || []).map(e => [e['Expense ID'] || '', toIsoDate(e['Date']) || e['Date'] || '', normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']), normalizeOwner(e['Paid By']), e['Notes'] || '']);
+        const summaryRows = (APP_DATA.summary || []).map(s => [s['Category'] || '', s['Amount'] || '']);
+        const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
+        const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
+        const collectorRows = people.map(p => [p, collectors[p] || 0, expByPerson[p] || 0, refByPerson[p] || 0, (collectors[p] || 0) - (expByPerson[p] || 0) - (refByPerson[p] || 0)]);
+        const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t._captain || '', t._contact || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate || '', t['Notes'] || '']);
+        const auditRows = (APP_DATA.recentAudit || []).map(a => [a['Timestamp'] || '', a['User'] || '', a['Action'] || '', a['Details'] || '']);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}${makeSheet('Matches', ['Match ID', 'Date', 'Day', 'Time Slot', 'Team A', 'Team A Status', 'Team A Fee', 'Team B', 'Team B Status', 'Team B Fee', 'Ground Fee', 'Umpire Count', 'Umpire Cost', 'Refreshment Detail', 'Refreshment Amount', 'Refreshment Paid By', 'Net Total', 'Remarks'], matchRows)}${makeSheet('Expenses', ['Expense ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain Name', 'Contact Number', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details'], auditRows)}</Workbook>`;
+        const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
+        const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showBanner(`Downloaded ${filename}`, false); recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename}`);
+      } catch (err) { showBanner('Export error: ' + err.message, true); }
+      finally { btn.textContent = prev; btn.disabled = false; }
+    }
+
+    function formatINR(num) { return '₹' + (Number(num) || 0).toLocaleString('en-IN'); }
+    function parseCurrencyNum(val) { const n = Number(String(val || '0').replace(/[^0-9.-]/g, '')); return isNaN(n) ? 0 : n; }
+    function normalizeOwner(val) {
+      const s = String(val || '').trim();
+      if (!s || ['pending', 'n/a', '-'].includes(s.toLowerCase())) return 'Unassigned';
+      if (s.toLowerCase() === 'raj') return 'Raj'; if (s.toLowerCase() === 'rahul') return 'Rahul'; if (s.toLowerCase() === 'arindam') return 'Arindam';
+      return s;
+    }
+    function normalizeExpenseType(val, category) {
+      const raw = String(val || '').trim().toLowerCase();
+      if (raw === 'fixed') return 'Fixed'; if (raw === 'daily') return 'Daily';
+      const cat = String(category || '').toLowerCase();
+      if (cat.includes('rent') || cat.includes('salary') || cat.includes('fixed') || cat.includes('lease') || cat.includes('internet') || cat.includes('wifi')) return 'Fixed';
+      return 'Daily';
+    }
+    function parseDateSafe(val) {
+      if (!val) return null; const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (dmy) { let yr = Number(dmy[3]); if (yr < 100) yr += 2000; return new Date(yr, Number(dmy[2]) - 1, Number(dmy[1])); }
+      const d = new Date(s); return isNaN(d.getTime()) ? null : d;
+    }
+    function formatDisplayDate(val) { const d = parseDateSafe(val); return d ? `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : String(val || ''); }
+    function toIsoDate(val) { const d = parseDateSafe(val); return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''; }
+    function addDaysIso(iso, days) { const d = parseDateSafe(iso); if (!d) return iso; d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function getMonthKeyFromDate(val) { const d = parseDateSafe(val); return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; }
+    function slotRank(slot) { const s = String(slot || '').trim().toLowerCase(); return s === 'slot 1' ? 1 : s === 'slot 2' ? 2 : s === 'slot 3' ? 3 : (s === 'open' || s === '') ? 99 : 50; }
+    function findMatchById(matchId) { const target = String(matchId || '').trim(); return (APP_DATA.matches || []).find(x => String(x['Match ID'] || '').trim() === target) || null; }
+    function autoFillDay() { const d = parseDateSafe(document.getElementById('f-date').value); if (d) document.getElementById('f-day').value = DAYS[d.getDay()]; }
+    function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#ef4444' : '#10b981'; el.style.color = isError ? '#fca5a5' : '#6ee7b7'; }
+    function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
+
+    function renderSwipeDots(activeId) { const dotsEl = document.getElementById('swipe-dots'); if (dotsEl) dotsEl.innerHTML = TAB_ORDER.map(t => `<span class="swipe-dot ${t === activeId ? 'active' : ''}"></span>`).join(''); }
+    function syncActiveTabUI(id) {
+      CURRENT_TAB = id; document.getElementById('page-title').textContent = TAB_TITLES[id] || 'Crick Hub';
+      document.querySelectorAll('.bnav-btn').forEach(b => { const active = b.getAttribute('data-tab') === id; b.classList.toggle('active', active); if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); });
+      renderSwipeDots(id);
+    }
+    function switchTab(id) { const nextIdx = Math.max(0, TAB_ORDER.indexOf(id)); const viewport = document.getElementById('swipe-viewport'); syncActiveTabUI(id); if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' }); }
+    (function initTabSwipe() {
+      const viewport = document.getElementById('swipe-viewport'); let rafId = null;
+      viewport.addEventListener('scroll', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => { const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(viewport.scrollLeft / (viewport.clientWidth || 1)))); if (TAB_ORDER[idx] !== CURRENT_TAB) syncActiveTabUI(TAB_ORDER[idx]); });
+      }, { passive: true });
+      syncActiveTabUI(CURRENT_TAB);
+    })();
+
+    (function bindLiveGroundFee() {
+      function wire(aId, bId, feeId) {
+        const aEl = document.getElementById(aId), bEl = document.getElementById(bId), fEl = document.getElementById(feeId);
+        if (!aEl || !bEl || !fEl) return; fEl.dataset.manual = '0';
+        fEl.addEventListener('input', () => { fEl.dataset.manual = '1'; });
+        const recalc = () => { if (fEl.dataset.manual === '1') return; const sum = parseCurrencyNum(aEl.value) + parseCurrencyNum(bEl.value); if (sum > 0) fEl.value = sum; };
+        aEl.addEventListener('input', recalc); bEl.addEventListener('input', recalc);
+      }
+      wire('f-teamA-fee', 'f-teamB-fee', 'f-fee'); wire('ed-teamA-fee', 'ed-teamB-fee', 'ed-fee');
+    })();
+
+    function setSummaryMode(mode) { SUMMARY_MODE = mode; document.getElementById('mode-overall').classList.toggle('active', mode === 'overall'); document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise'); document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none'; renderSummary(); }
+    function setMatchFilter(filter, btn) { MATCH_FILTER = filter; document.querySelectorAll('#tab-matches .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderMatches(); }
+    function setExpenseOwnerFilter(owner, btn) { EXPENSE_OWNER_FILTER = owner; document.querySelectorAll('#expense-owner-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
+    function setExpenseTypeFilter(etype, btn) { EXPENSE_TYPE_FILTER = etype; document.querySelectorAll('#expense-type-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
+    function handleBackdropClose(e, id) { if (e.target && e.target.id === id) { if (id === 'confirm-modal') resolveConfirm(false); else closeModalByBack(id); } }
+    function clearDateFilter() { document.getElementById('filter-from').value = ''; document.getElementById('filter-to').value = ''; document.getElementById('match-search').value = ''; renderMatches(); }
+    function syncVacantRange() { const f = document.getElementById('vacant-from'), t = document.getElementById('vacant-to'); if (f.value && (!t.value || t.value < f.value)) t.value = f.value; }
+    function setVacantRangeDays(days) { const f = document.getElementById('vacant-from'), t = document.getElementById('vacant-to'), s = f.value || new Date().toISOString().split('T')[0]; f.value = s; t.value = addDaysIso(s, days); renderVacant(); }
+
+    function checkDoubleBooking() {
+      const d = document.getElementById('f-date').value, s = document.getElementById('f-slot').value;
+      const warn = document.getElementById('double-book-warn'), wrap = document.getElementById('double-book-override-wrap'), chk = document.getElementById('f-override-booking');
+      const existing = (APP_DATA.matches || []).find(m => toIsoDate(m['Date']) === d && String(m['Time Slot'] || '') === s);
+      if (existing) { warn.textContent = `Already booked: ${formatDisplayDate(d)}, ${s} (${existing['Match ID']}).`; warn.style.display = 'block'; wrap.style.display = 'flex'; }
+      else { warn.style.display = 'none'; wrap.style.display = 'none'; chk.checked = false; }
+    }
+
+    async function loadData(fresh) {
+      if (!getToken()) { clearSession(); return; }
+      showBanner('Syncing with Google Sheets...', false);
+      try {
+        const res = await apiGet('get', fresh ? 'fresh=1' : '');
+        if (!res || res.ok === false) { if (res && res.authError) return; showBanner('Error: ' + ((res && res.error) || 'Empty response'), true); return; }
+        hideBanner(); APP_DATA = res;
+        if (res.user) setSession(getToken(), res.user);
+        const now = new Date(); document.getElementById('last-synced').textContent = `Synced ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        renderAll();
+        if (ACTIVE_MATCH_ID && document.getElementById('detail-modal').classList.contains('open')) renderMatchDetailModal(ACTIVE_MATCH_ID, false);
+      } catch (err) { showBanner('Request failed: ' + err.message, true); }
+    }
+
+    function isUnpaidStatus(status) { return ['pending', 'unpaid', 'due'].includes(String(status || '').trim().toLowerCase()); }
+    function badgeClass(status) { const s = String(status || '').trim().toLowerCase(); return (s === 'paid' || s === 'active') ? 'paid' : (s === 'pending' || s === 'unpaid' || s === 'due') ? 'pending' : s === 'inactive' ? 'inactive' : 'na'; }
+    function syncTeamSuggestions() { const dl = document.getElementById('team-suggestions'); if (dl) dl.innerHTML = getMergedTeams().map(t => `<option value="${t['Team Name'].replace(/"/g, '&quot;')}"></option>`).join(''); }
+
+    function computeMatchRevenueStats(matches) {
+      let expectedRevenue = 0, collectedRevenue = 0, totalDues = 0;
+      (matches || []).forEach(m => {
+        if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
+        const groundFee = parseCurrencyNum(m['Ground Fee']), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
+        const statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const billedA = statusA === 'n/a' ? 0 : (feeA || (statusB === 'n/a' ? groundFee : groundFee / 2));
+        const billedB = statusB === 'n/a' ? 0 : (feeB || (statusA === 'n/a' ? 0 : groundFee / 2));
+        expectedRevenue += (feeA || feeB) ? (billedA + billedB) : groundFee;
+        if (statusA === 'paid') collectedRevenue += (feeA || billedA); else if (isUnpaidStatus(statusA)) totalDues += (feeA || billedA);
+        if (statusB === 'paid') collectedRevenue += (feeB || billedB); else if (isUnpaidStatus(statusB)) totalDues += (feeB || billedB);
+      });
+      return { expectedRevenue, collectedRevenue, totalDues };
+    }
+
+    function renderSummary() {
+      const months = APP_DATA.monthwise || [], sel = document.getElementById('month-select'), prevVal = sel.value;
+      sel.innerHTML = months.map(m => `<option value="${m.month}">${m.month}</option>`).join('');
+      if (prevVal && months.some(m => m.month === prevVal)) sel.value = prevVal;
+
+      if (SUMMARY_MODE === 'monthwise' && months.length) {
+        const chosen = months.find(m => m.month === sel.value) || months[0];
+        const stats = computeMatchRevenueStats((APP_DATA.matches || []).filter(m => getMonthKeyFromDate(m['Date']) === chosen.month));
+        const matchExp = (chosen.umpireCost || 0) + (chosen.refreshments || 0);
+        document.getElementById('kpi-container').innerHTML = `
+          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(stats.expectedRevenue || chosen.revenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(stats.collectedRevenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Match Exp (Ump + Ref)</div><div class="kpi-val" style="color:var(--warn);">${formatINR(matchExp)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Daily + Fixed Exp</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Month Net</div><div class="kpi-val">${formatINR(chosen.net)}</div></div>`;
+      } else {
+        const stats = computeMatchRevenueStats(APP_DATA.matches || []);
+        const extra = (APP_DATA.summary || []).filter(r => !['expected revenue', 'total revenue collected', 'total dues', 'total revenue'].includes(String(r['Category'] || '').trim().toLowerCase())).map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('');
+        document.getElementById('kpi-container').innerHTML = `
+          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(stats.expectedRevenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(stats.collectedRevenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>${extra}`;
+      }
+      const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
+      const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
+      document.getElementById('collectors-container').innerHTML = people.length ? people.map(person => `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR((collectors[person] || 0) - (expByPerson[person] || 0) - (refByPerson[person] || 0))}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collectors[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(expByPerson[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refByPerson[person] || 0)}</strong></div></div></div>`).join('') : '<div class="card muted">No collected payments logged yet.</div>';
+    }
+
+    function renderActivity() {
+      const logs = APP_DATA.recentAudit || [], userSel = document.getElementById('activity-user-filter'), actionSel = document.getElementById('activity-action-filter');
+      const prevUser = userSel.value || 'all', prevAction = actionSel.value || 'all';
+      const users = Array.from(new Set(logs.map(a => String(a['User'] || '').trim()).filter(Boolean))).sort();
+      const actions = Array.from(new Set(logs.map(a => String(a['Action'] || '').trim()).filter(Boolean))).sort();
+      userSel.innerHTML = `<option value="all">All Users</option>` + users.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join('');
+      actionSel.innerHTML = `<option value="all">All Actions</option>` + actions.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
+      if (users.includes(prevUser)) userSel.value = prevUser; if (actions.includes(prevAction)) actionSel.value = prevAction;
+      const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
+      const filtered = logs.filter(a => (userSel.value === 'all' || String(a['User'] || '').trim() === userSel.value) && (actionSel.value === 'all' || String(a['Action'] || '').trim() === actionSel.value) && (!q || `${a['User'] || ''} ${a['Action'] || ''} ${a['Details'] || ''} ${a['Timestamp'] || ''}`.toLowerCase().includes(q)));
+      document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries`;
+      document.getElementById('activity-container').innerHTML = filtered.length ? filtered.map(a => `<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('') : '<div class="card muted">No matching activity entries.</div>';
+    }
+
+    function getMergedTeams() {
+      const map = new Map(), stats = new Map();
+      (APP_DATA.matches || []).forEach(m => ['Team A', 'Team B'].forEach(col => {
+        const name = String(m[col] || '').trim();
+        if (!name || ['tbd', 'n/a', 'na', 'open', '-'].includes(name.toLowerCase())) return;
+        const key = name.toLowerCase(), st = stats.get(key) || { matches: 0, lastDate: '' };
+        st.matches += 1; const iso = toIsoDate(m['Date']); if (!st.lastDate || (iso && iso > st.lastDate)) st.lastDate = iso;
+        stats.set(key, st);
+        if (!map.has(key)) map.set(key, { 'Team ID': '', 'Team Name': name, 'Captain Name': '', 'Contact Number': '', 'Active Status': 'Active', 'Notes': '' });
+      }));
+      (APP_DATA.teams || []).forEach(t => { const name = String(t['Team Name'] || '').trim(); if (name) map.set(name.toLowerCase(), { ...(map.get(name.toLowerCase()) || {}), ...t, 'Team Name': name }); });
+      return Array.from(map.entries()).map(([key, t]) => ({ ...t, _captain: String(t['Captain Name'] || '').trim(), _contact: String(t['Contact Number'] || '').trim(), _stats: stats.get(key) || { matches: 0, lastDate: '' } })).sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name']));
+    }
+    function renderTeams() {
+      const teams = getMergedTeams();
+      document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => `<div class="card clickable" onclick="openEditTeam(decodeURIComponent('${encodeURIComponent(t['Team Name'])}'))"><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'} · ✎</span></div><div class="team-meta-grid"><div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div><div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div></div><div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${t._stats.lastDate ? formatDisplayDate(t._stats.lastDate) : 'Roster only'}</div></div>`).join('') : '<div class="card muted">No teams found yet.</div>';
+    }
+    function openEditTeam(teamName) {
+      const t = getMergedTeams().find(x => x['Team Name'].toLowerCase() === String(teamName).trim().toLowerCase()); if (!t) return;
+      document.getElementById('et-id').value = t['Team ID'] || ''; document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`;
+      document.getElementById('et-name').value = t['Team Name'] || ''; document.getElementById('et-captain').value = t._captain || ''; document.getElementById('et-contact').value = t._contact || '';
+      document.getElementById('et-status').value = t['Active Status'] || 'Active'; document.getElementById('et-notes').value = t['Notes'] || ''; toggleModal('edit-team-modal', true);
+    }
+    async function submitTeamEdit(e) {
+      e.preventDefault(); const teamName = document.getElementById('et-name').value.trim();
+      if (!await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}"?`, okText: 'Save Changes', danger: false })) return;
+      const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } });
+      btn.textContent = 'Save Team Details'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
+      closeModalByBack('edit-team-modal'); loadData(true);
+    }
+
+    function openEditExpense(expenseId) {
+      const exp = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expenseId).trim()); if (!exp) return;
+      document.getElementById('ee-id').value = exp['Expense ID'] || ''; document.getElementById('ee-id-label').textContent = exp['Expense ID'] || '';
+      document.getElementById('ee-date').value = toIsoDate(exp['Date']) || new Date().toISOString().split('T')[0]; document.getElementById('ee-type').value = normalizeExpenseType(exp['Type'], exp['Category']);
+      document.getElementById('ee-cat').value = exp['Category'] || ''; document.getElementById('ee-amt').value = parseCurrencyNum(exp['Amount']);
+      document.getElementById('ee-by').value = normalizeOwner(exp['Paid By']); document.getElementById('ee-notes').value = exp['Notes'] || ''; toggleModal('edit-exp-modal', true);
+    }
+    async function submitExpenseEdit(e) {
+      e.preventDefault(); const expId = document.getElementById('ee-id').value;
+      if (!await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId}?`, okText: 'Save Changes', danger: false })) return;
+      const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
+      btn.textContent = 'Save Expense Changes'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
+      closeModalByBack('edit-exp-modal'); loadData(true);
+    }
+    async function deleteExpense(expenseId) {
+      const cleanId = String(expenseId || '').trim(); if (!cleanId) return;
+      if (!await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}?`, okText: 'Yes, Delete', danger: true })) return;
+      const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId });
+      if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true);
+      closeModalByBack('edit-exp-modal'); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
+    }
+
+    function renderAll() {
+      syncTeamSuggestions(); renderSummary();
+      document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `<div class="card"><div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div><div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div></div>`).join('');
+      renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderTeams(); renderActivity();
+    }
+
+    function openMatchDetail(matchId, startEditing) {
+      if (Date.now() - LAST_DELETE_TS < 500) return;
+      const m = findMatchById(matchId); if (!m) return;
+      ACTIVE_MATCH_ID = String(m['Match ID'] || '').trim(); renderMatchDetailModal(ACTIVE_MATCH_ID, !!startEditing); toggleModal('detail-modal', true);
+    }
+    function renderMatchDetailModal(matchId, startEditing) {
+      const m = findMatchById(matchId); if (!m) return;
+      const dateIso = toIsoDate(m['Date']), dateLabel = formatDisplayDate(m['Date']), slot = m['Time Slot'] || 'Slot 1';
+      const feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']), refAmt = parseCurrencyNum(m['Refreshment Amount']), refDetail = String(m['Refreshment Detail'] || '').trim();
+      const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
+      const byA = String(m['Team A Collector'] || m['Received By'] || '').trim(), byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
+      document.getElementById('detail-title').textContent = `${dateLabel}, ${slot}`; document.getElementById('detail-subtitle').textContent = `${m['Match ID'] || ''} · ${m['Day'] || ''}`;
+      document.getElementById('detail-view').innerHTML = `<div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'} (${formatINR(feeA)})</strong></div><div class="detail-row"><span class="muted">Team A Payment</span><span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span>${byA ? ' · ' + byA : ''}</span></div><div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'} (${formatINR(feeB)})</strong></div><div class="detail-row"><span class="muted">Team B Payment</span><span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span>${byB ? ' · ' + byB : ''}</span></div><div class="detail-row"><span class="muted">Ground Fee</span><strong>${formatINR(m['Ground Fee'])}</strong></div><div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${formatINR(m['Umpire Cost'])})</strong></div><div class="detail-row"><span class="muted">Refreshment</span><strong style="color:var(--warn);">${formatINR(refAmt)}${refDetail ? ' · ' + refDetail : ''} (${refPaidBy})</strong></div><div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${formatINR(m['Net Total'])}</strong></div><div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div><div style="margin-top:12px;"><button type="button" class="btn-danger" onclick="deleteSlot('${m['Match ID'] || ''}')">Delete Slot</button></div>`;
+      document.getElementById('ed-match-id').value = m['Match ID'] || ''; document.getElementById('ed-date').value = dateIso; document.getElementById('ed-slot').value = slot;
+      document.getElementById('edit-conflict-warn').style.display = 'none'; document.getElementById('edit-conflict-override-wrap').style.display = 'none'; document.getElementById('ed-override-booking').checked = false;
+      document.getElementById('ed-teamA').value = m['Team A'] || 'TBD'; document.getElementById('ed-teamA-status').value = m['Team A Status'] || 'Pending'; document.getElementById('ed-teamA-fee').value = feeA || ''; document.getElementById('ed-by-a').value = byA;
+      document.getElementById('ed-teamB').value = m['Team B'] || 'TBD'; document.getElementById('ed-teamB-status').value = m['Team B Status'] || 'N/A'; document.getElementById('ed-teamB-fee').value = feeB || ''; document.getElementById('ed-by-b').value = byB;
+      const edFee = document.getElementById('ed-fee'); edFee.value = parseCurrencyNum(m['Ground Fee']); edFee.dataset.manual = '0';
+      document.getElementById('ed-ump').value = parseCurrencyNum(m['Umpire Count']); document.getElementById('ed-ref-detail').value = refDetail; document.getElementById('ed-ref-amt').value = refAmt || ''; document.getElementById('ed-ref-by').value = refPaidBy; document.getElementById('ed-rem').value = m['Remarks'] || '';
+      if (startEditing) enableMatchEditMode(); else cancelMatchEdit();
+    }
+    function enableMatchEditMode() { document.getElementById('detail-view').style.display = 'none'; document.getElementById('edit-match-form').style.display = 'block'; }
+    function cancelMatchEdit() { document.getElementById('edit-match-form').style.display = 'none'; document.getElementById('detail-view').style.display = 'block'; }
+
+    async function deleteSlot(matchId) {
+      LAST_DELETE_TS = Date.now(); const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim(); if (!cleanId) return;
+      if (!await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}?`, okText: 'Yes, Delete Slot', danger: true })) return;
+      const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
+      if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
+      if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; closeModalByBack('detail-modal'); }
+      loadData(true);
+    }
+    async function submitMatchEdit(e) {
+      e.preventDefault(); const matchId = document.getElementById('ed-match-id').value, overwrite = document.getElementById('ed-override-booking').checked;
+      if (!await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: `Apply changes to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite })) return;
+      const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
+      const res = await apiPost({ action: 'updateMatchDetails', payload: { matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite, teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value, refreshmentDetail: document.getElementById('ed-ref-detail').value, refreshmentAmount: document.getElementById('ed-ref-amt').value, refreshmentPaidBy: document.getElementById('ed-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('ed-rem').value } });
+      btn.textContent = 'Save Changes'; btn.disabled = false;
+      if (!res || !res.ok) { if (res && res.conflict) { document.getElementById('edit-conflict-warn').textContent = res.error; document.getElementById('edit-conflict-warn').style.display = 'block'; document.getElementById('edit-conflict-override-wrap').style.display = 'flex'; } return showBanner('Update failed: ' + ((res && res.error) || ''), true); }
+      cancelMatchEdit(); loadData(true);
+    }
+
+    function syncCustomReceiver() { const sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom'); custom.style.display = sel.value === '__custom__' ? 'block' : 'none'; if (sel.value === '__custom__') custom.focus(); }
+    function openPaymentPopup(event, matchId, side, currentStatus) {
+      if (event) event.stopPropagation();
+      const matchObj = findMatchById(matchId), isPaid = String(currentStatus || '').trim().toLowerCase() === 'paid', nextStatus = isPaid ? 'Pending' : 'Paid';
+      const teamName = matchObj ? (side === 'B' ? matchObj['Team B'] : matchObj['Team A']) : ('Team ' + side);
+      const existingCollector = matchObj ? String(matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] || matchObj['Received By'] || '').trim() : '';
+      PENDING_PAYMENT = { matchId, side, nextStatus, prevStatus: currentStatus };
+      document.getElementById('pay-modal-title').textContent = nextStatus === 'Paid' ? 'Mark as Paid' : 'Mark as Pending';
+      document.getElementById('pay-modal-subtitle').textContent = `${matchId} · ${teamName || ('Team ' + side)}`;
+      document.getElementById('pay-error').textContent = ''; document.getElementById('pay-note').value = '';
+      const recWrap = document.getElementById('pay-received-wrap'), sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom');
+      custom.value = ''; custom.style.display = 'none';
+      if (nextStatus === 'Paid') {
+        recWrap.style.display = 'block';
+        const preset = ['Raj', 'Rahul', 'Arindam'].find(p => p.toLowerCase() === existingCollector.toLowerCase());
+        if (preset) sel.value = preset; else if (existingCollector) { sel.value = '__custom__'; custom.value = existingCollector; custom.style.display = 'block'; }
+        else sel.value = (CURRENT_USER && ['Raj', 'Rahul', 'Arindam'].includes(CURRENT_USER.name)) ? CURRENT_USER.name : 'Raj';
+        document.getElementById('pay-submit-btn').textContent = 'Confirm Paid';
+      } else { recWrap.style.display = 'none'; document.getElementById('pay-submit-btn').textContent = 'Confirm Pending'; }
+      toggleModal('payment-modal', true);
+    }
+    async function submitPaymentModal(e) {
+      e.preventDefault(); if (!PENDING_PAYMENT) return;
+      const { matchId, side, nextStatus, prevStatus } = PENDING_PAYMENT;
+      let receivedBy = '';
+      if (nextStatus === 'Paid') {
+        const selVal = document.getElementById('pay-received-select').value;
+        receivedBy = selVal === '__custom__' ? document.getElementById('pay-received-custom').value.trim() : selVal;
+        if (!receivedBy) { document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.'; return; }
+      }
+      const note = document.getElementById('pay-note').value.trim(), btn = document.getElementById('pay-submit-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+      const matchObj = findMatchById(matchId);
+      if (matchObj) { matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus; if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy; }
+      renderMatches(); renderDues(); renderSummary();
+      const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus, receivedBy, note });
+      btn.disabled = false;
+      if (!res || !res.ok) { if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = prevStatus; renderMatches(); renderDues(); renderSummary(); document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error'); return; }
+      PENDING_PAYMENT = null; closeModalByBack('payment-modal'); loadData(true);
+    }
+
+    function renderTeamToggleButton(matchId, side, status) {
+      const s = String(status || '').trim().toLowerCase(); if (s === 'n/a') return `<span class="badge na">N/A</span>`;
+      const isPaid = s === 'paid', displayStatus = isPaid ? 'Paid' : 'Pending';
+      return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="openPaymentPopup(event, '${matchId}', '${side}', '${displayStatus}')">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`;
+    }
+    function renderMatches() {
+      const from = document.getElementById('filter-from').value, to = document.getElementById('filter-to').value, q = (document.getElementById('match-search').value || '').trim().toLowerCase();
+      const list = (APP_DATA.matches || []).slice().filter(m => {
+        const iso = toIsoDate(m['Date']);
+        if (from && iso && iso < from) return false; if (to && iso && iso > to) return false;
+        if (q && !`${m['Team A'] || ''} ${m['Team B'] || ''} ${m['Match ID'] || ''}`.toLowerCase().includes(q)) return false;
+        if (MATCH_FILTER === 'unpaid' && !isUnpaidStatus(m['Team A Status']) && !isUnpaidStatus(m['Team B Status'])) return false;
+        if (MATCH_FILTER === 'refreshment' && parseCurrencyNum(m['Refreshment Amount']) <= 0 && !String(m['Refreshment Detail'] || '').trim()) return false;
+        return true;
+      }).sort((a, b) => (toIsoDate(b['Date']) || '0000-00-00').localeCompare(toIsoDate(a['Date']) || '0000-00-00') || slotRank(a['Time Slot']) - slotRank(b['Time Slot']));
+      document.getElementById('matches-container').innerHTML = list.length ? list.map(m => {
+        const matchId = String(m['Match ID'] || '').trim(), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
+        const refAmt = parseCurrencyNum(m['Refreshment Amount']), refDetail = String(m['Refreshment Detail'] || '').trim();
+        const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
+        const byA = String(m['Team A Collector'] || '').trim(), byB = String(m['Team B Collector'] || '').trim();
+        return `<div class="card clickable${String(m['Time Slot'] || '').toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${formatDisplayDate(m['Date'])}${m['Time Slot'] ? ', ' + m['Time Slot'] : ''}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${m['Day'] || ''} · ${matchId} · ✎</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">By: ${byA}</div>` : ''}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">By: ${byB}</div>` : ''}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
+      }).join('') : '<div class="card muted">No matches found.</div>';
+    }
+    (function bindMatchesDelegation() {
+      const container = document.getElementById('matches-container');
+      container.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) { e.preventDefault(); e.stopPropagation(); deleteSlot(delBtn.getAttribute('data-delete-id')); return; }
+        if (e.target.closest('.toggle-btn')) return;
+        const card = e.target.closest('.card[data-match-id]');
+        if (card) openMatchDetail(card.getAttribute('data-match-id'), false);
+      });
+    })();
+
+    function renderDues() {
+      const dues = [];
+      (APP_DATA.matches || []).forEach(m => {
+        const matchId = m['Match ID'] || '', dateLabel = formatDisplayDate(m['Date']), slot = m['Time Slot'] || '', groundFee = parseCurrencyNum(m['Ground Fee']);
+        if (isUnpaidStatus(m['Team A Status'])) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateLabel, slot, fee: parseCurrencyNum(m['Team A Fee']) || groundFee });
+        if (isUnpaidStatus(m['Team B Status'])) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateLabel, slot, fee: parseCurrencyNum(m['Team B Fee']) || groundFee });
+      });
+      const totalDue = dues.reduce((s, d) => s + d.fee, 0);
+      document.getElementById('dues-count-pill').textContent = dues.length;
+      document.getElementById('dues-summary').innerHTML = `<div class="card" style="margin:0;"><div class="kpi-label">Total Due Amount</div><div class="kpi-val" style="color:${totalDue ? 'var(--danger)' : 'var(--accent)'};">${formatINR(totalDue)}</div></div><div class="card" style="margin:0;"><div class="kpi-label">Unpaid / Pending Teams</div><div class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};">${dues.length}</div></div>`;
+      document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top"><strong>${d.team}</strong><span class="muted">${d.dateLabel}${d.slot ? ', ' + d.slot : ''}</span></div><div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>';
+    }
+
+    function renderVacant() {
+      const fromIso = document.getElementById('vacant-from').value, toIso = document.getElementById('vacant-to').value || fromIso;
+      if (!fromIso) return;
+      const startD = parseDateSafe(fromIso), endD = parseDateSafe(toIso);
+      if (!startD || !endD) return;
+      if (endD < startD) { document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:#fca5a5;">"Till Date" must be on or after "From Date".</span>`; document.getElementById('vacant-container').innerHTML = ''; return; }
+      const totalDays = Math.min(62, Math.floor((endD - startD) / 86400000) + 1), matchesByDate = new Map();
+      (APP_DATA.matches || []).forEach(m => { if (m['Time Slot'] === 'Open') return; const iso = toIsoDate(m['Date']); if (!iso) return; if (!matchesByDate.has(iso)) matchesByDate.set(iso, []); matchesByDate.get(iso).push(m); });
+      let vacantCount = 0, bookedCount = 0, html = '';
+      for (let i = 0; i < totalDays; i++) {
+        const cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i);
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        const dayMatches = matchesByDate.get(iso) || [];
+        html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatDisplayDate(iso)}</strong><span class="muted">${DAYS[cur.getDay()]}</span></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
+          const match = dayMatches.find(m => m['Time Slot'] === slot);
+          if (match) { bookedCount += 1; return `<div class="card clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; }
+          vacantCount += 1; return `<div class="card" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
+        }).join('') + `</div>`;
+      }
+      document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatDisplayDate(fromIso)} → ${formatDisplayDate(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`;
+      document.getElementById('vacant-container').innerHTML = html;
+    }
+
+    function renderExpenses() {
+      const exps = (APP_DATA.expenses || []).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
+      const matchRefs = (APP_DATA.matches || []).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0);
+      const dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0);
+      document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:15px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:15px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:15px;color:#fcd34d;">${formatINR(refTotal)}</div></div>`;
+      const combined = [...exps, ...matchRefs], handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 };
+      combined.forEach(item => { const o = normalizeOwner(item.paidBy); handlerMap[o] = (handlerMap[o] || 0) + item.amount; });
+      document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(p => `<span class="handler-chip"><span>${p}</span><strong>${formatINR(handlerMap[p] || 0)}</strong></span>`).join('')}</div>`;
+      const filtered = combined.filter(item => (EXPENSE_TYPE_FILTER === 'all' || item.expType === EXPENSE_TYPE_FILTER) && (EXPENSE_OWNER_FILTER === 'all' || normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER));
+      document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${EXPENSE_TYPE_FILTER === 'all' ? 'Filtered Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`;
+      const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); });
+      document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => `<div class="card clickable" onclick="${item.kind === 'refreshment' ? `openMatchDetail('${item.matchId}', false)` : `openEditExpense('${item.id}')`}"><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`).join('') : '<div class="card muted">No expenses for this filter.</div>';
+    }
+
+    async function submitMatch(e) {
+      e.preventDefault();
+      const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
+      if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
+      if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${document.getElementById('f-date').value} (${document.getElementById('f-slot').value})?`, okText: 'Yes, Overwrite', danger: true })) return;
+      const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim();
+      const res = await apiPost({ action: 'addMatch', payload: { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value } });
+      btn.textContent = 'Save Booking'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
+      document.getElementById('match-form').reset(); closeModalByBack('match-modal'); loadData(true);
+    }
+    async function submitExpense(e) {
+      e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
+      btn.textContent = 'Save Expense'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
+      document.getElementById('exp-form').reset(); closeModalByBack('exp-modal'); loadData(true);
+    }
+
+    const todayIso = new Date().toISOString().split('T')[0];
+    document.getElementById('vacant-from').value = todayIso; document.getElementById('vacant-to').value = todayIso; document.getElementById('e-date').value = todayIso;
+    renderVacant(); clearSession();
+    window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
+  </script>
+</body>
+</html>
