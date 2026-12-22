@@ -18,106 +18,17 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --info: #38bdf8;
-      --sidebar-w: 224px;
+      --bottom-nav-h: 64px;
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
 
-    .app-shell { display: flex; height: 100%; width: 100%; overflow: hidden; position: relative; }
+    .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; position: relative; }
 
-    /* Collapsible Left Sidebar on ALL screen sizes */
-    .sidebar {
-      width: var(--sidebar-w);
-      flex: 0 0 var(--sidebar-w);
-      background: #020617;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 14px 10px;
-      gap: 6px;
-      z-index: 30;
-      overflow-y: auto;
-      transition: width .2s ease, flex-basis .2s ease, padding .2s ease, transform .2s ease;
-    }
-    .app-shell.sidebar-collapsed .sidebar {
-      width: 0;
-      flex: 0 0 0;
-      padding: 0;
-      border-right: none;
-      overflow: hidden;
-    }
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 8px 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
-    .sidebar-brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
-    .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      text-align: left;
-      white-space: nowrap;
-      transition: background .15s ease, color .15s ease, border-color .15s ease;
-    }
-    .nav-item:hover { background: #0f172a; color: var(--text); }
-    .nav-item.active {
-      background: #064e3b3d;
-      border-color: #10b98166;
-      color: var(--accent);
-    }
-    .nav-pill {
-      background: var(--warn);
-      color: #020617;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .65);
-      z-index: 28;
-    }
-    .sidebar-backdrop.open { display: block; }
-
-    /* Main Column */
-    .main-col {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
     header {
       flex: 0 0 auto;
-      padding: 10px 16px;
+      padding: 10px 14px;
       background: #020617;
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -129,21 +40,6 @@
     }
     header::-webkit-scrollbar { display: none; }
     .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .menu-btn {
-      display: inline-flex;
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 18px;
-      cursor: pointer;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
     .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
@@ -156,26 +52,108 @@
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 12px 0 0;
+      padding: 8px 0 0;
       min-height: 0;
       overflow: hidden;
     }
 
-    .tabs-area {
+    .swipe-dots {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .swipe-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: width .28s cubic-bezier(.22, 1, .36, 1), background .28s ease;
+    }
+    .swipe-dot.active { width: 22px; background: var(--accent); }
+
+    .swipe-viewport {
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .swipe-viewport::-webkit-scrollbar { display: none; }
+    .swipe-track {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      will-change: transform;
+    }
+    .section {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 0 18px 100px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 4px 16px calc(var(--bottom-nav-h) + 84px);
+      overscroll-behavior-y: contain;
+      transform: translate3d(0, 0, 0);
     }
-    .section {
-      display: none;
-      width: 100%;
+
+    /* Bottom Navigation Bar (replaces sidebar) */
+    .bottom-nav {
+      flex: 0 0 var(--bottom-nav-h);
+      height: var(--bottom-nav-h);
+      background: #020617;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .section.active {
-      display: block;
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .bnav-btn {
+      flex: 1 0 74px;
+      min-width: 68px;
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      position: relative;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .bnav-btn.active {
+      color: var(--accent);
+      background: #064e3b24;
+      border-top-color: var(--accent);
+    }
+    .bnav-badge {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: var(--warn);
+      color: #020617;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 15px;
     }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -223,8 +201,8 @@
 
     .fab {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: calc(var(--bottom-nav-h) + 16px);
+      right: 18px;
       background: var(--accent);
       color: #020617;
       border: none;
@@ -256,19 +234,45 @@
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .78); z-index: 45; align-items: center; justify-content: center; padding: 14px; }
-    .modal.open { display: flex; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .78);
+      z-index: 45;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    .modal.open { display: flex; opacity: 1; }
     #confirm-modal { z-index: 60; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(14px);
+      transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+    }
+    .modal.open .modal-box { transform: translateY(0); }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .detail-row:last-child { border-bottom: none; }
 
-    .status-banner { margin: 0 18px 10px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: none; }
+    .status-banner { margin: 0 16px 8px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 12px; display: none; }
     .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
     .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
     .check-inline input { width: auto; margin: 0; }
     .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
     .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; }
+
+    .vacant-day-group { margin-bottom: 14px; }
+    .vacant-day-header { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; padding: 0 2px; }
 
     #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
     #login-screen.hidden { display: none; }
@@ -278,33 +282,10 @@
     .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
     .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
 
-    @media (max-width: 767px) and (orientation: portrait) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: var(--sidebar-w);
-        flex: none;
-        padding: 14px 10px;
-        transform: translateX(0);
-      }
-      .app-shell.sidebar-collapsed .sidebar {
-        width: var(--sidebar-w);
-        padding: 14px 10px;
-        border-right: 1px solid var(--border);
-        transform: translateX(-100%);
-      }
+    @media (max-width: 767px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .tabs-area { padding: 0 12px 96px; }
-      .status-banner { margin: 0 12px 10px; }
-    }
-
-    @media (max-height: 520px) and (orientation: landscape) {
-      .sidebar { width: 196px; flex: 0 0 196px; padding: 10px 8px; }
-      .app-shell.sidebar-collapsed .sidebar { width: 0; flex: 0 0 0; padding: 0; }
-      .nav-item { padding: 8px 10px; font-size: 12px; }
-      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
+      .status-banner { margin: 0 12px 8px; }
     }
   </style>
 </head>
@@ -327,47 +308,28 @@
     </div>
   </div>
 
-  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="setSidebarOpen(false)"></div>
-
-  <div class="app-shell sidebar-collapsed" id="app-shell">
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <h1>Crick Hub</h1>
-        <button type="button" class="btn-sm" onclick="setSidebarOpen(false)" title="Hide sidebar">✕</button>
+  <div class="app-shell" id="app-shell">
+    <header>
+      <div class="header-left">
+        <h2 id="page-title" class="page-title">Summary</h2>
       </div>
-      <button class="nav-item active" data-tab="summary" onclick="switchTab('summary')"><span>Summary</span></button>
-      <button class="nav-item" data-tab="matches" onclick="switchTab('matches')"><span>Matches</span></button>
-      <button class="nav-item" data-tab="dues" onclick="switchTab('dues')"><span>Dues</span><span id="dues-count-pill" class="nav-pill">0</span></button>
-      <button class="nav-item" data-tab="vacant" onclick="switchTab('vacant')"><span>Vacant</span></button>
-      <button class="nav-item" data-tab="expenses" onclick="switchTab('expenses')"><span>Expenses</span></button>
-      <button class="nav-item" data-tab="teams" onclick="switchTab('teams')"><span>Teams</span></button>
-      <button class="nav-item" data-tab="activity" onclick="switchTab('activity')"><span>Activity</span></button>
-
-      <div class="sidebar-footer">
-        <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Export Excel</button>
-        <button type="button" class="btn-sm" onclick="loadData(true)">Sync Data</button>
+      <div class="header-right">
+        <span id="user-badge" class="user-pill" style="display:none;"></span>
+        <span id="last-synced" class="sync-time">Not synced</span>
+        <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
+        <button type="button" class="btn-sm" onclick="loadData(true)">Sync</button>
         <button type="button" class="btn-sm" onclick="logout()">Logout</button>
       </div>
-    </aside>
+    </header>
 
-    <div class="main-col">
-      <header>
-        <div class="header-left">
-          <button type="button" id="menu-btn" class="menu-btn" onclick="toggleSidebar()" aria-label="Show or hide sidebar" title="Show / hide sidebar">☰</button>
-          <h2 id="page-title" class="page-title">Summary</h2>
-        </div>
-        <div class="header-right">
-          <span id="user-badge" class="user-pill" style="display:none;"></span>
-          <span id="last-synced" class="sync-time">Not synced</span>
-        </div>
-      </header>
+    <div class="container" id="swipe-container">
+      <div id="status-banner" class="status-banner"></div>
+      <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
 
-      <div class="container">
-        <div id="status-banner" class="status-banner"></div>
-
-        <div class="tabs-area" id="tabs-area">
+      <div class="swipe-viewport" id="swipe-viewport">
+        <div class="swipe-track" id="swipe-track">
           <!-- 1. SUMMARY -->
-          <div id="tab-summary" class="section active">
+          <div id="tab-summary" class="section">
             <div class="seg-bar">
               <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
               <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
@@ -405,12 +367,26 @@
             <div id="dues-container"></div>
           </div>
 
-          <!-- 4. VACANT -->
+          <!-- 4. VACANT (DATE RANGE) -->
           <div id="tab-vacant" class="section">
             <div class="card">
-              <label class="muted">Select Date to Check Vacant Slots</label>
-              <input type="date" id="vacant-date" onchange="renderVacant()" style="margin-bottom:4px;">
+              <div class="team-grid" style="margin-top:0;">
+                <div>
+                  <label class="muted">From Date</label>
+                  <input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" style="margin-bottom:0;">
+                </div>
+                <div>
+                  <label class="muted">Till Date</label>
+                  <input type="date" id="vacant-to" onchange="renderVacant();" style="margin-bottom:0;">
+                </div>
+              </div>
+              <div class="quick-filters" style="margin:10px 0 0;">
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today Only</button>
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">Next 7 Days</button>
+                <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">Next 14 Days</button>
+              </div>
             </div>
+            <div id="vacant-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;"></div>
             <div id="vacant-container"></div>
           </div>
 
@@ -470,6 +446,17 @@
         </div>
       </div>
     </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')"><span>Summary</span></button>
+      <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')"><span>Matches</span></button>
+      <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span>Dues</span><span id="dues-count-pill" class="bnav-badge">0</span></button>
+      <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span>Vacant</span></button>
+      <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span>Expenses</span></button>
+      <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span>Teams</span></button>
+      <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span>Activity</span></button>
+    </nav>
   </div>
 
   <datalist id="team-suggestions"></datalist>
@@ -485,7 +472,10 @@
   <!-- ARE YOU SURE CONFIRMATION MODAL -->
   <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
     <div class="modal-box" style="max-width:400px;">
-      <h3 id="confirm-title" style="margin:0 0 6px;">Are you sure?</h3>
+      <div class="row-top">
+        <h3 id="confirm-title" style="margin:0;">Are you sure?</h3>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('confirm-modal')">← Back</button>
+      </div>
       <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;"></div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="resolveConfirm(false)">Cancel</button>
@@ -502,7 +492,7 @@
           <h3 id="pay-modal-title" style="margin:0;">Confirm Payment</h3>
           <div id="pay-modal-subtitle" class="muted"></div>
         </div>
-        <button type="button" class="btn-sm" onclick="toggleModal('payment-modal', false)">X</button>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('payment-modal')">← Back</button>
       </div>
       <form id="payment-form" onsubmit="submitPaymentModal(event)">
         <div id="pay-received-wrap">
@@ -519,7 +509,7 @@
         <input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert...">
         <div id="pay-error" class="err-text"></div>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="toggleModal('payment-modal', false)">Cancel</button>
+          <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="closeModalByBack('payment-modal')">Cancel</button>
           <button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button>
         </div>
       </form>
@@ -536,7 +526,7 @@
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <button type="button" id="edit-pencil-btn" class="icon-btn" onclick="enableMatchEditMode()" title="Edit match">✎</button>
-          <button type="button" class="btn-sm" onclick="toggleModal('detail-modal', false)">X</button>
+          <button type="button" class="btn-sm" onclick="closeModalByBack('detail-modal')">← Back</button>
         </div>
       </div>
       <div id="detail-view"></div>
@@ -604,7 +594,7 @@
     <div class="modal-box">
       <div class="row-top">
         <h3 style="margin:0;">Log Match Booking</h3>
-        <button type="button" class="btn-sm" onclick="toggleModal('match-modal', false)">X</button>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('match-modal')">← Back</button>
       </div>
       <form id="match-form" onsubmit="submitMatch(event)">
         <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();">
@@ -658,7 +648,7 @@
     <div class="modal-box">
       <div class="row-top">
         <h3 style="margin:0;">Add Expense</h3>
-        <button type="button" class="btn-sm" onclick="toggleModal('exp-modal', false)">X</button>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('exp-modal')">← Back</button>
       </div>
       <form id="exp-form" onsubmit="submitExpense(event)">
         <div class="team-grid">
@@ -688,7 +678,7 @@
           <h3 style="margin:0;">Edit Expense</h3>
           <div id="ee-id-label" class="muted"></div>
         </div>
-        <button type="button" class="btn-sm" onclick="toggleModal('edit-exp-modal', false)">X</button>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('edit-exp-modal')">← Back</button>
       </div>
       <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
         <input type="hidden" id="ee-id">
@@ -712,7 +702,7 @@
     </div>
   </div>
 
-  <!-- EDIT TEAM MODAL (SEPARATE CAPTAIN & CONTACT) -->
+  <!-- EDIT TEAM MODAL -->
   <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
     <div class="modal-box">
       <div class="row-top">
@@ -720,7 +710,7 @@
           <h3 style="margin:0;">Edit Team Details</h3>
           <div id="et-id-label" class="muted"></div>
         </div>
-        <button type="button" class="btn-sm" onclick="toggleModal('edit-team-modal', false)">X</button>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('edit-team-modal')">← Back</button>
       </div>
       <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
         <input type="hidden" id="et-id">
@@ -743,6 +733,7 @@
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams', 'activity'];
     const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', teams: 'Teams', activity: 'Activity Log' };
 
     let AUTH_TOKEN = '';
@@ -750,9 +741,75 @@
     let ACTIVE_MATCH_ID = null, PENDING_PAYMENT = null, CONFIRM_RESOLVER = null;
     let SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
+    const MODAL_STACK = [];
+    let IGNORING_POPSTATE = false;
 
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    /* Hardware/Phone Back Button handling for modals */
+    function pushModalHistory(modalId) {
+      const idx = MODAL_STACK.indexOf(modalId);
+      if (idx !== -1) MODAL_STACK.splice(idx, 1);
+      MODAL_STACK.push(modalId);
+      try { history.pushState({ crickModal: modalId, depth: MODAL_STACK.length }, '', '#modal-' + modalId); } catch (_) {}
+    }
+    function popModalHistory(modalId) {
+      const idx = MODAL_STACK.indexOf(modalId);
+      if (idx !== -1) MODAL_STACK.splice(idx, 1);
+    }
+    function closeModalByBack(modalId) {
+      if (MODAL_STACK.includes(modalId)) {
+        history.back();
+      } else {
+        setModalVisible(modalId, false);
+      }
+    }
+    window.addEventListener('popstate', () => {
+      if (IGNORING_POPSTATE) return;
+      const topModal = MODAL_STACK.pop();
+      if (topModal) {
+        setModalVisible(topModal, false);
+        if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) {
+          const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false);
+        }
+      }
+    });
+
+    function setModalVisible(id, open) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (open) {
+        el.style.display = 'flex';
+        requestAnimationFrame(() => el.classList.add('open'));
+        if (id === 'match-modal') {
+          syncTeamSuggestions(); document.getElementById('f-fee').dataset.manual = '0';
+          const today = new Date().toISOString().split('T')[0];
+          if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
+          checkDoubleBooking();
+        }
+      } else {
+        el.classList.remove('open');
+        setTimeout(() => { if (!el.classList.contains('open')) el.style.display = 'none'; }, 180);
+      }
+    }
+
+    function toggleModal(id, open) {
+      const el = document.getElementById(id);
+      const isCurrentlyOpen = el && el.classList.contains('open');
+      if (open && !isCurrentlyOpen) {
+        setModalVisible(id, true);
+        pushModalHistory(id);
+      } else if (!open && isCurrentlyOpen) {
+        popModalHistory(id);
+        setModalVisible(id, false);
+        if (location.hash.startsWith('#modal-')) {
+          IGNORING_POPSTATE = true;
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+          setTimeout(() => { IGNORING_POPSTATE = false; }, 40);
+        }
+      }
+    }
 
     function askConfirm({ title = 'Are you sure?', message = 'Please confirm this action.', okText = 'Yes, Proceed', danger = true }) {
       return new Promise((resolve) => {
@@ -763,33 +820,17 @@
         okBtn.textContent = okText;
         okBtn.className = danger ? 'btn-danger' : 'btn';
         okBtn.style.flex = '1';
-        document.getElementById('confirm-modal').classList.add('open');
+        toggleModal('confirm-modal', true);
       });
     }
     function resolveConfirm(accepted) {
-      document.getElementById('confirm-modal').classList.remove('open');
       const fn = CONFIRM_RESOLVER;
       CONFIRM_RESOLVER = null;
+      closeModalByBack('confirm-modal');
       if (fn) fn(!!accepted);
     }
 
-    function isPortraitPhone() {
-      return window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
-    }
-    function setSidebarOpen(open) {
-      const shell = document.getElementById('app-shell');
-      const bd = document.getElementById('sidebar-backdrop');
-      shell.classList.toggle('sidebar-collapsed', !open);
-      bd.classList.toggle('open', !!open && isPortraitPhone());
-    }
-    function toggleSidebar() {
-      const shell = document.getElementById('app-shell');
-      setSidebarOpen(shell.classList.contains('sidebar-collapsed'));
-    }
-
-    function newRequestId() {
-      return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9));
-    }
+    function newRequestId() { return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9)); }
     function toggleLoginPassword() {
       const input = document.getElementById('login-pass'), btn = document.getElementById('toggle-pass-btn');
       const show = input.type === 'password';
@@ -932,6 +973,11 @@
     }
     function formatDisplayDate(val) { const d = parseDateSafe(val); return d ? `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : String(val || ''); }
     function toIsoDate(val) { const d = parseDateSafe(val); return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''; }
+    function addDaysIso(iso, days) {
+      const d = parseDateSafe(iso); if (!d) return iso;
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
     function slotRank(slot) {
       const s = String(slot || '').trim().toLowerCase();
       if (s === 'slot 1') return 1; if (s === 'slot 2') return 2; if (s === 'slot 3') return 3;
@@ -942,15 +988,41 @@
     function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#ef4444' : '#10b981'; el.style.color = isError ? '#fca5a5' : '#6ee7b7'; }
     function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
 
-    function switchTab(id) {
+    function renderSwipeDots(activeId) {
+      const dotsEl = document.getElementById('swipe-dots');
+      if (dotsEl) dotsEl.innerHTML = TAB_ORDER.map(t => `<span class="swipe-dot ${t === activeId ? 'active' : ''}"></span>`).join('');
+    }
+    function syncActiveTabUI(id) {
       CURRENT_TAB = id;
       document.getElementById('page-title').textContent = TAB_TITLES[id] || 'Crick Hub';
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === id));
-      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
-      const area = document.getElementById('tabs-area');
-      if (area) area.scrollTop = 0;
-      if (isPortraitPhone()) setSidebarOpen(false);
+      document.querySelectorAll('.bnav-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === id;
+        b.classList.toggle('active', active);
+        if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      });
+      renderSwipeDots(id);
     }
+    function switchTab(id) {
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
+      const viewport = document.getElementById('swipe-viewport');
+      syncActiveTabUI(id);
+      if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
+    }
+
+    (function initTabSwipe() {
+      const viewport = document.getElementById('swipe-viewport');
+      let rafId = null;
+      viewport.addEventListener('scroll', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          const w = viewport.clientWidth || 1;
+          const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(viewport.scrollLeft / w)));
+          const tabId = TAB_ORDER[idx];
+          if (tabId !== CURRENT_TAB) syncActiveTabUI(tabId);
+        });
+      }, { passive: true });
+      syncActiveTabUI(CURRENT_TAB);
+    })();
 
     (function bindLiveGroundFee() {
       function wire(aId, bId, feeId) {
@@ -969,22 +1041,25 @@
     function setExpenseOwnerFilter(owner, btn) { EXPENSE_OWNER_FILTER = owner; document.querySelectorAll('#expense-owner-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
     function setExpenseTypeFilter(etype, btn) { EXPENSE_TYPE_FILTER = etype; document.querySelectorAll('#expense-type-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
 
-    function toggleModal(id, open) {
-      document.getElementById(id).classList.toggle('open', open);
-      if (open && id === 'match-modal') {
-        syncTeamSuggestions(); document.getElementById('f-fee').dataset.manual = '0';
-        const today = new Date().toISOString().split('T')[0];
-        if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
-        checkDoubleBooking();
-      }
-    }
     function handleBackdropClose(e, id) {
       if (e.target && e.target.id === id) {
         if (id === 'confirm-modal') resolveConfirm(false);
-        else toggleModal(id, false);
+        else closeModalByBack(id);
       }
     }
     function clearDateFilter() { document.getElementById('filter-from').value = ''; document.getElementById('filter-to').value = ''; document.getElementById('match-search').value = ''; renderMatches(); }
+
+    function syncVacantRange() {
+      const fromEl = document.getElementById('vacant-from'), toEl = document.getElementById('vacant-to');
+      if (fromEl.value && (!toEl.value || toEl.value < fromEl.value)) toEl.value = fromEl.value;
+    }
+    function setVacantRangeDays(extraDays) {
+      const fromEl = document.getElementById('vacant-from'), toEl = document.getElementById('vacant-to');
+      const start = fromEl.value || new Date().toISOString().split('T')[0];
+      fromEl.value = start;
+      toEl.value = addDaysIso(start, extraDays);
+      renderVacant();
+    }
 
     function checkDoubleBooking() {
       const dateVal = document.getElementById('f-date').value, slotVal = document.getElementById('f-slot').value;
@@ -1135,28 +1210,13 @@
     async function submitTeamEdit(e) {
       e.preventDefault();
       const teamName = document.getElementById('et-name').value.trim();
-      const ok = await askConfirm({
-        title: 'Save team changes?',
-        message: `Update details for "${teamName}" (Captain & Contact)?`,
-        okText: 'Save Changes',
-        danger: false
-      });
+      const ok = await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}" (Captain & Contact)?`, okText: 'Save Changes', danger: false });
       if (!ok) return;
       const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      const res = await apiPost({
-        action: 'updateTeamDetails',
-        payload: {
-          teamId: document.getElementById('et-id').value,
-          teamName,
-          captainName: document.getElementById('et-captain').value.trim(),
-          contactNumber: document.getElementById('et-contact').value.trim(),
-          status: document.getElementById('et-status').value,
-          notes: document.getElementById('et-notes').value
-        }
-      });
+      const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } });
       btn.textContent = 'Save Team Details'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
-      toggleModal('edit-team-modal', false); loadData(true);
+      closeModalByBack('edit-team-modal'); loadData(true);
     }
 
     function openEditExpense(expenseId) {
@@ -1178,7 +1238,7 @@
       const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
       btn.textContent = 'Save Expense Changes'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
-      toggleModal('edit-exp-modal', false); loadData(true);
+      closeModalByBack('edit-exp-modal'); loadData(true);
     }
     async function deleteExpense(expenseId) {
       const cleanId = String(expenseId || '').trim();
@@ -1187,7 +1247,7 @@
       if (!ok) return;
       const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId });
       if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true);
-      toggleModal('edit-exp-modal', false); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
+      closeModalByBack('edit-exp-modal'); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
     }
 
     function renderAll() {
@@ -1247,7 +1307,7 @@
       if (!ok) return;
       const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
       if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
-      if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; toggleModal('detail-modal', false); }
+      if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; closeModalByBack('detail-modal'); }
       loadData(true);
     }
 
@@ -1255,14 +1315,7 @@
       e.preventDefault();
       const matchId = document.getElementById('ed-match-id').value;
       const overwrite = document.getElementById('ed-override-booking').checked;
-      const ok = await askConfirm({
-        title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?',
-        message: overwrite
-          ? `This will overwrite the existing match on ${document.getElementById('ed-date').value} (${document.getElementById('ed-slot').value}).`
-          : `Apply edits to ${matchId}?`,
-        okText: overwrite ? 'Yes, Overwrite' : 'Save Changes',
-        danger: overwrite
-      });
+      const ok = await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: overwrite ? `This will overwrite the existing match on ${document.getElementById('ed-date').value} (${document.getElementById('ed-slot').value}).` : `Apply edits to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite });
       if (!ok) return;
       const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
       const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
@@ -1277,11 +1330,7 @@
       const res = await apiPost({ action: 'updateMatchDetails', payload });
       btn.textContent = 'Save Changes'; btn.disabled = false;
       if (!res || !res.ok) {
-        if (res && res.conflict) {
-          document.getElementById('edit-conflict-warn').textContent = res.error;
-          document.getElementById('edit-conflict-warn').style.display = 'block';
-          document.getElementById('edit-conflict-override-wrap').style.display = 'flex';
-        }
+        if (res && res.conflict) { document.getElementById('edit-conflict-warn').textContent = res.error; document.getElementById('edit-conflict-warn').style.display = 'block'; document.getElementById('edit-conflict-override-wrap').style.display = 'flex'; }
         return showBanner('Update failed: ' + ((res && res.error) || ''), true);
       }
       cancelMatchEdit(); loadData(true);
@@ -1349,7 +1398,7 @@
         document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error');
         return;
       }
-      PENDING_PAYMENT = null; toggleModal('payment-modal', false); loadData(true);
+      PENDING_PAYMENT = null; closeModalByBack('payment-modal'); loadData(true);
     }
 
     function renderTeamToggleButton(matchId, side, status) {
@@ -1397,14 +1446,8 @@
       (APP_DATA.matches || []).forEach(m => {
         const matchId = m['Match ID'] || '', dateLabel = formatDisplayDate(m['Date']), slot = m['Time Slot'] || '';
         const groundFee = parseCurrencyNum(m['Ground Fee']);
-        if (isUnpaidStatus(m['Team A Status'])) {
-          const fee = parseCurrencyNum(m['Team A Fee']) || groundFee;
-          dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateLabel, slot, fee });
-        }
-        if (isUnpaidStatus(m['Team B Status'])) {
-          const fee = parseCurrencyNum(m['Team B Fee']) || groundFee;
-          dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateLabel, slot, fee });
-        }
+        if (isUnpaidStatus(m['Team A Status'])) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateLabel, slot, fee: parseCurrencyNum(m['Team A Fee']) || groundFee });
+        if (isUnpaidStatus(m['Team B Status'])) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateLabel, slot, fee: parseCurrencyNum(m['Team B Fee']) || groundFee });
       });
       const totalDue = dues.reduce((sum, d) => sum + d.fee, 0);
       document.getElementById('dues-count-pill').textContent = dues.length;
@@ -1415,13 +1458,44 @@
     }
 
     function renderVacant() {
-      const selDate = document.getElementById('vacant-date').value; if (!selDate) return;
-      const dayMatches = (APP_DATA.matches || []).filter(m => toIsoDate(m['Date']) === selDate && m['Time Slot'] !== 'Open');
-      document.getElementById('vacant-container').innerHTML = ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
-        const match = dayMatches.find(m => m['Time Slot'] === slot);
-        if (match) return `<div class="card clickable" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`;
-        return `<div class="card"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
-      }).join('');
+      const fromIso = document.getElementById('vacant-from').value;
+      const toIso = document.getElementById('vacant-to').value || fromIso;
+      if (!fromIso) return;
+      const startD = parseDateSafe(fromIso), endD = parseDateSafe(toIso);
+      if (!startD || !endD) return;
+      if (endD < startD) {
+        document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:#fca5a5;">"Till Date" must be on or after "From Date".</span>`;
+        document.getElementById('vacant-container').innerHTML = '';
+        return;
+      }
+      const totalDays = Math.min(62, Math.floor((endD - startD) / 86400000) + 1);
+      const matchesByDate = new Map();
+      (APP_DATA.matches || []).forEach(m => {
+        if (m['Time Slot'] === 'Open') return;
+        const iso = toIsoDate(m['Date']);
+        if (!iso) return;
+        if (!matchesByDate.has(iso)) matchesByDate.set(iso, []);
+        matchesByDate.get(iso).push(m);
+      });
+
+      let vacantCount = 0, bookedCount = 0, html = '';
+      for (let i = 0; i < totalDays; i++) {
+        const cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i);
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        const dayMatches = matchesByDate.get(iso) || [];
+        const daySlotsHtml = ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
+          const match = dayMatches.find(m => m['Time Slot'] === slot);
+          if (match) {
+            bookedCount += 1;
+            return `<div class="card clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`;
+          }
+          vacantCount += 1;
+          return `<div class="card" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
+        }).join('');
+        html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatDisplayDate(iso)}</strong><span class="muted">${DAYS[cur.getDay()]}</span></div>${daySlotsHtml}</div>`;
+      }
+      document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatDisplayDate(fromIso)} → ${formatDisplayDate(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`;
+      document.getElementById('vacant-container').innerHTML = html;
     }
 
     function renderExpenses() {
@@ -1460,9 +1534,7 @@
       const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); });
       document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => {
         const onClick = item.kind === 'refreshment' ? `openMatchDetail('${item.matchId}', false)` : `openEditExpense('${item.id}')`;
-        const typeTag = item.kind === 'refreshment'
-          ? `<span class="exp-tag ref">Match Refreshment</span>`
-          : (item.expType === 'Fixed' ? `<span class="exp-tag fixed">Fixed Expense</span>` : `<span class="exp-tag">Daily Expense</span>`);
+        const typeTag = item.kind === 'refreshment' ? `<span class="exp-tag ref">Match Refreshment</span>` : (item.expType === 'Fixed' ? `<span class="exp-tag fixed">Fixed Expense</span>` : `<span class="exp-tag">Daily Expense</span>`);
         const delBtn = item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : '';
         return `<div class="card clickable" onclick="${onClick}"><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${delBtn}</div></div><div class="exp-meta">${typeTag}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No expenses for this filter.</div>';
@@ -1489,7 +1561,7 @@
       const res = await apiPost({ action: 'addMatch', payload });
       btn.textContent = 'Save Booking'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
-      document.getElementById('match-form').reset(); toggleModal('match-modal', false); loadData(true);
+      document.getElementById('match-form').reset(); closeModalByBack('match-modal'); loadData(true);
     }
 
     async function submitExpense(e) {
@@ -1498,11 +1570,14 @@
       const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
       btn.textContent = 'Save Expense'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
-      document.getElementById('exp-form').reset(); toggleModal('exp-modal', false); loadData(true);
+      document.getElementById('exp-form').reset(); closeModalByBack('exp-modal'); loadData(true);
     }
 
     const todayIso = new Date().toISOString().split('T')[0];
-    document.getElementById('vacant-date').value = todayIso; document.getElementById('e-date').value = todayIso;
+    document.getElementById('vacant-from').value = todayIso;
+    document.getElementById('vacant-to').value = todayIso;
+    document.getElementById('e-date').value = todayIso;
+    renderVacant();
     clearSession();
     window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
   </script>
