@@ -34,14 +34,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
     }
     header::-webkit-scrollbar { display: none; }
-    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
     .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
 
@@ -106,7 +106,7 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* Bottom Navigation Bar (replaces sidebar) */
+    /* Bottom Navigation Bar (no sidebar) */
     .bottom-nav {
       flex: 0 0 var(--bottom-nav-h);
       height: var(--bottom-nav-h);
@@ -143,10 +143,8 @@
       background: #064e3b24;
       border-top-color: var(--accent);
     }
+    .bnav-label { display: inline-flex; align-items: center; gap: 4px; }
     .bnav-badge {
-      position: absolute;
-      top: 5px;
-      right: 10px;
       background: var(--warn);
       color: #020617;
       border-radius: 999px;
@@ -158,20 +156,20 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .dues-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; max-width: 100%; overflow: hidden; }
     .card.open-slot-card { opacity: 0.85; border-style: dashed; }
     .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
     .card.clickable:hover { border-color: var(--accent); }
     .card.clickable:active { transform: scale(0.995); }
 
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi-val { font-size: 19px; font-weight: 700; margin-top: 6px; color: var(--accent); }
     .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
-    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 0; }
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+    .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-width: 0; }
 
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
     .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
@@ -183,14 +181,15 @@
     .muted { color: var(--muted); font-size: 12px; }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
     .handler-chip strong { color: var(--warn); }
     .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
     .exp-tag.fixed { border-color: #0369a1; color: #7dd3fc; background: #0c4a6e55; }
 
-    .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .filter-bar > div { flex: 1 1 130px; min-width: 0; }
     .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -269,7 +268,7 @@
     .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
     .check-inline input { width: auto; margin: 0; }
     .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-    .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; }
+    .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; min-width: 0; }
 
     .vacant-day-group { margin-bottom: 14px; }
     .vacant-day-header { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; padding: 0 2px; }
@@ -283,6 +282,7 @@
     .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
 
     @media (max-width: 767px) {
+      .page-title { display: none; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
       .status-banner { margin: 0 12px 8px; }
@@ -312,9 +312,9 @@
     <header>
       <div class="header-left">
         <h2 id="page-title" class="page-title">Summary</h2>
+        <span id="user-badge" class="user-pill" style="display:none;"></span>
       </div>
       <div class="header-right">
-        <span id="user-badge" class="user-pill" style="display:none;"></span>
         <span id="last-synced" class="sync-time">Not synced</span>
         <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
         <button type="button" class="btn-sm" onclick="loadData(true)">Sync</button>
@@ -351,7 +351,7 @@
             <div class="filter-bar">
               <div><label class="muted">From Date</label><input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;"></div>
               <div><label class="muted">To Date</label><input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;"></div>
-              <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;">Clear</button>
+              <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;height:36px;">Clear</button>
             </div>
             <div class="quick-filters">
               <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
@@ -449,13 +449,13 @@
 
     <!-- Bottom Tab Bar -->
     <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
-      <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')"><span>Summary</span></button>
-      <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')"><span>Matches</span></button>
-      <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span>Dues</span><span id="dues-count-pill" class="bnav-badge">0</span></button>
-      <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span>Vacant</span></button>
-      <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span>Expenses</span></button>
-      <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span>Teams</span></button>
-      <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span>Activity</span></button>
+      <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')"><span class="bnav-label">Summary</span></button>
+      <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')"><span class="bnav-label">Matches</span></button>
+      <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span class="bnav-label">Dues <span id="dues-count-pill" class="bnav-badge">0</span></span></button>
+      <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span class="bnav-label">Vacant</span></button>
+      <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="bnav-label">Expenses</span></button>
+      <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span class="bnav-label">Teams</span></button>
+      <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span class="bnav-label">Activity</span></button>
     </nav>
   </div>
 
