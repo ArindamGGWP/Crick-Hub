@@ -8,52 +8,201 @@
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #0b1120; --card: #162033; --border: #2a3a55;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #10b981;
-      --warn: #f59e0b; --danger: #ef4444; --info: #38bdf8;
+      --bg: #0b1120;
+      --surface: #0f172a;
+      --card: #162033;
+      --border: #2a3a55;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --sidebar-w: 224px;
     }
+
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
-    body { display: flex; flex-direction: column; }
+
+    .app-shell { display: flex; height: 100%; width: 100%; overflow: hidden; position: relative; }
+
+    /* Left Column Sidebar (default for tablet/landscape/desktop) */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex: 0 0 var(--sidebar-w);
+      background: #020617;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px;
+      gap: 6px;
+      z-index: 30;
+      transition: transform .22s ease;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .sidebar-brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .2px; }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .nav-item:hover { background: #0f172a; color: var(--text); }
+    .nav-item.active {
+      background: #064e3b3d;
+      border-color: #10b98166;
+      color: var(--accent);
+    }
+    .nav-pill {
+      background: var(--warn);
+      color: #020617;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      z-index: 28;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Main Column */
+    .main-col {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     header {
-      flex: 0 0 auto; padding: 10px 12px; background: #020617; border-bottom: 1px solid var(--border);
-      z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      overflow-x: auto; scrollbar-width: none;
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
     header::-webkit-scrollbar { display: none; }
-    header h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .user-pill { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
-    .container { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; max-width: 820px; margin: 0 auto; padding: 10px 0 0; min-height: 0; overflow: hidden; }
+    .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
+
+    .container {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 0 0;
+      min-height: 0;
+      overflow: hidden;
+    }
     .swipe-dots { flex: 0 0 auto; display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
-    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .24s cubic-bezier(0.22, 1, 0.36, 1), background .24s ease; }
-    .swipe-dot.active { width: 20px; background: var(--accent); }
-    .swipe-viewport { flex: 1 1 auto; min-height: 0; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .24s ease, background .24s ease; }
+    .swipe-dot.active { width: 22px; background: var(--accent); }
+
+    .swipe-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
     .swipe-viewport::-webkit-scrollbar { display: none; }
     .swipe-track { display: flex; height: 100%; width: 100%; }
-    .section { flex: 0 0 100%; width: 100%; max-width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scroll-snap-align: start; scroll-snap-stop: always; padding: 4px 14px 110px; overscroll-behavior-y: contain; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .section {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 4px 18px 100px;
+      overscroll-behavior-y: contain;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; max-width: 100%; overflow: hidden; }
     .card.open-slot-card { opacity: 0.85; border-style: dashed; }
     .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
     .card.clickable:hover { border-color: var(--accent); }
-    .card.clickable:active { transform: scale(0.99); }
+    .card.clickable:active { transform: scale(0.995); }
+
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
     .kpi-val { font-size: 19px; font-weight: 700; margin-top: 6px; color: var(--accent); }
     .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
-    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid { background: #064e3b; color: #6ee7b7; }
+    .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
     .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
     .badge.vacant, .badge.na { background: #0c4a6e; color: #7dd3fc; }
-    .badge.booked { background: #7f1d1d; color: #fca5a5; }
+    .badge.booked, .badge.inactive { background: #7f1d1d; color: #fca5a5; }
     .toggle-btn { cursor: pointer; margin-top: 6px; transition: transform .1s ease, opacity .15s ease; }
     .toggle-btn:active { transform: scale(0.96); }
-    .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .muted { color: var(--muted); font-size: 12px; }
+
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
     .handler-chip strong { color: var(--warn); }
@@ -61,46 +210,95 @@
     .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
     .exp-tag.fixed { border-color: #0369a1; color: #7dd3fc; background: #0c4a6e55; }
+
     .filter-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
     .q-chip.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
-    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; max-width: 360px; }
     .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
-    .fab { position: fixed; bottom: 78px; right: 18px; background: var(--accent); color: #020617; border: none; border-radius: 50%; width: 54px; height: 54px; font-size: 28px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(16,185,129,.4); z-index: 15; }
-    nav { flex: 0 0 auto; position: relative; background: #020617; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; overflow-x: auto; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 4px 3px; position: relative; white-space: nowrap; }
-    nav button.active { color: var(--accent); }
-    .nav-pill { background: var(--warn); color: #020617; border-radius: 99px; padding: 1px 5px; font-size: 10px; margin-left: 2px; font-weight: 700; }
-    input, select { width: 100%; padding: 9px 10px; margin: 4px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
-    .btn { width: 100%; padding: 12px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+    .fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, .38);
+      z-index: 20;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      margin: 4px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn { width: 100%; padding: 11px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-sm { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
     .btn-export { border-color: var(--info); color: var(--info); }
     .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 25; align-items: center; justify-content: center; padding: 14px; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .78); z-index: 45; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+    #confirm-modal { z-index: 60; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .detail-row:last-child { border-bottom: none; }
-    .status-banner { margin: 0 14px 10px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: none; }
+
+    .status-banner { margin: 0 18px 10px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: none; }
     .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
     .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
     .check-inline input { width: auto; margin: 0; }
     .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
     .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; }
-    #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 18px; }
+
+    #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
     #login-screen.hidden { display: none; }
     .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
     .pass-wrap { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
     .pass-wrap input { margin: 0; padding-right: 44px; }
     .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
-    .eye-btn:hover { color: var(--accent); }
     .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
+
+    /* Narrow Portrait Phones: slide-out column drawer */
+    @media (max-width: 767px) and (orientation: portrait) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section { padding: 4px 12px 96px; }
+      .status-banner { margin: 0 12px 10px; }
+    }
+
+    /* Landscape / Tablet / Desktop: keep fixed column sidebar clean */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .sidebar { width: 196px; flex: 0 0 196px; padding: 10px 8px; }
+      .nav-item { padding: 8px 10px; font-size: 12px; }
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -122,123 +320,149 @@
     </div>
   </div>
 
-  <header>
-    <h1>Crick Hub</h1>
-    <div class="header-right">
-      <span id="user-badge" class="user-pill" style="display:none;"></span>
-      <span id="last-synced" class="sync-time">Not synced</span>
-      <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Export Excel</button>
-      <button type="button" class="btn-sm" onclick="loadData(true)">Sync</button>
-      <button type="button" class="btn-sm" onclick="logout()">Logout</button>
-    </div>
-  </header>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-  <div class="container" id="swipe-container">
-    <div id="status-banner" class="status-banner"></div>
-    <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <h1>Crick Hub</h1>
+        <button type="button" class="btn-sm" onclick="toggleSidebar(false)" style="display:none;" id="close-sidebar-btn">✕</button>
+      </div>
+      <button class="nav-item active" data-tab="summary" onclick="switchTab('summary', this)"><span>Summary</span></button>
+      <button class="nav-item" data-tab="matches" onclick="switchTab('matches', this)"><span>Matches</span></button>
+      <button class="nav-item" data-tab="dues" onclick="switchTab('dues', this)"><span>Dues</span><span id="dues-count-pill" class="nav-pill">0</span></button>
+      <button class="nav-item" data-tab="vacant" onclick="switchTab('vacant', this)"><span>Vacant</span></button>
+      <button class="nav-item" data-tab="expenses" onclick="switchTab('expenses', this)"><span>Expenses</span></button>
+      <button class="nav-item" data-tab="teams" onclick="switchTab('teams', this)"><span>Teams</span></button>
+      <button class="nav-item" data-tab="activity" onclick="switchTab('activity', this)"><span>Activity</span></button>
 
-    <div class="swipe-viewport" id="swipe-viewport">
-      <div class="swipe-track" id="swipe-track">
-        <!-- 1. SUMMARY -->
-        <div id="tab-summary" class="section">
-          <div class="seg-bar">
-            <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
-            <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
-          </div>
-          <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
-            <label class="muted">Select Month</label>
-            <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
-          </div>
-          <div id="kpi-container" class="kpi-grid"></div>
-          <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
-          <div id="collectors-container"></div>
-          <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
-          <div id="slots-container"></div>
+      <div class="sidebar-footer">
+        <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Export Excel</button>
+        <button type="button" class="btn-sm" onclick="loadData(true)">Sync Data</button>
+        <button type="button" class="btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header>
+        <div class="header-left">
+          <button type="button" id="menu-btn" class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu">☰</button>
+          <h2 id="page-title" class="page-title">Summary</h2>
         </div>
-
-        <!-- 2. MATCHES -->
-        <div id="tab-matches" class="section">
-          <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
-          <div class="filter-bar">
-            <div><label class="muted">From Date</label><input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;"></div>
-            <div><label class="muted">To Date</label><input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;"></div>
-            <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;">Clear</button>
-          </div>
-          <div class="quick-filters">
-            <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
-            <button type="button" class="q-chip" data-q="unpaid" onclick="setMatchFilter('unpaid', this)">Unpaid</button>
-            <button type="button" class="q-chip" data-q="refreshment" onclick="setMatchFilter('refreshment', this)">Has Refreshment</button>
-          </div>
-          <div id="matches-container"></div>
+        <div class="header-right">
+          <span id="user-badge" class="user-pill" style="display:none;"></span>
+          <span id="last-synced" class="sync-time">Not synced</span>
         </div>
+      </header>
 
-        <!-- 3. DUES -->
-        <div id="tab-dues" class="section">
-          <div id="dues-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
-          <div id="dues-container"></div>
-        </div>
+      <div class="container" id="swipe-container">
+        <div id="status-banner" class="status-banner"></div>
+        <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
 
-        <!-- 4. VACANT -->
-        <div id="tab-vacant" class="section">
-          <div class="card">
-            <label class="muted">Select Date to Check Vacant Slots</label>
-            <input type="date" id="vacant-date" onchange="renderVacant()" style="margin-bottom:4px;">
-          </div>
-          <div id="vacant-container"></div>
-        </div>
-
-        <!-- 5. EXPENSES -->
-        <div id="tab-expenses" class="section">
-          <div class="row-top">
-            <h3 style="margin:0;font-size:15px;">Expenses</h3>
-            <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
-          </div>
-          <div class="exp-summary-grid" id="expense-type-kpis"></div>
-          <div class="quick-filters" id="expense-type-filters">
-            <button type="button" class="q-chip active" data-etype="all" onclick="setExpenseTypeFilter('all', this)">All Types</button>
-            <button type="button" class="q-chip" data-etype="Daily" onclick="setExpenseTypeFilter('Daily', this)">Daily Expenses</button>
-            <button type="button" class="q-chip" data-etype="Fixed" onclick="setExpenseTypeFilter('Fixed', this)">Fixed Expenses</button>
-            <button type="button" class="q-chip" data-etype="Refreshment" onclick="setExpenseTypeFilter('Refreshment', this)">Match Refreshment</button>
-          </div>
-          <div class="quick-filters" id="expense-owner-filters">
-            <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">Paid By: All</button>
-            <button type="button" class="q-chip" data-owner="Raj" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
-            <button type="button" class="q-chip" data-owner="Rahul" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
-            <button type="button" class="q-chip" data-owner="Unassigned" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
-          </div>
-          <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
-          <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Managed By</h3>
-          <div id="expense-handlers-container"></div>
-          <div id="expenses-container"></div>
-        </div>
-
-        <!-- 6. TEAMS -->
-        <div id="tab-teams" class="section">
-          <div id="teams-container"></div>
-        </div>
-
-        <!-- 7. ACTIVITY (DEDICATED AUDIT LOG) -->
-        <div id="tab-activity" class="section">
-          <div class="row-top">
-            <h3 style="margin:0;font-size:15px;">Full Activity &amp; Audit Log</h3>
-            <span id="activity-count-label" class="muted">0 entries</span>
-          </div>
-          <input type="search" id="activity-search" placeholder="Search details, match ID, expense ID..." oninput="renderActivity()" style="margin-bottom:8px;">
-          <div class="activity-filters">
-            <div>
-              <label class="muted">Done By Whom</label>
-              <select id="activity-user-filter" onchange="renderActivity()" style="margin-bottom:0;">
-                <option value="all">All Users</option>
-              </select>
+        <div class="swipe-viewport" id="swipe-viewport">
+          <div class="swipe-track" id="swipe-track">
+            <!-- 1. SUMMARY -->
+            <div id="tab-summary" class="section">
+              <div class="seg-bar">
+                <button type="button" id="mode-overall" class="seg-btn active" onclick="setSummaryMode('overall')">Overall</button>
+                <button type="button" id="mode-monthwise" class="seg-btn" onclick="setSummaryMode('monthwise')">Monthwise</button>
+              </div>
+              <div id="month-picker-wrap" class="card" style="display:none;padding:10px;">
+                <label class="muted">Select Month</label>
+                <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
+              </div>
+              <div id="kpi-container" class="kpi-grid"></div>
+              <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
+              <div id="collectors-container"></div>
+              <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
+              <div id="slots-container"></div>
             </div>
-            <div>
-              <label class="muted">Action Type</label>
-              <select id="activity-action-filter" onchange="renderActivity()" style="margin-bottom:0;">
-                <option value="all">All Actions</option>
-              </select>
+
+            <!-- 2. MATCHES -->
+            <div id="tab-matches" class="section">
+              <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
+              <div class="filter-bar">
+                <div><label class="muted">From Date</label><input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;"></div>
+                <div><label class="muted">To Date</label><input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;"></div>
+                <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;">Clear</button>
+              </div>
+              <div class="quick-filters">
+                <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
+                <button type="button" class="q-chip" data-q="unpaid" onclick="setMatchFilter('unpaid', this)">Unpaid</button>
+                <button type="button" class="q-chip" data-q="refreshment" onclick="setMatchFilter('refreshment', this)">Has Refreshment</button>
+              </div>
+              <div id="matches-container"></div>
+            </div>
+
+            <!-- 3. DUES -->
+            <div id="tab-dues" class="section">
+              <div id="dues-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+              <div id="dues-container"></div>
+            </div>
+
+            <!-- 4. VACANT -->
+            <div id="tab-vacant" class="section">
+              <div class="card">
+                <label class="muted">Select Date to Check Vacant Slots</label>
+                <input type="date" id="vacant-date" onchange="renderVacant()" style="margin-bottom:4px;">
+              </div>
+              <div id="vacant-container"></div>
+            </div>
+
+            <!-- 5. EXPENSES -->
+            <div id="tab-expenses" class="section">
+              <div class="row-top">
+                <h3 style="margin:0;font-size:15px;">Expenses</h3>
+                <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+              </div>
+              <div class="exp-summary-grid" id="expense-type-kpis"></div>
+              <div class="quick-filters" id="expense-type-filters">
+                <button type="button" class="q-chip active" data-etype="all" onclick="setExpenseTypeFilter('all', this)">All Types</button>
+                <button type="button" class="q-chip" data-etype="Daily" onclick="setExpenseTypeFilter('Daily', this)">Daily Expenses</button>
+                <button type="button" class="q-chip" data-etype="Fixed" onclick="setExpenseTypeFilter('Fixed', this)">Fixed Expenses</button>
+                <button type="button" class="q-chip" data-etype="Refreshment" onclick="setExpenseTypeFilter('Refreshment', this)">Match Refreshment</button>
+              </div>
+              <div class="quick-filters" id="expense-owner-filters">
+                <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">Paid By: All</button>
+                <button type="button" class="q-chip" data-owner="Raj" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
+                <button type="button" class="q-chip" data-owner="Rahul" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
+                <button type="button" class="q-chip" data-owner="Unassigned" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
+              </div>
+              <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
+              <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Managed By</h3>
+              <div id="expense-handlers-container"></div>
+              <div id="expenses-container"></div>
+            </div>
+
+            <!-- 6. TEAMS -->
+            <div id="tab-teams" class="section">
+              <div id="teams-container"></div>
+            </div>
+
+            <!-- 7. ACTIVITY -->
+            <div id="tab-activity" class="section">
+              <div class="row-top">
+                <h3 style="margin:0;font-size:15px;">Full Activity &amp; Audit Log</h3>
+                <span id="activity-count-label" class="muted">0 entries</span>
+              </div>
+              <input type="search" id="activity-search" placeholder="Search details, match ID, expense ID..." oninput="renderActivity()" style="margin-bottom:8px;">
+              <div class="activity-filters">
+                <div>
+                  <label class="muted">Done By Whom</label>
+                  <select id="activity-user-filter" onchange="renderActivity()" style="margin-bottom:0;">
+                    <option value="all">All Users</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="muted">Action Type</label>
+                  <select id="activity-action-filter" onchange="renderActivity()" style="margin-bottom:0;">
+                    <option value="all">All Actions</option>
+                  </select>
+                </div>
+              </div>
+              <div id="activity-container"></div>
             </div>
           </div>
-          <div id="activity-container"></div>
         </div>
       </div>
     </div>
@@ -254,15 +478,17 @@
 
   <button type="button" class="fab" onclick="toggleModal('match-modal', true)">+</button>
 
-  <nav>
-    <button class="active" data-tab="summary" onclick="switchTab('summary', this)">Summary</button>
-    <button data-tab="matches" onclick="switchTab('matches', this)">Matches</button>
-    <button data-tab="dues" onclick="switchTab('dues', this)">Dues<span id="dues-count-pill" class="nav-pill">0</span></button>
-    <button data-tab="vacant" onclick="switchTab('vacant', this)">Vacant</button>
-    <button data-tab="expenses" onclick="switchTab('expenses', this)">Expenses</button>
-    <button data-tab="teams" onclick="switchTab('teams', this)">Teams</button>
-    <button data-tab="activity" onclick="switchTab('activity', this)">Activity</button>
-  </nav>
+  <!-- ARE YOU SURE CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
+    <div class="modal-box" style="max-width:400px;">
+      <h3 id="confirm-title" style="margin:0 0 6px;">Are you sure?</h3>
+      <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="resolveConfirm(false)">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn-danger" style="flex:1;" onclick="resolveConfirm(true)">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
 
   <!-- PAYMENT RECEIVED-BY POPUP -->
   <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
@@ -482,7 +708,7 @@
     </div>
   </div>
 
-  <!-- EDIT TEAM MODAL -->
+  <!-- EDIT TEAM MODAL (SEPARATE CAPTAIN & CONTACT) -->
   <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
     <div class="modal-box">
       <div class="row-top">
@@ -495,7 +721,10 @@
       <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
         <input type="hidden" id="et-id">
         <label class="muted">Team Name</label><input type="text" id="et-name" required>
-        <label class="muted">Captain / Contact Number</label><input type="text" id="et-contact">
+        <div class="team-grid">
+          <div><label class="muted">Captain Name</label><input type="text" id="et-captain" placeholder="e.g. Rohit Sharma"></div>
+          <div><label class="muted">Contact Number</label><input type="tel" id="et-contact" placeholder="e.g. 9876543210"></div>
+        </div>
         <label class="muted">Status</label><select id="et-status"><option>Active</option><option>Inactive</option></select>
         <label class="muted">Notes</label><input type="text" id="et-notes">
         <button type="submit" class="btn" id="save-edit-team-btn">Save Team Details</button>
@@ -504,20 +733,53 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzwW7p-Dnp0aUiZ4Tng0o0KflQqgL_Bzj49rlk-7rzoqt5rsCGuIhEXLOYOIQOUop25yQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwz5Qm_BVV7Sa2HFeIEmHQzb6uRlIAvACmzBEax8RGG4cUQ-v8Z0rsTRi6WExE0cECCmw/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams', 'activity'];
+    const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', teams: 'Teams', activity: 'Activity Log' };
+
     let AUTH_TOKEN = '';
     let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
-    let ACTIVE_MATCH_ID = null, PENDING_PAYMENT = null;
+    let ACTIVE_MATCH_ID = null, PENDING_PAYMENT = null, CONFIRM_RESOLVER = null;
     let SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
+
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    function askConfirm({ title = 'Are you sure?', message = 'Please confirm this action.', okText = 'Yes, Proceed', danger = true }) {
+      return new Promise((resolve) => {
+        CONFIRM_RESOLVER = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const okBtn = document.getElementById('confirm-ok-btn');
+        okBtn.textContent = okText;
+        okBtn.className = danger ? 'btn-danger' : 'btn';
+        okBtn.style.flex = '1';
+        document.getElementById('confirm-modal').classList.add('open');
+      });
+    }
+    function resolveConfirm(accepted) {
+      document.getElementById('confirm-modal').classList.remove('open');
+      const fn = CONFIRM_RESOLVER;
+      CONFIRM_RESOLVER = null;
+      if (fn) fn(!!accepted);
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+      const isPortraitPhone = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
+      if (!isPortraitPhone) return;
+      sb.classList.toggle('open', !!open);
+      bd.classList.toggle('open', !!open);
+      closeBtn.style.display = open ? 'inline-block' : 'none';
+    }
 
     function newRequestId() {
       return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9));
@@ -617,9 +879,9 @@
         const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
         const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
         const collectorRows = people.map(p => [p, collectors[p] || 0, expByPerson[p] || 0, refByPerson[p] || 0, (collectors[p] || 0) - (expByPerson[p] || 0) - (refByPerson[p] || 0)]);
-        const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t['Captain / Contact'] || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate || '', t['Notes'] || '']);
+        const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t._captain || '', t._contact || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate || '', t['Notes'] || '']);
         const auditRows = (APP_DATA.recentAudit || []).map(a => [a['Timestamp'] || '', a['User'] || '', a['Action'] || '', a['Details'] || '']);
-        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  ${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}\n  ${makeSheet('Matches', matchHeaders, matchRows)}\n  ${makeSheet('Expenses', ['Expense ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}\n  ${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}\n  ${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain / Contact', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}\n  ${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details'], auditRows)}\n</Workbook>`;
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  ${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}\n  ${makeSheet('Matches', matchHeaders, matchRows)}\n  ${makeSheet('Expenses', ['Expense ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}\n  ${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}\n  ${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain Name', 'Contact Number', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}\n  ${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details'], auditRows)}\n</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -628,7 +890,7 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         showBanner(`Downloaded ${filename}`, false);
-        recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename} (${matches.length} matches, ${(APP_DATA.expenses || []).length} expenses)`);
+        recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename}`);
       } catch (err) {
         showBanner('Export error: ' + err.message, true);
       } finally {
@@ -674,15 +936,22 @@
     function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#ef4444' : '#10b981'; el.style.color = isError ? '#fca5a5' : '#6ee7b7'; }
     function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
     function renderSwipeDots(activeId) { const dotsEl = document.getElementById('swipe-dots'); if (dotsEl) dotsEl.innerHTML = TAB_ORDER.map(t => `<span class="swipe-dot ${t === activeId ? 'active' : ''}"></span>`).join(''); }
-    function switchTab(id, btn) {
-      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id)), viewport = document.getElementById('swipe-viewport');
+
+    function syncActiveTabUI(id) {
       CURRENT_TAB = id;
-      if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      const targetBtn = btn || document.querySelector(`nav button[data-tab="${id}"]`);
-      if (targetBtn) targetBtn.classList.add('active');
+      document.getElementById('page-title').textContent = TAB_TITLES[id] || 'Crick Hub';
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === id));
       renderSwipeDots(id);
     }
+
+    function switchTab(id, btn) {
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
+      const viewport = document.getElementById('swipe-viewport');
+      syncActiveTabUI(id);
+      if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
+      toggleSidebar(false);
+    }
+
     (function initTabSwipe() {
       const viewport = document.getElementById('swipe-viewport');
       let scrollTimer = null;
@@ -691,15 +960,12 @@
         scrollTimer = setTimeout(() => {
           const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(viewport.scrollLeft / (viewport.clientWidth || 1))));
           const tabId = TAB_ORDER[idx];
-          if (tabId !== CURRENT_TAB) {
-            CURRENT_TAB = tabId;
-            document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
-            renderSwipeDots(tabId);
-          }
+          if (tabId !== CURRENT_TAB) syncActiveTabUI(tabId);
         }, 60);
       }, { passive: true });
-      renderSwipeDots(CURRENT_TAB);
+      syncActiveTabUI(CURRENT_TAB);
     })();
+
     (function bindLiveGroundFee() {
       function wire(aId, bId, feeId) {
         const aEl = document.getElementById(aId), bEl = document.getElementById(bId), fEl = document.getElementById(feeId);
@@ -711,10 +977,12 @@
       }
       wire('f-teamA-fee', 'f-teamB-fee', 'f-fee'); wire('ed-teamA-fee', 'ed-teamB-fee', 'ed-fee');
     })();
+
     function setSummaryMode(mode) { SUMMARY_MODE = mode; document.getElementById('mode-overall').classList.toggle('active', mode === 'overall'); document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise'); document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none'; renderSummary(); }
     function setMatchFilter(filter, btn) { MATCH_FILTER = filter; document.querySelectorAll('#tab-matches .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderMatches(); }
     function setExpenseOwnerFilter(owner, btn) { EXPENSE_OWNER_FILTER = owner; document.querySelectorAll('#expense-owner-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
     function setExpenseTypeFilter(etype, btn) { EXPENSE_TYPE_FILTER = etype; document.querySelectorAll('#expense-type-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
+
     function toggleModal(id, open) {
       document.getElementById(id).classList.toggle('open', open);
       if (open && id === 'match-modal') {
@@ -724,8 +992,14 @@
         checkDoubleBooking();
       }
     }
-    function handleBackdropClose(e, id) { if (e.target && e.target.id === id) toggleModal(id, false); }
+    function handleBackdropClose(e, id) {
+      if (e.target && e.target.id === id) {
+        if (id === 'confirm-modal') resolveConfirm(false);
+        else toggleModal(id, false);
+      }
+    }
     function clearDateFilter() { document.getElementById('filter-from').value = ''; document.getElementById('filter-to').value = ''; document.getElementById('match-search').value = ''; renderMatches(); }
+
     function checkDoubleBooking() {
       const dateVal = document.getElementById('f-date').value, slotVal = document.getElementById('f-slot').value;
       const warnEl = document.getElementById('double-book-warn'), wrapEl = document.getElementById('double-book-override-wrap'), chkEl = document.getElementById('f-override-booking');
@@ -736,6 +1010,7 @@
         warnEl.style.display = 'block'; wrapEl.style.display = 'flex';
       } else { warnEl.style.display = 'none'; wrapEl.style.display = 'none'; chkEl.checked = false; }
     }
+
     async function loadData(fresh) {
       if (!getToken()) { clearSession(); return; }
       showBanner('Syncing with Google Sheets...', false);
@@ -750,17 +1025,20 @@
         if (ACTIVE_MATCH_ID && document.getElementById('detail-modal').classList.contains('open')) renderMatchDetailModal(ACTIVE_MATCH_ID, false);
       } catch (err) { showBanner('Request failed: ' + err.message, true); }
     }
+
     function isUnpaidStatus(status) { return ['pending', 'unpaid', 'due'].includes(String(status || '').trim().toLowerCase()); }
     function badgeClass(status) {
       const s = String(status || '').trim().toLowerCase();
       if (s === 'paid' || s === 'active') return 'paid';
       if (s === 'pending' || s === 'unpaid' || s === 'due') return 'pending';
+      if (s === 'inactive') return 'inactive';
       return 'na';
     }
     function syncTeamSuggestions() {
       const dl = document.getElementById('team-suggestions');
       if (dl) dl.innerHTML = getMergedTeams().map(t => `<option value="${t['Team Name'].replace(/"/g, '&quot;')}"></option>`).join('');
     }
+
     function renderSummary() {
       const months = APP_DATA.monthwise || [], sel = document.getElementById('month-select'), prevVal = sel.value;
       sel.innerHTML = months.map(m => `<option value="${m.month}">${m.month}</option>`).join('');
@@ -784,38 +1062,33 @@
         return `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR(collected - dailyExp - refExp)}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collected)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(dailyExp)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refExp)}</strong></div></div></div>`;
       }).join('') : '<div class="card muted">No collected payments logged yet.</div>';
     }
+
     function renderActivity() {
       const logs = APP_DATA.recentAudit || [];
       const userSel = document.getElementById('activity-user-filter');
       const actionSel = document.getElementById('activity-action-filter');
-      const prevUser = userSel.value || 'all';
-      const prevAction = actionSel.value || 'all';
-
+      const prevUser = userSel.value || 'all', prevAction = actionSel.value || 'all';
       const users = Array.from(new Set(logs.map(a => String(a['User'] || '').trim()).filter(Boolean))).sort();
       const actions = Array.from(new Set(logs.map(a => String(a['Action'] || '').trim()).filter(Boolean))).sort();
-
       userSel.innerHTML = `<option value="all">All Users</option>` + users.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join('');
       actionSel.innerHTML = `<option value="all">All Actions</option>` + actions.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
-
       if (users.includes(prevUser)) userSel.value = prevUser;
       if (actions.includes(prevAction)) actionSel.value = prevAction;
 
       const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
       const filtered = logs.filter(a => {
-        const u = String(a['User'] || '').trim();
-        const act = String(a['Action'] || '').trim();
-        const det = String(a['Details'] || '').trim();
+        const u = String(a['User'] || '').trim(), act = String(a['Action'] || '').trim(), det = String(a['Details'] || '').trim();
         if (userSel.value !== 'all' && u !== userSel.value) return false;
         if (actionSel.value !== 'all' && act !== actionSel.value) return false;
         if (q && !`${u} ${act} ${det} ${a['Timestamp'] || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
       document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries`;
       document.getElementById('activity-container').innerHTML = filtered.length
         ? filtered.map(a => `<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('')
         : '<div class="card muted">No matching activity entries.</div>';
     }
+
     function getMergedTeams() {
       const map = new Map(), stats = new Map();
       (APP_DATA.matches || []).forEach(m => {
@@ -826,35 +1099,80 @@
           st.matches += 1; const iso = toIsoDate(m['Date']);
           if (!st.lastDate || (iso && iso > st.lastDate)) st.lastDate = iso;
           stats.set(key, st);
-          if (!map.has(key)) map.set(key, { 'Team ID': '', 'Team Name': name, 'Captain / Contact': '', 'Active Status': 'Active', 'Notes': '' });
+          if (!map.has(key)) map.set(key, { 'Team ID': '', 'Team Name': name, 'Captain Name': '', 'Contact Number': '', 'Active Status': 'Active', 'Notes': '' });
         });
       });
-      (APP_DATA.teams || []).forEach(t => { const name = String(t['Team Name'] || '').trim(); if (name) map.set(name.toLowerCase(), { ...(map.get(name.toLowerCase()) || {}), ...t, 'Team Name': name }); });
-      return Array.from(map.entries()).map(([key, t]) => ({ ...t, _stats: stats.get(key) || { matches: 0, lastDate: '' } })).sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name']));
+      (APP_DATA.teams || []).forEach(t => {
+        const name = String(t['Team Name'] || '').trim();
+        if (name) map.set(name.toLowerCase(), { ...(map.get(name.toLowerCase()) || {}), ...t, 'Team Name': name });
+      });
+      return Array.from(map.entries()).map(([key, t]) => {
+        let captain = String(t['Captain Name'] || '').trim();
+        let contact = String(t['Contact Number'] || '').trim();
+        if (!captain && !contact && t['Captain / Contact']) {
+          const parts = String(t['Captain / Contact']).split('/').map(s => s.trim());
+          captain = parts[0] || '';
+          contact = parts.slice(1).join(' / ') || '';
+        }
+        return { ...t, _captain: captain, _contact: contact, _stats: stats.get(key) || { matches: 0, lastDate: '' } };
+      }).sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name']));
     }
+
     function renderTeams() {
       const teams = getMergedTeams();
       document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => {
         const safeName = encodeURIComponent(t['Team Name']), lastLabel = t._stats.lastDate ? formatDisplayDate(t._stats.lastDate) : 'Roster only';
-        return `<div class="card clickable" onclick="openEditTeam(decodeURIComponent('${safeName}'))"><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'} · ✎</span></div><div class="muted">Captain / Contact: ${t['Captain / Contact'] || 'Tap to add'}</div><div class="muted" style="margin-top:4px;">Matches played: ${t._stats.matches} · Last seen: ${lastLabel}</div></div>`;
+        return `<div class="card clickable" onclick="openEditTeam(decodeURIComponent('${safeName}'))">
+          <div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'} · ✎</span></div>
+          <div class="team-meta-grid">
+            <div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div>
+            <div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div>
+          </div>
+          <div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${lastLabel}</div>
+        </div>`;
       }).join('') : '<div class="card muted">No teams found yet.</div>';
     }
+
     function openEditTeam(teamName) {
       const t = getMergedTeams().find(x => x['Team Name'].toLowerCase() === String(teamName).trim().toLowerCase());
       if (!t) return;
-      document.getElementById('et-id').value = t['Team ID'] || ''; document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`;
-      document.getElementById('et-name').value = t['Team Name'] || ''; document.getElementById('et-contact').value = t['Captain / Contact'] || '';
-      document.getElementById('et-status').value = t['Active Status'] || 'Active'; document.getElementById('et-notes').value = t['Notes'] || '';
+      document.getElementById('et-id').value = t['Team ID'] || '';
+      document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`;
+      document.getElementById('et-name').value = t['Team Name'] || '';
+      document.getElementById('et-captain').value = t._captain || '';
+      document.getElementById('et-contact').value = t._contact || '';
+      document.getElementById('et-status').value = t['Active Status'] || 'Active';
+      document.getElementById('et-notes').value = t['Notes'] || '';
       toggleModal('edit-team-modal', true);
     }
+
     async function submitTeamEdit(e) {
       e.preventDefault();
+      const teamName = document.getElementById('et-name').value.trim();
+      const ok = await askConfirm({
+        title: 'Save team changes?',
+        message: `Update details for "${teamName}" (Captain & Contact)?`,
+        okText: 'Save Changes',
+        danger: false
+      });
+      if (!ok) return;
       const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName: document.getElementById('et-name').value, contact: document.getElementById('et-contact').value, status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } });
+      const res = await apiPost({
+        action: 'updateTeamDetails',
+        payload: {
+          teamId: document.getElementById('et-id').value,
+          teamName,
+          captainName: document.getElementById('et-captain').value.trim(),
+          contactNumber: document.getElementById('et-contact').value.trim(),
+          status: document.getElementById('et-status').value,
+          notes: document.getElementById('et-notes').value
+        }
+      });
       btn.textContent = 'Save Team Details'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
       toggleModal('edit-team-modal', false); loadData(true);
     }
+
     function openEditExpense(expenseId) {
       const exp = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expenseId).trim());
       if (!exp) return;
@@ -867,30 +1185,38 @@
     }
     async function submitExpenseEdit(e) {
       e.preventDefault();
+      const expId = document.getElementById('ee-id').value;
+      const ok = await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId} (${document.getElementById('ee-cat').value})?`, okText: 'Save Changes', danger: false });
+      if (!ok) return;
       const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      const res = await apiPost({ action: 'updateExpense', payload: { expenseId: document.getElementById('ee-id').value, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
+      const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
       btn.textContent = 'Save Expense Changes'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
       toggleModal('edit-exp-modal', false); loadData(true);
     }
     async function deleteExpense(expenseId) {
       const cleanId = String(expenseId || '').trim();
-      if (!cleanId || !confirm(`Delete expense ${cleanId}?`)) return;
+      if (!cleanId) return;
+      const ok = await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}? This record will be removed from Google Sheets.`, okText: 'Yes, Delete', danger: true });
+      if (!ok) return;
       const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId });
       if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true);
       toggleModal('edit-exp-modal', false); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
     }
+
     function renderAll() {
       syncTeamSuggestions(); renderSummary();
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `<div class="card"><div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div><div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div></div>`).join('');
       renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderTeams(); renderActivity();
     }
+
     function openMatchDetail(matchId, startEditing) {
       if (Date.now() - LAST_DELETE_TS < 500) return;
       const m = findMatchById(matchId); if (!m) return;
       ACTIVE_MATCH_ID = String(m['Match ID'] || '').trim();
       renderMatchDetailModal(ACTIVE_MATCH_ID, !!startEditing); toggleModal('detail-modal', true);
     }
+
     function renderMatchDetailModal(matchId, startEditing) {
       const m = findMatchById(matchId); if (!m) return;
       const dateIso = toIsoDate(m['Date']), dateLabel = formatDisplayDate(m['Date']), slot = m['Time Slot'] || 'Slot 1';
@@ -926,22 +1252,36 @@
     }
     function enableMatchEditMode() { document.getElementById('detail-view').style.display = 'none'; document.getElementById('edit-match-form').style.display = 'block'; }
     function cancelMatchEdit() { document.getElementById('edit-match-form').style.display = 'none'; document.getElementById('detail-view').style.display = 'block'; }
+
     async function deleteSlot(matchId) {
       LAST_DELETE_TS = Date.now();
       const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim();
-      if (!cleanId || !confirm(`Delete slot ${cleanId}?`)) return;
+      if (!cleanId) return;
+      const ok = await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}? This cannot be undone.`, okText: 'Yes, Delete Slot', danger: true });
+      if (!ok) return;
       const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
       if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
       if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; toggleModal('detail-modal', false); }
       loadData(true);
     }
+
     async function submitMatchEdit(e) {
       e.preventDefault();
+      const matchId = document.getElementById('ed-match-id').value;
+      const overwrite = document.getElementById('ed-override-booking').checked;
+      const ok = await askConfirm({
+        title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?',
+        message: overwrite
+          ? `This will overwrite the existing match on ${document.getElementById('ed-date').value} (${document.getElementById('ed-slot').value}).`
+          : `Apply edits to ${matchId}?`,
+        okText: overwrite ? 'Yes, Overwrite' : 'Save Changes',
+        danger: overwrite
+      });
+      if (!ok) return;
       const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
       const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
       const payload = {
-        matchId: document.getElementById('ed-match-id').value, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value,
-        overwrite: document.getElementById('ed-override-booking').checked,
+        matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite,
         teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA,
         teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB,
         groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value,
@@ -962,8 +1302,7 @@
     }
 
     function syncCustomReceiver() {
-      const sel = document.getElementById('pay-received-select');
-      const custom = document.getElementById('pay-received-custom');
+      const sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom');
       custom.style.display = sel.value === '__custom__' ? 'block' : 'none';
       if (sel.value === '__custom__') custom.focus();
     }
@@ -978,27 +1317,17 @@
       PENDING_PAYMENT = { matchId, side, nextStatus, prevStatus: currentStatus };
       document.getElementById('pay-modal-title').textContent = nextStatus === 'Paid' ? 'Mark as Paid' : 'Mark as Pending';
       document.getElementById('pay-modal-subtitle').textContent = `${matchId} · ${teamName || ('Team ' + side)}`;
-      document.getElementById('pay-error').textContent = '';
-      document.getElementById('pay-note').value = '';
+      document.getElementById('pay-error').textContent = ''; document.getElementById('pay-note').value = '';
 
-      const recWrap = document.getElementById('pay-received-wrap');
-      const sel = document.getElementById('pay-received-select');
-      const custom = document.getElementById('pay-received-custom');
-      custom.value = '';
-      custom.style.display = 'none';
+      const recWrap = document.getElementById('pay-received-wrap'), sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom');
+      custom.value = ''; custom.style.display = 'none';
 
       if (nextStatus === 'Paid') {
         recWrap.style.display = 'block';
         const preset = ['Raj', 'Rahul', 'Arindam'].find(p => p.toLowerCase() === existingCollector.toLowerCase());
-        if (preset) {
-          sel.value = preset;
-        } else if (existingCollector) {
-          sel.value = '__custom__';
-          custom.value = existingCollector;
-          custom.style.display = 'block';
-        } else {
-          sel.value = (CURRENT_USER && ['Raj', 'Rahul', 'Arindam'].includes(CURRENT_USER.name)) ? CURRENT_USER.name : 'Raj';
-        }
+        if (preset) sel.value = preset;
+        else if (existingCollector) { sel.value = '__custom__'; custom.value = existingCollector; custom.style.display = 'block'; }
+        else sel.value = (CURRENT_USER && ['Raj', 'Rahul', 'Arindam'].includes(CURRENT_USER.name)) ? CURRENT_USER.name : 'Raj';
         document.getElementById('pay-submit-btn').textContent = 'Confirm Paid';
       } else {
         recWrap.style.display = 'none';
@@ -1014,14 +1343,10 @@
       if (nextStatus === 'Paid') {
         const selVal = document.getElementById('pay-received-select').value;
         receivedBy = selVal === '__custom__' ? document.getElementById('pay-received-custom').value.trim() : selVal;
-        if (!receivedBy) {
-          document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.';
-          return;
-        }
+        if (!receivedBy) { document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.'; return; }
       }
       const note = document.getElementById('pay-note').value.trim();
-      const btn = document.getElementById('pay-submit-btn');
-      btn.textContent = 'Saving...'; btn.disabled = true;
+      const btn = document.getElementById('pay-submit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
 
       const matchObj = findMatchById(matchId);
       if (matchObj) {
@@ -1038,9 +1363,7 @@
         document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error');
         return;
       }
-      PENDING_PAYMENT = null;
-      toggleModal('payment-modal', false);
-      loadData(true);
+      PENDING_PAYMENT = null; toggleModal('payment-modal', false); loadData(true);
     }
 
     function renderTeamToggleButton(matchId, side, status) {
@@ -1049,6 +1372,7 @@
       const displayStatus = isPaid ? 'Paid' : 'Pending';
       return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="openPaymentPopup(event, '${matchId}', '${side}', '${displayStatus}')">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`;
     }
+
     function renderMatches() {
       const from = document.getElementById('filter-from').value, to = document.getElementById('filter-to').value, q = (document.getElementById('match-search').value || '').trim().toLowerCase();
       const list = (APP_DATA.matches || []).slice().filter(m => {
@@ -1081,6 +1405,7 @@
         if (card) openMatchDetail(card.getAttribute('data-match-id'), false);
       });
     })();
+
     function renderDues() {
       const dues = [];
       (APP_DATA.matches || []).forEach(m => {
@@ -1092,6 +1417,7 @@
       document.getElementById('dues-summary').innerHTML = `<span class="kpi-label">Unpaid / Pending Teams</span><span class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};margin:0;">${dues.length}</span>`;
       document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top"><strong>${d.team}</strong><span class="muted">${d.dateLabel}${d.slot ? ', ' + d.slot : ''}</span></div><div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: ${formatINR(d.fee)}</div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>';
     }
+
     function renderVacant() {
       const selDate = document.getElementById('vacant-date').value; if (!selDate) return;
       const dayMatches = (APP_DATA.matches || []).filter(m => toIsoDate(m['Date']) === selDate && m['Time Slot'] !== 'Open');
@@ -1101,6 +1427,7 @@
         return `<div class="card"><div class="row-top"><strong>${formatDisplayDate(selDate)}, ${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
       }).join('');
     }
+
     function renderExpenses() {
       const exps = (APP_DATA.expenses || []).map(e => {
         const expType = normalizeExpenseType(e['Type'], e['Category']);
@@ -1144,10 +1471,15 @@
         return `<div class="card clickable" onclick="${onClick}"><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${delBtn}</div></div><div class="exp-meta">${typeTag}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No expenses for this filter.</div>';
     }
+
     async function submitMatch(e) {
       e.preventDefault();
       const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
       if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
+      if (overrideChecked) {
+        const ok = await askConfirm({ title: 'Overwrite existing booking?', message: `Replace the existing booking on ${document.getElementById('f-date').value} (${document.getElementById('f-slot').value})?`, okText: 'Yes, Overwrite', danger: true });
+        if (!ok) return;
+      }
       const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
       const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim();
       const payload = {
@@ -1163,6 +1495,7 @@
       if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
       document.getElementById('match-form').reset(); toggleModal('match-modal', false); loadData(true);
     }
+
     async function submitExpense(e) {
       e.preventDefault();
       const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
