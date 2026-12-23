@@ -1032,33 +1032,90 @@
       return { expectedRevenue, collectedRevenue, totalDues };
     }
 
+    function computeExpenseTotals(matches, expenses) {
+      let dailyFixedExp = 0;
+      (expenses || []).forEach(e => {
+        dailyFixedExp += parseCurrencyNum(e['Amount']);
+      });
+
+      let umpireCost = 0;
+      let refreshmentCost = 0;
+      (matches || []).forEach(m => {
+        if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
+        umpireCost += parseCurrencyNum(m['Umpire Cost']);
+        refreshmentCost += parseCurrencyNum(m['Refreshment Amount']);
+      });
+
+      return {
+        dailyFixedExp,
+        umpireCost,
+        refreshmentCost,
+        totalExpenses: dailyFixedExp + umpireCost + refreshmentCost
+      };
+    }
+
     function renderSummary() {
       const months = APP_DATA.monthwise || [], sel = document.getElementById('month-select'), prevVal = sel.value;
       sel.innerHTML = months.map(m => `<option value="${m.month}">${m.month}</option>`).join('');
       if (prevVal && months.some(m => m.month === prevVal)) sel.value = prevVal;
 
+      const hiddenCategories = new Set([
+        'expected revenue',
+        'total revenue collected',
+        'total dues',
+        'total revenue',
+        'total expenses',
+        'current net balance',
+        'expected net balance',
+        'net balance'
+      ]);
+
       if (SUMMARY_MODE === 'monthwise' && months.length) {
         const chosen = months.find(m => m.month === sel.value) || months[0];
-        const stats = computeMatchRevenueStats((APP_DATA.matches || []).filter(m => getMonthKeyFromDate(m['Date']) === chosen.month));
-        const matchExp = (chosen.umpireCost || 0) + (chosen.refreshments || 0);
+        const monthMatches = (APP_DATA.matches || []).filter(m => getMonthKeyFromDate(m['Date']) === chosen.month);
+        const monthExpenses = (APP_DATA.expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === chosen.month);
+        const stats = computeMatchRevenueStats(monthMatches);
+        const expTotals = computeExpenseTotals(monthMatches, monthExpenses);
+
+        const expectedRev = stats.expectedRevenue || parseCurrencyNum(chosen.revenue);
+        const collectedRev = stats.collectedRevenue;
+        const totalExp = expTotals.totalExpenses || (parseCurrencyNum(chosen.expenses) + parseCurrencyNum(chosen.umpireCost) + parseCurrencyNum(chosen.refreshments));
+        const currentNetBalance = collectedRev - totalExp;
+        const expectedNetBalance = expectedRev - totalExp;
+
         document.getElementById('kpi-container').innerHTML = `
-          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(stats.expectedRevenue || chosen.revenue)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(stats.collectedRevenue)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRev)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(collectedRev)}</div></div>
           <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Match Exp (Ump + Ref)</div><div class="kpi-val" style="color:var(--warn);">${formatINR(matchExp)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Daily + Fixed Exp</div><div class="kpi-val" style="color:var(--warn);">${formatINR(chosen.expenses)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Month Net</div><div class="kpi-val">${formatINR(chosen.net)}</div></div>`;
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Current Net Balance</div><div class="kpi-val" style="color:${currentNetBalance >= 0 ? 'var(--accent)' : 'var(--danger)'};">${formatINR(currentNetBalance)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Expected Net Balance</div><div class="kpi-val" style="color:${expectedNetBalance >= 0 ? 'var(--info)' : 'var(--danger)'};">${formatINR(expectedNetBalance)}</div></div>`;
       } else {
         const stats = computeMatchRevenueStats(APP_DATA.matches || []);
-        const extra = (APP_DATA.summary || []).filter(r => !['expected revenue', 'total revenue collected', 'total dues', 'total revenue'].includes(String(r['Category'] || '').trim().toLowerCase())).map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('');
+        const expTotals = computeExpenseTotals(APP_DATA.matches || [], APP_DATA.expenses || []);
+        const currentNetBalance = stats.collectedRevenue - expTotals.totalExpenses;
+        const expectedNetBalance = stats.expectedRevenue - expTotals.totalExpenses;
+
+        const extra = (APP_DATA.summary || [])
+          .filter(r => !hiddenCategories.has(String(r['Category'] || '').trim().toLowerCase()))
+          .map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`)
+          .join('');
+
         document.getElementById('kpi-container').innerHTML = `
           <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(stats.expectedRevenue)}</div></div>
           <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(stats.collectedRevenue)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>${extra}`;
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Total Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(expTotals.totalExpenses)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Current Net Balance</div><div class="kpi-val" style="color:${currentNetBalance >= 0 ? 'var(--accent)' : 'var(--danger)'};">${formatINR(currentNetBalance)}</div></div>
+          <div class="card" style="margin:0;"><div class="kpi-label">Expected Net Balance</div><div class="kpi-val" style="color:${expectedNetBalance >= 0 ? 'var(--info)' : 'var(--danger)'};">${formatINR(expectedNetBalance)}</div></div>
+          ${extra}`;
       }
+
       const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
-      document.getElementById('collectors-container').innerHTML = people.length ? people.map(person => `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR((collectors[person] || 0) - (expByPerson[person] || 0) - (refByPerson[person] || 0))}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collectors[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(expByPerson[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refByPerson[person] || 0)}</strong></div></div></div>`).join('') : '<div class="card muted">No collected payments logged yet.</div>';
+      document.getElementById('collectors-container').innerHTML = people.length
+        ? people.map(person => `<div class="card"><div class="row-top"><strong>${person}</strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR((collectors[person] || 0) - (expByPerson[person] || 0) - (refByPerson[person] || 0))}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collectors[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(expByPerson[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refByPerson[person] || 0)}</strong></div></div></div>`).join('')
+        : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
     function renderActivity() {
