@@ -214,6 +214,20 @@
       color: var(--text);
       font-size: 14px;
     }
+    .calc-box {
+      width: 100%;
+      padding: 9px 10px;
+      margin: 4px 0 10px;
+      border-radius: 8px;
+      border: 1px solid #065f46;
+      background: #064e3b2e;
+      color: #6ee7b7;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 37px;
+      display: flex;
+      align-items: center;
+    }
     .btn { width: 100%; padding: 11px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
@@ -523,22 +537,26 @@
         <label id="double-book-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="f-override-booking"> Overwrite existing match on this Date &amp; Slot</label>
         <div class="team-grid">
           <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" required></div>
-          <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option>Paid</option><option>Pending</option></select></div>
+          <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option value="Pending" selected>Pending</option><option value="Paid">Paid</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee"></div>
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" oninput="syncAddMatchGroundFee()"></div>
           <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
           <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions"></div>
-          <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
+          <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option value="Pending" selected>Pending</option><option value="Paid">Paid</option><option value="N/A">N/A</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee"></div>
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" oninput="syncAddMatchGroundFee()"></div>
           <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Total Ground Fee (₹)</label><input type="number" id="f-fee" required></div>
+          <div>
+            <label class="muted">Total Ground Fee (Auto)</label>
+            <div id="f-fee-display" class="calc-box">₹0</div>
+            <input type="hidden" id="f-fee" value="0">
+          </div>
           <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4"></div>
         </div>
         <div class="team-grid">
@@ -626,6 +644,24 @@
     let IGNORING_POPSTATE = false;
     let EXIT_CONFIRMED_PENDING = false;
 
+    function syncAddMatchGroundFee() {
+      const feeA = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value);
+      const feeB = parseCurrencyNum(document.getElementById('f-teamB-fee')?.value);
+      const total = feeA + feeB;
+      const hiddenInput = document.getElementById('f-fee');
+      const displayBox = document.getElementById('f-fee-display');
+      if (hiddenInput) hiddenInput.value = String(total);
+      if (displayBox) displayBox.textContent = formatINR(total);
+    }
+
+    function resetAddMatchDefaults() {
+      const statusA = document.getElementById('f-teamA-status');
+      const statusB = document.getElementById('f-teamB-status');
+      if (statusA) statusA.value = 'Pending';
+      if (statusB) statusB.value = 'Pending';
+      syncAddMatchGroundFee();
+    }
+
     function armBackSentinel() {
       try {
         history.replaceState({ crickRoot: true }, '', location.pathname + location.search + '#app-root');
@@ -679,7 +715,8 @@
         el.style.display = 'flex';
         requestAnimationFrame(() => el.classList.add('open'));
         if (id === 'match-modal') {
-          syncTeamSuggestions(); document.getElementById('f-fee').dataset.manual = '0';
+          syncTeamSuggestions();
+          resetAddMatchDefaults();
           const today = new Date().toISOString().split('T')[0];
           if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
           checkDoubleBooking();
@@ -865,7 +902,7 @@
         const recalc = () => { if (fEl.dataset.manual === '1') return; const sum = parseCurrencyNum(aEl.value) + parseCurrencyNum(bEl.value); if (sum > 0) fEl.value = sum; };
         aEl.addEventListener('input', recalc); bEl.addEventListener('input', recalc);
       }
-      wire('f-teamA-fee', 'f-teamB-fee', 'f-fee'); wire('ed-teamA-fee', 'ed-teamB-fee', 'ed-fee');
+      wire('ed-teamA-fee', 'ed-teamB-fee', 'ed-fee');
     })();
 
     function setSummaryMode(mode) { SUMMARY_MODE = mode; document.getElementById('mode-overall').classList.toggle('active', mode === 'overall'); document.getElementById('mode-monthwise').classList.toggle('active', mode === 'monthwise'); document.getElementById('month-picker-wrap').style.display = mode === 'monthwise' ? 'block' : 'none'; renderSummary(); }
@@ -1216,6 +1253,7 @@
 
     async function submitMatch(e) {
       e.preventDefault();
+      syncAddMatchGroundFee();
       const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
       if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
       if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${document.getElementById('f-date').value} (${document.getElementById('f-slot').value})?`, okText: 'Yes, Overwrite', danger: true })) return;
@@ -1224,7 +1262,7 @@
       const res = await apiPost({ action: 'addMatch', payload: { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value } });
       btn.textContent = 'Save Booking'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
-      document.getElementById('match-form').reset(); closeModalByBack('match-modal'); loadData(true);
+      document.getElementById('match-form').reset(); resetAddMatchDefaults(); closeModalByBack('match-modal'); loadData(true);
     }
     async function submitExpense(e) {
       e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
@@ -1236,7 +1274,7 @@
 
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('vacant-from').value = todayIso; document.getElementById('vacant-to').value = todayIso; document.getElementById('e-date').value = todayIso;
-    renderVacant(); clearSession();
+    resetAddMatchDefaults(); renderVacant(); clearSession();
     window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
   </script>
 </body>
