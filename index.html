@@ -162,9 +162,10 @@
     .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-width: 0; }
 
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid, .badge.active, .badge.vacant { background: #064e3b; color: #6ee7b7; }
-    .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
+    .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
+    .badge.vacant { background: #064e3b; color: #6ee7b7; }
     .badge.na { background: #0c4a6e; color: #7dd3fc; }
+    .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
     .badge.booked, .badge.inactive { background: #7f1d1d; color: #fca5a5; }
     .toggle-btn { cursor: pointer; margin-top: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -641,7 +642,9 @@
     let SUMMARY_MODE = 'overall', MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
     const MODAL_STACK = [];
-    let IGNORING_POPSTATE = false;
+    let HISTORY_DEPTH = 0;
+    let HANDLING_POPSTATE = false;
+    let APP_EXITED = false;
     let EXIT_CONFIRMED_PENDING = false;
 
     function syncAddMatchGroundFee() {
@@ -662,49 +665,117 @@
       syncAddMatchGroundFee();
     }
 
-    function armBackSentinel() {
+    function syncHistoryState(replace = false) {
+      if (APP_EXITED) return;
+      const state = {
+        crickApp: true,
+        tab: CURRENT_TAB,
+        stack: MODAL_STACK.slice(),
+        depth: HISTORY_DEPTH
+      };
+      const hash = MODAL_STACK.length ? '#modal-' + MODAL_STACK[MODAL_STACK.length - 1] : '#tab-' + CURRENT_TAB;
       try {
-        history.replaceState({ crickRoot: true }, '', location.pathname + location.search + '#app-root');
-        history.pushState({ crickGuard: true }, '', location.pathname + location.search + '#app-guard');
+        if (replace) history.replaceState(state, '', location.pathname + location.search + hash);
+        else history.pushState(state, '', location.pathname + location.search + hash);
       } catch (_) {}
     }
+
+    function armBackSentinel() {
+      APP_EXITED = false;
+      MODAL_STACK.length = 0;
+      HISTORY_DEPTH = 1;
+      syncHistoryState(true);
+      try {
+        history.pushState({ crickApp: true, tab: CURRENT_TAB, stack: [], depth: 2, guard: true }, '', location.pathname + location.search + '#tab-' + CURRENT_TAB);
+        HISTORY_DEPTH = 2;
+      } catch (_) {}
+    }
+
     function pushModalHistory(modalId) {
       const idx = MODAL_STACK.indexOf(modalId);
       if (idx !== -1) MODAL_STACK.splice(idx, 1);
       MODAL_STACK.push(modalId);
-      try { history.pushState({ crickModal: modalId, depth: MODAL_STACK.length }, '', '#modal-' + modalId); } catch (_) {}
+      HISTORY_DEPTH += 1;
+      syncHistoryState(false);
     }
+
     function popModalHistory(modalId) {
       const idx = MODAL_STACK.indexOf(modalId);
       if (idx !== -1) MODAL_STACK.splice(idx, 1);
     }
+
     function closeModalByBack(modalId) {
-      if (MODAL_STACK.includes(modalId)) {
-        popModalHistory(modalId);
+      const idx = MODAL_STACK.indexOf(modalId);
+      if (idx !== -1) {
+        MODAL_STACK.splice(idx, 1);
         setModalVisible(modalId, false);
-        try { history.back(); } catch (_) {}
+        if (modalId === 'confirm-modal' && CONFIRM_RESOLVER) {
+          const fn = CONFIRM_RESOLVER;
+          CONFIRM_RESOLVER = null;
+          fn(false);
+        }
+        if (HISTORY_DEPTH > 1) {
+          HANDLING_POPSTATE = true;
+          HISTORY_DEPTH -= 1;
+          try { history.back(); } catch (_) {}
+          setTimeout(() => { HANDLING_POPSTATE = false; }, 120);
+        }
       } else {
         setModalVisible(modalId, false);
       }
     }
+
     async function promptExitApp() {
-      if (MODAL_STACK.includes('confirm-modal')) return;
-      const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true });
-      if (!ok) { armBackSentinel(); return; }
+      if (APP_EXITED || MODAL_STACK.includes('confirm-modal')) return;
+      const ok = await askConfirm({
+        title: 'Exit Crick Hub?',
+        message: 'Are you sure you want to exit the app?',
+        okText: 'Yes, Exit',
+        danger: true
+      });
+      if (!ok) {
+        armBackSentinel();
+        return;
+      }
+      APP_EXITED = true;
       EXIT_CONFIRMED_PENDING = true;
       await logout();
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          await window.Capacitor.Plugins.App.exitApp();
+          return;
+        }
+      } catch (_) {}
       try { window.close(); } catch (_) {}
-      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1120;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#162033;border:1px solid #2a3a55;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You can safely swipe away or close this window.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1120;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#162033;border:1px solid #2a3a55;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You have exited Crick Hub. You can close this tab or swipe it away.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
     }
+
     window.addEventListener('popstate', () => {
-      if (IGNORING_POPSTATE || EXIT_CONFIRMED_PENDING) return;
+      if (APP_EXITED || EXIT_CONFIRMED_PENDING) return;
+      if (HANDLING_POPSTATE) {
+        HANDLING_POPSTATE = false;
+        return;
+      }
+      HISTORY_DEPTH = Math.max(0, HISTORY_DEPTH - 1);
+
       if (MODAL_STACK.length > 0) {
         const topModal = MODAL_STACK.pop();
         setModalVisible(topModal, false);
-        if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
+        if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) {
+          const fn = CONFIRM_RESOLVER;
+          CONFIRM_RESOLVER = null;
+          fn(false);
+        }
+        syncHistoryState(true);
         return;
       }
-      if (CURRENT_TAB !== 'summary') { switchTab('summary'); armBackSentinel(); return; }
+
+      if (CURRENT_TAB !== 'summary') {
+        switchTab('summary');
+        armBackSentinel();
+        return;
+      }
+
       promptExitApp();
     });
 
@@ -726,19 +797,19 @@
         setTimeout(() => { if (!el.classList.contains('open')) el.style.display = 'none'; }, 180);
       }
     }
+
     function toggleModal(id, open) {
       if (open && isViewOnly() && (id === 'match-modal' || id === 'exp-modal')) return;
-      const el = document.getElementById(id), isOpen = el && el.classList.contains('open');
-      if (open && !isOpen) { setModalVisible(id, true); pushModalHistory(id); }
-      else if (!open && isOpen) {
-        popModalHistory(id); setModalVisible(id, false);
-        if (location.hash.startsWith('#modal-')) {
-          IGNORING_POPSTATE = true;
-          try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
-          setTimeout(() => { IGNORING_POPSTATE = false; }, 40);
-        }
+      const el = document.getElementById(id);
+      const isOpen = el && el.classList.contains('open');
+      if (open && !isOpen) {
+        setModalVisible(id, true);
+        pushModalHistory(id);
+      } else if (!open && isOpen) {
+        closeModalByBack(id);
       }
     }
+
     function askConfirm({ title = 'Are you sure?', message = 'Please confirm this action.', okText = 'Yes, Proceed', danger = true }) {
       return new Promise((resolve) => {
         CONFIRM_RESOLVER = resolve;
@@ -884,7 +955,13 @@
       document.querySelectorAll('.bnav-btn').forEach(b => { const active = b.getAttribute('data-tab') === id; b.classList.toggle('active', active); if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); });
       renderSwipeDots(id);
     }
-    function switchTab(id) { const nextIdx = Math.max(0, TAB_ORDER.indexOf(id)); const viewport = document.getElementById('swipe-viewport'); syncActiveTabUI(id); if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' }); }
+    function switchTab(id) {
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
+      const viewport = document.getElementById('swipe-viewport');
+      syncActiveTabUI(id);
+      if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
+      if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
+    }
     (function initTabSwipe() {
       const viewport = document.getElementById('swipe-viewport'); let rafId = null;
       viewport.addEventListener('scroll', () => {
