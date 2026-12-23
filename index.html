@@ -162,9 +162,9 @@
     .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-width: 0; }
 
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
+    .badge.paid, .badge.active, .badge.vacant { background: #064e3b; color: #6ee7b7; }
     .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
-    .badge.vacant, .badge.na { background: #0c4a6e; color: #7dd3fc; }
+    .badge.na { background: #0c4a6e; color: #7dd3fc; }
     .badge.booked, .badge.inactive { background: #7f1d1d; color: #fca5a5; }
     .toggle-btn { cursor: pointer; margin-top: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -268,6 +268,14 @@
     .pass-wrap input { margin: 0; padding-right: 44px; }
     .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
     .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
+
+    .view-only .fab,
+    .view-only .btn-danger-sm,
+    .view-only .btn-danger,
+    .view-only #edit-pencil-btn,
+    .view-only #tab-expenses .row-top button {
+      display: none !important;
+    }
 
     @media (max-width: 767px) {
       .page-title { display: none; }
@@ -599,7 +607,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzLr_QtmsePKteCC76m6SRxf4w7flbWAk8EHdM4t4LrI17JVgIHNf8M0gxHwVdsm-LK/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzbvV-XcRLYlPq2ETmH68ijy-7e2bIJV_poaHZv4w8BMw49Bz-fNnBvXyyA-UovJG2a/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -682,6 +690,7 @@
       }
     }
     function toggleModal(id, open) {
+      if (open && isViewOnly() && (id === 'match-modal' || id === 'exp-modal')) return;
       const el = document.getElementById(id), isOpen = el && el.classList.contains('open');
       if (open && !isOpen) { setModalVisible(id, true); pushModalHistory(id); }
       else if (!open && isOpen) {
@@ -715,14 +724,28 @@
       const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁';
     }
     function getToken() { return AUTH_TOKEN; }
+    function isViewOnly() {
+      if (!CURRENT_USER) return false;
+      const role = String(CURRENT_USER.role || '').trim().toLowerCase();
+      const username = String(CURRENT_USER.username || '').trim().toLowerCase();
+      return role === 'viewer' || role === 'read-only' || role === 'readonly' || username === 'raj';
+    }
     function setSession(token, user) {
       if (token) AUTH_TOKEN = token;
-      if (user) { CURRENT_USER = user; const badge = document.getElementById('user-badge'); badge.textContent = user.name || user.username || ''; badge.style.display = badge.textContent ? 'inline-block' : 'none'; }
+      if (user) {
+        CURRENT_USER = user;
+        const badge = document.getElementById('user-badge');
+        const label = user.name || user.username || '';
+        badge.textContent = isViewOnly() ? `${label} (View Only)` : label;
+        badge.style.display = label ? 'inline-block' : 'none';
+        document.body.classList.toggle('view-only', isViewOnly());
+      }
     }
     function clearSession() {
       AUTH_TOKEN = ''; CURRENT_USER = null;
       try { localStorage.removeItem(LEGACY_TOKEN_KEY); localStorage.removeItem(LEGACY_USER_KEY); } catch (_) {}
       const badge = document.getElementById('user-badge'); badge.textContent = ''; badge.style.display = 'none';
+      document.body.classList.remove('view-only');
       document.getElementById('login-screen').classList.remove('hidden');
     }
     async function submitLogin(e) {
@@ -953,9 +976,11 @@
     }
     function renderTeams() {
       const teams = getMergedTeams();
-      document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => `<div class="card clickable" onclick="openEditTeam(decodeURIComponent('${encodeURIComponent(t['Team Name'])}'))"><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'} · ✎</span></div><div class="team-meta-grid"><div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div><div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div></div><div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${t._stats.lastDate ? formatDisplayDate(t._stats.lastDate) : 'Roster only'}</div></div>`).join('') : '<div class="card muted">No teams found yet.</div>';
+      const viewOnly = isViewOnly();
+      document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => `<div class="card ${viewOnly ? '' : 'clickable'}" ${viewOnly ? '' : `onclick="openEditTeam(decodeURIComponent('${encodeURIComponent(t['Team Name'])}'))"`}><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'}${viewOnly ? '' : ' · ✎'}</span></div><div class="team-meta-grid"><div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div><div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div></div><div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${t._stats.lastDate ? formatDisplayDate(t._stats.lastDate) : 'Roster only'}</div></div>`).join('') : '<div class="card muted">No teams found yet.</div>';
     }
     function openEditTeam(teamName) {
+      if (isViewOnly()) return;
       const t = getMergedTeams().find(x => x['Team Name'].toLowerCase() === String(teamName).trim().toLowerCase()); if (!t) return;
       document.getElementById('et-id').value = t['Team ID'] || ''; document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`;
       document.getElementById('et-name').value = t['Team Name'] || ''; document.getElementById('et-captain').value = t._captain || ''; document.getElementById('et-contact').value = t._contact || '';
@@ -972,6 +997,7 @@
     }
 
     function openEditExpense(expenseId) {
+      if (isViewOnly()) return;
       const exp = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expenseId).trim()); if (!exp) return;
       document.getElementById('ee-id').value = exp['Expense ID'] || ''; document.getElementById('ee-id-label').textContent = exp['Expense ID'] || '';
       document.getElementById('ee-date').value = toIsoDate(exp['Date']) || new Date().toISOString().split('T')[0]; document.getElementById('ee-type').value = normalizeExpenseType(exp['Type'], exp['Category']);
@@ -988,6 +1014,7 @@
       closeModalByBack('edit-exp-modal'); loadData(true);
     }
     async function deleteExpense(expenseId) {
+      if (isViewOnly()) return;
       const cleanId = String(expenseId || '').trim(); if (!cleanId) return;
       if (!await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}?`, okText: 'Yes, Delete', danger: true })) return;
       const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId });
@@ -1020,12 +1047,13 @@
       document.getElementById('ed-teamB').value = m['Team B'] || 'TBD'; document.getElementById('ed-teamB-status').value = m['Team B Status'] || 'N/A'; document.getElementById('ed-teamB-fee').value = feeB || ''; document.getElementById('ed-by-b').value = byB;
       const edFee = document.getElementById('ed-fee'); edFee.value = parseCurrencyNum(m['Ground Fee']); edFee.dataset.manual = '0';
       document.getElementById('ed-ump').value = parseCurrencyNum(m['Umpire Count']); document.getElementById('ed-ref-detail').value = refDetail; document.getElementById('ed-ref-amt').value = refAmt || ''; document.getElementById('ed-ref-by').value = refPaidBy; document.getElementById('ed-rem').value = m['Remarks'] || '';
-      if (startEditing) enableMatchEditMode(); else cancelMatchEdit();
+      if (startEditing && !isViewOnly()) enableMatchEditMode(); else cancelMatchEdit();
     }
-    function enableMatchEditMode() { document.getElementById('detail-view').style.display = 'none'; document.getElementById('edit-match-form').style.display = 'block'; }
+    function enableMatchEditMode() { if (isViewOnly()) return; document.getElementById('detail-view').style.display = 'none'; document.getElementById('edit-match-form').style.display = 'block'; }
     function cancelMatchEdit() { document.getElementById('edit-match-form').style.display = 'none'; document.getElementById('detail-view').style.display = 'block'; }
 
     async function deleteSlot(matchId) {
+      if (isViewOnly()) return;
       LAST_DELETE_TS = Date.now(); const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim(); if (!cleanId) return;
       if (!await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}?`, okText: 'Yes, Delete Slot', danger: true })) return;
       const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
@@ -1046,6 +1074,7 @@
 
     function syncCustomReceiver() { const sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom'); custom.style.display = sel.value === '__custom__' ? 'block' : 'none'; if (sel.value === '__custom__') custom.focus(); }
     function openPaymentPopup(event, matchId, side, currentStatus) {
+      if (isViewOnly()) return;
       if (event) event.stopPropagation();
       const matchObj = findMatchById(matchId), isPaid = String(currentStatus || '').trim().toLowerCase() === 'paid', nextStatus = isPaid ? 'Pending' : 'Paid';
       const teamName = matchObj ? (side === 'B' ? matchObj['Team B'] : matchObj['Team A']) : ('Team ' + side);
@@ -1088,10 +1117,12 @@
     function renderTeamToggleButton(matchId, side, status) {
       const s = String(status || '').trim().toLowerCase(); if (s === 'n/a') return `<span class="badge na">N/A</span>`;
       const isPaid = s === 'paid', displayStatus = isPaid ? 'Paid' : 'Pending';
+      if (isViewOnly()) return `<span class="badge ${badgeClass(displayStatus)}" style="margin-top:6px;">${displayStatus}</span>`;
       return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="openPaymentPopup(event, '${matchId}', '${side}', '${displayStatus}')">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`;
     }
     function renderMatches() {
       const from = document.getElementById('filter-from').value, to = document.getElementById('filter-to').value, q = (document.getElementById('match-search').value || '').trim().toLowerCase();
+      const viewOnly = isViewOnly();
       const list = (APP_DATA.matches || []).slice().filter(m => {
         const iso = toIsoDate(m['Date']);
         if (from && iso && iso < from) return false; if (to && iso && iso > to) return false;
@@ -1105,7 +1136,7 @@
         const refAmt = parseCurrencyNum(m['Refreshment Amount']), refDetail = String(m['Refreshment Detail'] || '').trim();
         const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
         const byA = String(m['Team A Collector'] || '').trim(), byB = String(m['Team B Collector'] || '').trim();
-        return `<div class="card clickable${String(m['Time Slot'] || '').toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${formatDisplayDate(m['Date'])}${m['Time Slot'] ? ', ' + m['Time Slot'] : ''}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${m['Day'] || ''} · ${matchId} · ✎</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">By: ${byA}</div>` : ''}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">By: ${byB}</div>` : ''}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
+        return `<div class="card clickable${String(m['Time Slot'] || '').toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${formatDisplayDate(m['Date'])}${m['Time Slot'] ? ', ' + m['Time Slot'] : ''}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${m['Day'] || ''} · ${matchId}${viewOnly ? '' : ' · ✎'}</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">Received by: ${byA}</div>` : ''}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">Received by: ${byB}</div>` : ''}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No matches found.</div>';
     }
     (function bindMatchesDelegation() {
@@ -1158,7 +1189,7 @@
         html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatDisplayDate(iso)}</strong><span class="muted">${DAYS[cur.getDay()]}</span></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
           const match = dayMatches.find(m => m['Time Slot'] === slot);
           if (match) { bookedCount += 1; return `<div class="card clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; }
-          vacantCount += 1; return `<div class="card" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted">Available for booking</div></div>`;
+          vacantCount += 1; return `<div class="card" style="margin-bottom:8px;border-color:#065f46;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#6ee7b7;">Available for booking</div></div>`;
         }).join('') + `</div>`;
       }
       document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatDisplayDate(fromIso)} → ${formatDisplayDate(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`;
@@ -1166,6 +1197,7 @@
     }
 
     function renderExpenses() {
+      const viewOnly = isViewOnly();
       const exps = (APP_DATA.expenses || []).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
       const matchRefs = (APP_DATA.matches || []).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0);
       const dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0);
@@ -1176,7 +1208,10 @@
       const filtered = combined.filter(item => (EXPENSE_TYPE_FILTER === 'all' || item.expType === EXPENSE_TYPE_FILTER) && (EXPENSE_OWNER_FILTER === 'all' || normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER));
       document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${EXPENSE_TYPE_FILTER === 'all' ? 'Filtered Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`;
       const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); });
-      document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => `<div class="card clickable" onclick="${item.kind === 'refreshment' ? `openMatchDetail('${item.matchId}', false)` : `openEditExpense('${item.id}')`}"><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`).join('') : '<div class="card muted">No expenses for this filter.</div>';
+      document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => {
+        const clickAttr = item.kind === 'refreshment' ? `onclick="openMatchDetail('${item.matchId}', false)"` : (viewOnly ? '' : `onclick="openEditExpense('${item.id}')"`);
+        return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${formatDisplayDate(item.dateRaw)}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
+      }).join('') : '<div class="card muted">No expenses for this filter.</div>';
     }
 
     async function submitMatch(e) {
