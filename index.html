@@ -1071,11 +1071,10 @@
         const matchA = statusA === 'paid' && (byA === target || (!byA && fallbackBy === target));
         const matchB = statusB === 'paid' && (byB === target || (!byB && fallbackBy === target));
 
-        if (matchA && matchB) {
-          payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: `${m['Team A'] || 'Team A'} & ${m['Team B'] || 'Team B'}`, side: 'A + B', amount: feeA + feeB });
-        } else if (matchA) {
+        if (matchA) {
           payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team A'] || 'Team A', side: 'Team A', amount: feeA });
-        } else if (matchB) {
+        }
+        if (matchB) {
           payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team B'] || 'Team B', side: 'Team B', amount: feeB });
         }
       });
