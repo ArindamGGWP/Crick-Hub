@@ -538,12 +538,12 @@
               <select id="month-select" onchange="renderSummary()" style="margin-bottom:0;"></select>
             </div>
             <div id="kpi-container" class="kpi-grid"></div>
+            <h3 style="margin:12px 0 8px;font-size:15px;">Umpire Payout (Month-End Pending)</h3>
+            <div id="umpire-payout-container"></div>
             <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
             <div id="collectors-container"></div>
             <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
             <div id="slots-container"></div>
-            <h3 style="margin:12px 0 8px;font-size:15px;">Umpire Payout</h3>
-            <div id="umpire-payout-container"></div>
           </div>
 
           <div id="tab-matches" class="section">
@@ -1457,6 +1457,22 @@
           ${extra}`;
       }
 
+      const ump = computeUmpirePayout(scopeMatches);
+      document.getElementById('umpire-payout-container').innerHTML = `
+        <div class="card status-partial">
+          <div class="row-top" style="margin-bottom:4px;">
+            <strong>Payable at Month-End (${chosenMonth ? chosenMonth.month : 'Overall'})</strong>
+            <span class="badge pending">Unpaid · ₹${ump.rate}/umpire</span>
+          </div>
+          <div class="kpi-val" style="margin:2px 0 8px;color:var(--warn);">${formatINR(ump.totalPayout)}</div>
+          <div class="settlement-grid">
+            <div class="settlement-cell"><div class="muted">Umpires Booked</div><strong>${ump.totalUmpires}</strong></div>
+            <div class="settlement-cell"><div class="muted">Unpaid Matches</div><strong>${ump.unpaidMatches}</strong></div>
+            <div class="settlement-cell"><div class="muted">Due-Match Payout</div><strong style="color:var(--danger);">${formatINR(ump.unpaidPayout)}</strong></div>
+          </div>
+          <div class="muted" style="margin-top:8px;">Not paid yet — scheduled for end-of-month settlement.</div>
+        </div>`;
+
       const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
       document.getElementById('collectors-container').innerHTML = people.length
@@ -1485,21 +1501,6 @@
             </div>`;
           }).join('')
         : '<div class="card muted">No collected payments logged yet.</div>';
-
-      const ump = computeUmpirePayout(scopeMatches);
-      document.getElementById('umpire-payout-container').innerHTML = `
-        <div class="card status-partial">
-          <div class="row-top" style="margin-bottom:4px;">
-            <strong>Total Umpire Payout (${chosenMonth ? chosenMonth.month : 'Overall'})</strong>
-            <span class="badge pending">₹${ump.rate} / umpire</span>
-          </div>
-          <div class="kpi-val" style="margin:2px 0 8px;color:var(--warn);">${formatINR(ump.totalPayout)}</div>
-          <div class="settlement-grid">
-            <div class="settlement-cell"><div class="muted">Umpires Booked</div><strong>${ump.totalUmpires}</strong></div>
-            <div class="settlement-cell"><div class="muted">Unpaid Matches</div><strong>${ump.unpaidMatches}</strong></div>
-            <div class="settlement-cell"><div class="muted">Due-Match Payout</div><strong style="color:var(--danger);">${formatINR(ump.unpaidPayout)}</strong></div>
-          </div>
-        </div>`;
     }
 
     function renderActivity() {
