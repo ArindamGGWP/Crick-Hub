@@ -222,7 +222,7 @@
     }
     .card.clickable:active { transform: scale(0.992); }
 
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; white-space: normal; line-height: 1.25; }
     .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--accent); letter-spacing: -0.3px; }
     .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
@@ -1243,13 +1243,21 @@
       let expectedRevenue = 0, collectedRevenue = 0, totalDues = 0;
       (matches || []).forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        const groundFee = parseCurrencyNum(m['Ground Fee']), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
-        const statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase();
-        const billedA = statusA === 'n/a' ? 0 : (feeA || (statusB === 'n/a' ? groundFee : groundFee / 2));
-        const billedB = statusB === 'n/a' ? 0 : (feeB || (statusA === 'n/a' ? 0 : groundFee / 2));
-        expectedRevenue += (feeA || feeB) ? (billedA + billedB) : groundFee;
-        if (statusA === 'paid') collectedRevenue += (feeA || billedA); else if (isUnpaidStatus(statusA)) totalDues += (feeA || billedA);
-        if (statusB === 'paid') collectedRevenue += (feeB || billedB); else if (isUnpaidStatus(statusB)) totalDues += (feeB || billedB);
+        const groundFee = parseCurrencyNum(m['Ground Fee']);
+        const feeA = parseCurrencyNum(m['Team A Fee']);
+        const feeB = parseCurrencyNum(m['Team B Fee']);
+        const hasSplitFees = (feeA > 0 || feeB > 0);
+        const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
+        const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+
+        const billedA = statusA === 'n/a' ? 0 : (hasSplitFees ? feeA : (statusB === 'n/a' ? groundFee : groundFee / 2));
+        const billedB = statusB === 'n/a' ? 0 : (hasSplitFees ? feeB : (statusA === 'n/a' ? 0 : groundFee / 2));
+
+        expectedRevenue += hasSplitFees ? (feeA + feeB) : groundFee;
+        if (statusA === 'paid') collectedRevenue += billedA;
+        else if (isUnpaidStatus(statusA)) totalDues += billedA;
+        if (statusB === 'paid') collectedRevenue += billedB;
+        else if (isUnpaidStatus(statusB)) totalDues += billedB;
       });
       return { expectedRevenue, collectedRevenue, totalDues };
     }
@@ -1292,10 +1300,13 @@
       (APP_DATA.matches || []).forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
         const groundFee = parseCurrencyNum(m['Ground Fee']);
+        const feeAVal = parseCurrencyNum(m['Team A Fee']);
+        const feeBVal = parseCurrencyNum(m['Team B Fee']);
+        const hasSplitFees = (feeAVal > 0 || feeBVal > 0);
         const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
         const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
-        const feeA = parseCurrencyNum(m['Team A Fee']) || (statusA === 'paid' ? (statusB === 'n/a' ? groundFee : groundFee / 2) : 0);
-        const feeB = parseCurrencyNum(m['Team B Fee']) || (statusB === 'paid' ? (statusA === 'n/a' ? 0 : groundFee / 2) : 0);
+        const feeA = hasSplitFees ? feeAVal : (statusA === 'paid' ? (statusB === 'n/a' ? groundFee : groundFee / 2) : 0);
+        const feeB = hasSplitFees ? feeBVal : (statusB === 'paid' ? (statusA === 'n/a' ? 0 : groundFee / 2) : 0);
         const fallbackBy = normalizeOwner(m['Received By']).toLowerCase();
         const byA = normalizeOwner(m['Team A Collector']).toLowerCase();
         const byB = normalizeOwner(m['Team B Collector']).toLowerCase();
@@ -1750,13 +1761,17 @@
         const groundFee = parseCurrencyNum(m['Ground Fee']);
         const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
         const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const feeAVal = parseCurrencyNum(m['Team A Fee']);
+        const feeBVal = parseCurrencyNum(m['Team B Fee']);
+        const hasSplitFees = (feeAVal > 0 || feeBVal > 0);
+
         if (isUnpaidStatus(statusA)) {
-          const feeA = parseCurrencyNum(m['Team A Fee']) || (statusB === 'n/a' ? groundFee : groundFee / 2);
-          dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA });
+          const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2);
+          if (feeA > 0) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA });
         }
         if (isUnpaidStatus(statusB)) {
-          const feeB = parseCurrencyNum(m['Team B Fee']) || (statusA === 'n/a' ? 0 : groundFee / 2);
-          dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB });
+          const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2);
+          if (feeB > 0) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB });
         }
       });
       const totalDue = dues.reduce((s, d) => s + d.fee, 0);
