@@ -8,42 +8,91 @@
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #070d18;
       --surface: #0f172a;
-      --card: #162033;
-      --border: #2a3a55;
+      --card: #131c2e;
+      --card-elev: #19243b;
+      --border: #25344f;
+      --border-soft: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
       --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
       --bottom-nav-h: 64px;
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.13), transparent 60%),
+        radial-gradient(700px 360px at 90% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+    }
 
     .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; position: relative; }
+
+    /* Tabular numbers for zero layout jitter */
+    .kpi-val, .num, .settlement-cell strong, .handler-chip strong, .bnav-badge, .pop-item strong {
+      font-variant-numeric: tabular-nums;
+    }
 
     header {
       flex: 0 0 auto;
       padding: 10px 14px;
-      background: #020617;
-      border-bottom: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
+      z-index: 25;
     }
     header::-webkit-scrollbar { display: none; }
     .header-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; letter-spacing: -0.2px; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+    .action-cluster {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .action-cluster .btn-sm {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+    .action-cluster .btn-sm:hover { background: rgba(255, 255, 255, 0.06); }
     .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .user-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 600; white-space: nowrap; }
+    .user-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
     .container {
       flex: 1 1 auto;
@@ -71,7 +120,7 @@
       background: var(--border);
       transition: width .28s cubic-bezier(.22, 1, .36, 1), background .28s ease;
     }
-    .swipe-dot.active { width: 22px; background: var(--accent); }
+    .swipe-dot.active { width: 22px; background: var(--accent); box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
 
     .swipe-viewport {
       flex: 1 1 auto;
@@ -104,8 +153,10 @@
     .bottom-nav {
       flex: 0 0 var(--bottom-nav-h);
       height: var(--bottom-nav-h);
-      background: #020617;
-      border-top: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-soft);
       display: flex;
       align-items: stretch;
       overflow-x: auto;
@@ -132,7 +183,7 @@
       position: relative;
       transition: color .18s ease, background .18s ease, border-color .18s ease;
     }
-    .bnav-btn.active { color: var(--accent); background: #064e3b24; border-top-color: var(--accent); }
+    .bnav-btn.active { color: var(--accent); background: rgba(16, 185, 129, 0.08); border-top-color: var(--accent); }
     .bnav-label { display: inline-flex; align-items: center; gap: 4px; }
     .bnav-badge {
       background: var(--warn);
@@ -147,63 +198,99 @@
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .dues-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; max-width: 100%; overflow: hidden; }
-    .card.open-slot-card { opacity: 0.85; border-style: dashed; }
-    .card.clickable { cursor: pointer; transition: border-color .15s ease, transform .12s ease; }
-    .card.clickable:hover { border-color: var(--accent); }
-    .card.clickable:active { transform: scale(0.995); }
 
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi-val { font-size: 19px; font-weight: 700; margin-top: 6px; color: var(--accent); }
+    .card {
+      background: linear-gradient(180deg, rgba(25, 36, 59, 0.92), rgba(19, 28, 46, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      max-width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .card.open-slot-card { opacity: 0.85; border-style: dashed; }
+    .card.status-settled { border-left: 3px solid var(--accent); }
+    .card.status-partial { border-left: 3px solid var(--warn); }
+    .card.status-unpaid { border-left: 3px solid var(--danger); }
+    .card.status-open { border-left: 3px solid #64748b; }
+
+    .card.clickable { cursor: pointer; transition: border-color .16s ease, transform .14s ease, box-shadow .16s ease; }
+    .card.clickable:hover { border-color: rgba(16, 185, 129, 0.65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.34); }
+    .card.clickable:active { transform: scale(0.992); }
+
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--accent); letter-spacing: -0.3px; }
     .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
-    .team-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 0; }
+    .team-box {
+      background: rgba(7, 13, 24, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 0;
+    }
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .team-meta-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-width: 0; }
+    .team-meta-cell { background: rgba(7, 13, 24, 0.72); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; min-width: 0; }
+
+    /* Collector balance progress bar */
+    .balance-track {
+      height: 6px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 6px;
+    }
+    .balance-fill-net { background: var(--accent); height: 100%; transition: width .35s ease; }
+    .balance-fill-exp { background: var(--warn); height: 100%; transition: width .35s ease; }
 
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid, .badge.active { background: #064e3b; color: #6ee7b7; }
-    .badge.vacant { background: #064e3b; color: #6ee7b7; }
-    .badge.na { background: #0c4a6e; color: #7dd3fc; }
-    .badge.pending, .badge.unpaid { background: #78350f; color: #fcd34d; }
-    .badge.booked, .badge.inactive { background: #7f1d1d; color: #fca5a5; }
+    .badge.paid, .badge.active, .badge.vacant { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
+    .badge.na { background: var(--info-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.28); }
+    .badge.pending, .badge.unpaid { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.booked, .badge.inactive { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
     .toggle-btn { cursor: pointer; margin-top: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .handler-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+    .handler-chip { background: rgba(7, 13, 24, 0.8); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
     .handler-chip strong { color: var(--warn); }
     .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
-    .exp-tag.ref { border-color: #92400e; color: #fcd34d; background: #451a0366; }
-    .exp-tag.fixed { border-color: #0369a1; color: #7dd3fc; background: #0c4a6e55; }
+    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(7, 13, 24, 0.75); border: 1px solid var(--border-soft); color: var(--muted); }
+    .exp-tag.ref { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(69, 26, 3, 0.45); }
+    .exp-tag.fixed { border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; background: rgba(12, 74, 110, 0.35); }
 
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .filter-bar > div { flex: 1 1 130px; min-width: 0; }
     .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
-    .q-chip.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
-    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; max-width: 360px; }
-    .seg-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .seg-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
+    .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
+    .q-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; max-width: 360px; background: rgba(7, 13, 24, 0.6); padding: 4px; border-radius: 12px; border: 1px solid var(--border-soft); }
+    .seg-btn { flex: 1; padding: 8px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s ease; }
+    .seg-btn.active { color: #020617; background: var(--accent); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35); }
 
     .fab {
       position: fixed;
       bottom: calc(var(--bottom-nav-h) + 16px);
       right: 18px;
-      background: var(--accent);
+      background: linear-gradient(135deg, #10b981, #059669);
       color: #020617;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 50%;
       width: 54px;
       height: 54px;
       font-size: 28px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, .38);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, .42);
       z-index: 20;
+      transition: transform .15s ease;
     }
+    .fab:active { transform: scale(0.94); }
 
     input, select {
       width: 100%;
@@ -215,19 +302,21 @@
       color: var(--text);
       font-size: 14px;
     }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
     .calc-box {
       width: 100%;
       padding: 9px 10px;
       margin: 4px 0 10px;
       border-radius: 8px;
       border: 1px solid #065f46;
-      background: #064e3b2e;
+      background: var(--accent-soft);
       color: #6ee7b7;
       font-size: 14px;
       font-weight: 700;
       min-height: 37px;
       display: flex;
       align-items: center;
+      font-variant-numeric: tabular-nums;
     }
     .btn { width: 100%; padding: 11px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
@@ -236,11 +325,63 @@
     .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
+    /* Circling Circle Loading Overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #loading-overlay.show { display: flex; }
+    .loader-card {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .spinner-ring {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid rgba(16, 185, 129, 0.22);
+      border-top-color: var(--accent);
+      animation: spin 0.72s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.1px; }
+
+    /* Header inline spinner next to Sync */
+    .mini-spin {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(16, 185, 129, 0.25);
+      border-top-color: var(--accent);
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 4px;
+    }
+
+    /* Modals + mobile bottom sheet */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, .78);
+      background: rgba(0, 0, 0, .74);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 45;
       align-items: center;
       justify-content: center;
@@ -253,17 +394,19 @@
     .modal-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
       padding: 18px;
       width: 100%;
       max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
-      transform: translateY(14px);
+      transform: translateY(16px);
       transition: transform .22s cubic-bezier(.22, 1, .36, 1);
     }
     .modal.open .modal-box { transform: translateY(0); }
-    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .sheet-handle { display: none; width: 38px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.35); margin: -6px auto 12px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
     .detail-row:last-child { border-bottom: none; }
 
     .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 12px; }
@@ -277,23 +420,37 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      transition: all .15s ease;
     }
-    .modal-tab-btn.active { border-color: var(--accent); color: var(--accent); background: #064e3b33; }
-    .pop-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .modal-tab-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .pop-item { background: rgba(7, 13, 24, 0.78); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .pop-item.clickable { cursor: pointer; transition: border-color .15s ease; }
+    .pop-item.clickable:hover { border-color: rgba(16, 185, 129, 0.55); }
 
     .status-banner { margin: 0 16px 8px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 12px; display: none; }
     .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
     .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
     .check-inline input { width: auto; margin: 0; }
     .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-    .settlement-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; min-width: 0; }
+    .settlement-cell { background: rgba(7, 13, 24, 0.78); border: 1px solid var(--border-soft); border-radius: 8px; padding: 7px 8px; min-width: 0; }
 
     .vacant-day-group { margin-bottom: 14px; }
     .vacant-day-header { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; padding: 0 2px; }
 
-    #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(600px 400px at 50% 0%, rgba(16, 185, 129, 0.14), transparent 65%),
+        var(--bg);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
     #login-screen.hidden { display: none; }
-    .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.55); border-radius: 18px; padding: 24px; }
     .pass-wrap { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
     .pass-wrap input { margin: 0; padding-right: 44px; }
     .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
@@ -312,10 +469,21 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
       .status-banner { margin: 0 12px 8px; }
+      .modal { align-items: flex-end; padding: 0; }
+      .modal-box { max-width: 100%; border-radius: 22px 22px 0 0; max-height: 88vh; border-bottom: none; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+      .sheet-handle { display: block; }
     }
   </style>
 </head>
 <body>
+  <!-- Global Circling Circle Loader -->
+  <div id="loading-overlay" aria-live="polite" aria-busy="true">
+    <div class="loader-card">
+      <div class="spinner-ring"></div>
+      <div id="loading-text" class="loader-text">Syncing data...</div>
+    </div>
+  </div>
+
   <div id="login-screen">
     <div class="login-card">
       <h2 style="margin:0 0 4px;">Crick Hub</h2>
@@ -342,9 +510,11 @@
       </div>
       <div class="header-right">
         <span id="last-synced" class="sync-time">Not synced</span>
-        <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
-        <button type="button" class="btn-sm" onclick="loadData(true)">Sync</button>
-        <button type="button" class="btn-sm" onclick="logout()">Logout</button>
+        <div class="action-cluster">
+          <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
+          <button type="button" id="sync-btn" class="btn-sm" onclick="loadData(true)">Sync</button>
+          <button type="button" class="btn-sm" onclick="logout()">Logout</button>
+        </div>
       </div>
     </header>
 
@@ -468,6 +638,7 @@
   <!-- Collector Detail Pop-up (3 Tabs) -->
   <div id="collector-modal" class="modal" onclick="handleBackdropClose(event, 'collector-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top">
         <div>
           <h3 id="collector-modal-title" style="margin:0;">Collector Breakdown</h3>
@@ -486,6 +657,7 @@
 
   <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
     <div class="modal-box" style="max-width:400px;">
+      <div class="sheet-handle"></div>
       <div class="row-top"><h3 id="confirm-title" style="margin:0;">Are you sure?</h3><button type="button" class="btn-sm" onclick="closeModalByBack('confirm-modal')">← Back</button></div>
       <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;"></div>
       <div style="display:flex;gap:8px;">
@@ -497,6 +669,7 @@
 
   <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 id="pay-modal-title" style="margin:0;">Confirm Payment</h3><div id="pay-modal-subtitle" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('payment-modal')">← Back</button></div>
       <form id="payment-form" onsubmit="submitPaymentModal(event)">
         <div id="pay-received-wrap">
@@ -513,6 +686,7 @@
 
   <div id="detail-modal" class="modal" onclick="handleBackdropClose(event, 'detail-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top">
         <div><h3 id="detail-title" style="margin:0;">Match Details</h3><div id="detail-subtitle" class="muted"></div></div>
         <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="edit-pencil-btn" class="icon-btn" onclick="enableMatchEditMode()" title="Edit match">✎</button><button type="button" class="btn-sm" onclick="closeModalByBack('detail-modal')">← Back</button></div>
@@ -561,6 +735,7 @@
 
   <div id="match-modal" class="modal" onclick="handleBackdropClose(event, 'match-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Log Match Booking</h3><button type="button" class="btn-sm" onclick="closeModalByBack('match-modal')">← Back</button></div>
       <form id="match-form" onsubmit="submitMatch(event)">
         <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();">
@@ -608,6 +783,7 @@
 
   <div id="exp-modal" class="modal" onclick="handleBackdropClose(event, 'exp-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Add Expense</h3><button type="button" class="btn-sm" onclick="closeModalByBack('exp-modal')">← Back</button></div>
       <form id="exp-form" onsubmit="submitExpense(event)">
         <div class="team-grid">
@@ -625,6 +801,7 @@
 
   <div id="edit-exp-modal" class="modal" onclick="handleBackdropClose(event, 'edit-exp-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Expense</h3><div id="ee-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-exp-modal')">← Back</button></div>
       <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
         <input type="hidden" id="ee-id">
@@ -644,6 +821,7 @@
 
   <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Team Details</h3><div id="et-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-team-modal')">← Back</button></div>
       <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
         <input type="hidden" id="et-id">
@@ -681,6 +859,23 @@
     let HANDLING_POPSTATE = false;
     let APP_EXITED = false;
     let EXIT_CONFIRMED_PENDING = false;
+
+    /* Global circling loader controls */
+    let LOADER_COUNT = 0;
+    function showLoader(text = 'Syncing data...') {
+      LOADER_COUNT += 1;
+      const el = document.getElementById('loading-overlay');
+      const txt = document.getElementById('loading-text');
+      if (txt) txt.textContent = text;
+      if (el) el.classList.add('show');
+    }
+    function hideLoader() {
+      LOADER_COUNT = Math.max(0, LOADER_COUNT - 1);
+      if (LOADER_COUNT === 0) {
+        const el = document.getElementById('loading-overlay');
+        if (el) el.classList.remove('show');
+      }
+    }
 
     function syncAddMatchGroundFee() {
       const feeA = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value);
@@ -763,7 +958,7 @@
       await logout();
       try { if (window.Capacitor?.Plugins?.App) { await window.Capacitor.Plugins.App.exitApp(); return; } } catch (_) {}
       try { window.close(); } catch (_) {}
-      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1120;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#162033;border:1px solid #2a3a55;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#070d18;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#131c2e;border:1px solid #25344f;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
     }
 
     window.addEventListener('popstate', () => {
@@ -858,16 +1053,18 @@
       e.preventDefault();
       const btn = document.getElementById('login-btn'), errEl = document.getElementById('login-error');
       errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true;
+      showLoader('Signing in...');
       try {
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) });
         const data = await res.json();
         btn.textContent = 'Sign In'; btn.disabled = false;
+        hideLoader();
         if (!data || !data.ok) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
         setSession(data.token, data.user);
         document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = '';
         document.getElementById('login-screen').classList.add('hidden');
         armBackSentinel(); loadData(true);
-      } catch (err) { btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; }
+      } catch (err) { hideLoader(); btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; }
     }
     async function logout() {
       const token = getToken();
@@ -893,6 +1090,7 @@
     async function exportExcel() {
       const btn = document.getElementById('export-excel-btn'), prev = btn.textContent;
       btn.textContent = 'Exporting...'; btn.disabled = true;
+      showLoader('Preparing Excel...');
       try {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const makeSheet = (name, headers, rows) => `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table><Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${r.map(val => `<Cell><Data ss:Type="${typeof val === 'number' && !isNaN(val) ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet>`;
@@ -912,7 +1110,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         showBanner(`Downloaded ${filename}`, false); recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename}`);
       } catch (err) { showBanner('Export error: ' + err.message, true); }
-      finally { btn.textContent = prev; btn.disabled = false; }
+      finally { hideLoader(); btn.textContent = prev; btn.disabled = false; }
     }
 
     function formatINR(num) { return '₹' + (Number(num) || 0).toLocaleString('en-IN'); }
@@ -943,7 +1141,6 @@
       if (!d) return String(val || '');
       return `${SHORT_DAYS[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
     }
-    function formatDisplayDate(val) { return formatShortDateWithDay(val); }
     function formatDateSlot(dateVal, slotVal) {
       const dStr = formatShortDateWithDay(dateVal);
       const sStr = String(slotVal || '').trim();
@@ -1010,7 +1207,9 @@
 
     async function loadData(fresh) {
       if (!getToken()) { clearSession(); return; }
-      showBanner('Syncing with Google Sheets...', false);
+      const syncBtn = document.getElementById('sync-btn');
+      if (syncBtn) { syncBtn.disabled = true; syncBtn.innerHTML = '<span class="mini-spin"></span>Sync'; }
+      showLoader('Syncing with Google Sheets...');
       try {
         const res = await apiGet('get', fresh ? 'fresh=1' : '');
         if (!res || res.ok === false) { if (res && res.authError) return; showBanner('Error: ' + ((res && res.error) || 'Empty response'), true); return; }
@@ -1021,6 +1220,10 @@
         if (ACTIVE_MATCH_ID && document.getElementById('detail-modal').classList.contains('open')) renderMatchDetailModal(ACTIVE_MATCH_ID, false);
         if (ACTIVE_COLLECTOR && document.getElementById('collector-modal').classList.contains('open')) renderCollectorModalBody();
       } catch (err) { showBanner('Request failed: ' + err.message, true); }
+      finally {
+        hideLoader();
+        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = 'Sync'; }
+      }
     }
 
     function isUnpaidStatus(status) { return ['pending', 'unpaid', 'due'].includes(String(status || '').trim().toLowerCase()); }
@@ -1054,6 +1257,7 @@
       return { dailyFixedExp, umpireCost, refreshmentCost, totalExpenses: dailyFixedExp + umpireCost + refreshmentCost };
     }
 
+    /* Separate card per paid team */
     function getCollectorBreakdown(person) {
       const target = normalizeOwner(person).toLowerCase();
       const payments = [];
@@ -1231,7 +1435,30 @@
       const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
       document.getElementById('collectors-container').innerHTML = people.length
-        ? people.map(person => `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')"><div class="row-top"><strong>${person} <span class="muted" style="font-weight:500;">· Details ↗</span></strong><span class="kpi-val" style="margin:0;font-size:16px;">Net Held: ${formatINR((collectors[person] || 0) - (expByPerson[person] || 0) - (refByPerson[person] || 0))}</span></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(collectors[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(expByPerson[person] || 0)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(refByPerson[person] || 0)}</strong></div></div></div>`).join('')
+        ? people.map(person => {
+            const col = collectors[person] || 0;
+            const exp = expByPerson[person] || 0;
+            const ref = refByPerson[person] || 0;
+            const spent = exp + ref;
+            const net = col - spent;
+            const expPct = col > 0 ? Math.min(100, Math.round((spent / col) * 100)) : (spent > 0 ? 100 : 0);
+            const netPct = col > 0 ? Math.max(0, 100 - expPct) : 0;
+            return `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')">
+              <div class="row-top" style="margin-bottom:2px;">
+                <strong>${person} <span class="muted" style="font-weight:500;">· Details ↗</span></strong>
+                <span class="kpi-val" style="margin:0;font-size:15px;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">Net Held: ${formatINR(net)}</span>
+              </div>
+              <div class="balance-track" title="Net Held vs Expenses">
+                <div class="balance-fill-net" style="width:${netPct}%;"></div>
+                <div class="balance-fill-exp" style="width:${expPct}%;"></div>
+              </div>
+              <div class="settlement-grid">
+                <div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(col)}</strong></div>
+                <div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(exp)}</strong></div>
+                <div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(ref)}</strong></div>
+              </div>
+            </div>`;
+          }).join('')
         : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
@@ -1278,8 +1505,9 @@
       e.preventDefault(); const teamName = document.getElementById('et-name').value.trim();
       if (!await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}"?`, okText: 'Save Changes', danger: false })) return;
       const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Updating team...');
       const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } });
-      btn.textContent = 'Save Team Details'; btn.disabled = false;
+      hideLoader(); btn.textContent = 'Save Team Details'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
       closeModalByBack('edit-team-modal'); loadData(true);
     }
@@ -1296,8 +1524,9 @@
       e.preventDefault(); const expId = document.getElementById('ee-id').value;
       if (!await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId}?`, okText: 'Save Changes', danger: false })) return;
       const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Saving expense...');
       const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
-      btn.textContent = 'Save Expense Changes'; btn.disabled = false;
+      hideLoader(); btn.textContent = 'Save Expense Changes'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
       closeModalByBack('edit-exp-modal'); loadData(true);
     }
@@ -1305,7 +1534,9 @@
       if (isViewOnly()) return;
       const cleanId = String(expenseId || '').trim(); if (!cleanId) return;
       if (!await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}?`, okText: 'Yes, Delete', danger: true })) return;
+      showLoader('Deleting expense...');
       const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId });
+      hideLoader();
       if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true);
       closeModalByBack('edit-exp-modal'); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
     }
@@ -1344,7 +1575,9 @@
       if (isViewOnly()) return;
       LAST_DELETE_TS = Date.now(); const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim(); if (!cleanId) return;
       if (!await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}?`, okText: 'Yes, Delete Slot', danger: true })) return;
+      showLoader('Deleting slot...');
       const res = await apiPost({ action: 'deleteMatch', matchId: cleanId });
+      hideLoader();
       if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
       if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; closeModalByBack('detail-modal'); }
       loadData(true);
@@ -1353,9 +1586,10 @@
       e.preventDefault(); const matchId = document.getElementById('ed-match-id').value, overwrite = document.getElementById('ed-override-booking').checked;
       if (!await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: `Apply changes to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite })) return;
       const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Updating match...');
       const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
       const res = await apiPost({ action: 'updateMatchDetails', payload: { matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite, teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value, refreshmentDetail: document.getElementById('ed-ref-detail').value, refreshmentAmount: document.getElementById('ed-ref-amt').value, refreshmentPaidBy: document.getElementById('ed-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('ed-rem').value } });
-      btn.textContent = 'Save Changes'; btn.disabled = false;
+      hideLoader(); btn.textContent = 'Save Changes'; btn.disabled = false;
       if (!res || !res.ok) { if (res && res.conflict) { document.getElementById('edit-conflict-warn').textContent = res.error; document.getElementById('edit-conflict-warn').style.display = 'block'; document.getElementById('edit-conflict-override-wrap').style.display = 'flex'; } return showBanner('Update failed: ' + ((res && res.error) || ''), true); }
       cancelMatchEdit(); loadData(true);
     }
@@ -1393,11 +1627,12 @@
       }
       const note = document.getElementById('pay-note').value.trim(), btn = document.getElementById('pay-submit-btn');
       btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Updating payment...');
       const matchObj = findMatchById(matchId);
       if (matchObj) { matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus; if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy; }
       renderMatches(); renderDues(); renderSummary();
       const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus, receivedBy, note });
-      btn.disabled = false;
+      hideLoader(); btn.disabled = false;
       if (!res || !res.ok) { if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = prevStatus; renderMatches(); renderDues(); renderSummary(); document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error'); return; }
       PENDING_PAYMENT = null; closeModalByBack('payment-modal'); loadData(true);
     }
@@ -1419,12 +1654,48 @@
         if (MATCH_FILTER === 'refreshment' && parseCurrencyNum(m['Refreshment Amount']) <= 0 && !String(m['Refreshment Detail'] || '').trim()) return false;
         return true;
       }).sort((a, b) => (toIsoDate(b['Date']) || '0000-00-00').localeCompare(toIsoDate(a['Date']) || '0000-00-00') || slotRank(a['Time Slot']) - slotRank(b['Time Slot']));
+
       document.getElementById('matches-container').innerHTML = list.length ? list.map(m => {
         const matchId = String(m['Match ID'] || '').trim(), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
         const refAmt = parseCurrencyNum(m['Refreshment Amount']), refDetail = String(m['Refreshment Detail'] || '').trim();
         const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
         const byA = String(m['Team A Collector'] || '').trim(), byB = String(m['Team B Collector'] || '').trim();
-        return `<div class="card clickable${String(m['Time Slot'] || '').toLowerCase() === 'open' ? ' open-slot-card' : ''}" data-match-id="${matchId}"><div class="row-top"><strong>${formatDateSlot(m['Date'], m['Time Slot'])}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="muted">${matchId}${viewOnly ? '' : ' · ✎'}</span><button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete Slot</button></div></div><div class="team-grid"><div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">Received by: ${byA}</div>` : ''}</div><div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">Received by: ${byB}</div>` : ''}</div></div><div class="muted">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong>Net: ${formatINR(m['Net Total'])}</strong></div>${(refAmt > 0 || refDetail) ? `<div class="muted" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}</div>`;
+        const isOpen = String(m['Time Slot'] || '').toLowerCase() === 'open';
+        const stA = String(m['Team A Status'] || '').trim().toLowerCase();
+        const stB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const activeSides = [stA, stB].filter(s => s !== 'n/a');
+        const paidCount = activeSides.filter(s => s === 'paid').length;
+        const statusClass = isOpen ? 'status-open open-slot-card' : (activeSides.length > 0 && paidCount === activeSides.length) ? 'status-settled' : paidCount > 0 ? 'status-partial' : 'status-unpaid';
+        const statusPill = isOpen ? '' : (activeSides.length > 0 && paidCount === activeSides.length) ? '<span class="badge paid">Settled</span>' : paidCount > 0 ? `<span class="badge pending">${paidCount}/${activeSides.length} Paid</span>` : '<span class="badge booked">Unpaid</span>';
+
+        return `<div class="card clickable ${statusClass}" data-match-id="${matchId}">
+          <div class="row-top" style="margin-bottom:4px;">
+            <div>
+              <strong>${formatDateSlot(m['Date'], m['Time Slot'])}</strong>
+              <div class="muted" style="font-size:11px;">${matchId}${viewOnly ? '' : ' · Tap to edit'}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${statusPill}
+              <button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete</button>
+            </div>
+          </div>
+          <div class="team-grid">
+            <div class="team-box">
+              <div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div>
+              <div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>
+              ${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}
+              ${byA ? `<div class="muted" style="margin-top:4px;">Received by: ${byA}</div>` : ''}
+            </div>
+            <div class="team-box">
+              <div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div>
+              <div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>
+              ${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}
+              ${byB ? `<div class="muted" style="margin-top:4px;">Received by: ${byB}</div>` : ''}
+            </div>
+          </div>
+          <div class="muted num">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong style="color:var(--text);">Net: ${formatINR(m['Net Total'])}</strong></div>
+          ${(refAmt > 0 || refDetail) ? `<div class="muted num" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}
+        </div>`;
       }).join('') : '<div class="card muted">No matches found.</div>';
     }
     (function bindMatchesDelegation() {
@@ -1458,7 +1729,7 @@
       const totalDue = dues.reduce((s, d) => s + d.fee, 0);
       document.getElementById('dues-count-pill').textContent = dues.length;
       document.getElementById('dues-summary').innerHTML = `<div class="card" style="margin:0;"><div class="kpi-label">Total Due Amount</div><div class="kpi-val" style="color:${totalDue ? 'var(--danger)' : 'var(--accent)'};">${formatINR(totalDue)}</div></div><div class="card" style="margin:0;"><div class="kpi-label">Unpaid / Pending Teams</div><div class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};">${dues.length}</div></div>`;
-      document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top"><strong>${d.team}</strong><span class="muted">${d.dateSlot}</span></div><div class="muted" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>';
+      document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card status-partial clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top"><strong>${d.team}</strong><span class="muted">${d.dateSlot}</span></div><div class="muted num" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>';
     }
 
     function renderVacant() {
@@ -1476,8 +1747,8 @@
         const dayMatches = matchesByDate.get(iso) || [];
         html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatShortDateWithDay(iso)}</strong></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
           const match = dayMatches.find(m => m['Time Slot'] === slot);
-          if (match) { bookedCount += 1; return `<div class="card clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; }
-          vacantCount += 1; return `<div class="card" style="margin-bottom:8px;border-color:#065f46;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#6ee7b7;">Available for booking</div></div>`;
+          if (match) { bookedCount += 1; return `<div class="card status-unpaid clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; }
+          vacantCount += 1; return `<div class="card status-settled" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#6ee7b7;">Available for booking</div></div>`;
         }).join('') + `</div>`;
       }
       document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatShortDateWithDay(fromIso)} → ${formatShortDateWithDay(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`;
@@ -1499,7 +1770,7 @@
       document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => {
         const clickAttr = item.kind === 'refreshment' ? `onclick="openMatchDetail('${item.matchId}', false)"` : (viewOnly ? '' : `onclick="openEditExpense('${item.id}')"`);
         const dateLabel = item.slot ? formatDateSlot(item.dateRaw, item.slot) : formatShortDateWithDay(item.dateRaw);
-        return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${dateLabel}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
+        return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong class="num" style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${dateLabel}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
       }).join('') : '<div class="card muted">No expenses for this filter.</div>';
     }
 
@@ -1510,16 +1781,18 @@
       if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
       if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${formatDateSlot(document.getElementById('f-date').value, document.getElementById('f-slot').value)}?`, okText: 'Yes, Overwrite', danger: true })) return;
       const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Saving booking...');
       const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim();
       const res = await apiPost({ action: 'addMatch', payload: { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value } });
-      btn.textContent = 'Save Booking'; btn.disabled = false;
+      hideLoader(); btn.textContent = 'Save Booking'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
       document.getElementById('match-form').reset(); resetAddMatchDefaults(); closeModalByBack('match-modal'); loadData(true);
     }
     async function submitExpense(e) {
       e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
+      showLoader('Saving expense...');
       const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
-      btn.textContent = 'Save Expense'; btn.disabled = false;
+      hideLoader(); btn.textContent = 'Save Expense'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
       document.getElementById('exp-form').reset(); closeModalByBack('exp-modal'); loadData(true);
     }
