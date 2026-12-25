@@ -470,7 +470,10 @@
 
     @media (max-width: 767px) {
       .page-title { display: none; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi-grid .card { padding: 12px; min-width: 0; }
+      .kpi-grid .kpi-label { white-space: normal; line-height: 1.25; }
+      .kpi-grid .kpi-val { font-size: 17px; }
       .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
       .status-banner { margin: 0 12px 8px; }
       .modal { align-items: flex-end; padding: 0; }
@@ -1417,47 +1420,36 @@
       sel.innerHTML = months.map(m => `<option value="${m.month}">${m.month}</option>`).join('');
       if (prevVal && months.some(m => m.month === prevVal)) sel.value = prevVal;
 
-      const hiddenCategories = new Set(['expected revenue','total revenue collected','total dues','total revenue','total expenses','current net balance','expected net balance','net balance']);
       const chosenMonth = (SUMMARY_MODE === 'monthwise' && months.length) ? (months.find(m => m.month === sel.value) || months[0]) : null;
       const scopeMatches = chosenMonth ? (APP_DATA.matches || []).filter(m => getMonthKeyFromDate(m['Date']) === chosenMonth.month) : (APP_DATA.matches || []);
+      const scopeExpenses = chosenMonth ? (APP_DATA.expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === chosenMonth.month) : (APP_DATA.expenses || []);
 
-      if (chosenMonth) {
-        const monthExpenses = (APP_DATA.expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === chosenMonth.month);
-        const stats = computeMatchRevenueStats(scopeMatches);
-        const expTotals = computeExpenseTotals(scopeMatches, monthExpenses);
-        const expectedRev = stats.expectedRevenue || parseCurrencyNum(chosenMonth.revenue);
-        const collectedRev = stats.collectedRevenue;
-        const totalExp = expTotals.totalExpenses || (parseCurrencyNum(chosenMonth.expenses) + parseCurrencyNum(chosenMonth.umpireCost) + parseCurrencyNum(chosenMonth.refreshments));
-        const currentNetBalance = collectedRev - totalExp;
-        const expectedNetBalance = expectedRev - totalExp;
+      const stats = computeMatchRevenueStats(scopeMatches);
+      const expTotals = computeExpenseTotals(scopeMatches, scopeExpenses);
 
-        document.getElementById('kpi-container').innerHTML = `
-          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRev)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(collectedRev)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Current Net Balance</div><div class="kpi-val" style="color:${currentNetBalance >= 0 ? 'var(--accent)' : 'var(--danger)'};">${formatINR(currentNetBalance)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Expected Net Balance</div><div class="kpi-val" style="color:${expectedNetBalance >= 0 ? 'var(--info)' : 'var(--danger)'};">${formatINR(expectedNetBalance)}</div></div>`;
-      } else {
-        const stats = computeMatchRevenueStats(scopeMatches);
-        const expTotals = computeExpenseTotals(scopeMatches, APP_DATA.expenses || []);
-        const currentNetBalance = stats.collectedRevenue - expTotals.totalExpenses;
-        const expectedNetBalance = stats.expectedRevenue - expTotals.totalExpenses;
-        const extra = (APP_DATA.summary || [])
-          .filter(r => !hiddenCategories.has(String(r['Category'] || '').trim().toLowerCase()))
-          .map(r => `<div class="card" style="margin:0;"><div class="kpi-label">${r['Category'] || ''}</div><div class="kpi-val">${r['Amount'] || ''}</div></div>`).join('');
-
-        document.getElementById('kpi-container').innerHTML = `
-          <div class="card" style="margin:0;"><div class="kpi-label">Expected Revenue</div><div class="kpi-val" style="color:var(--info);">${formatINR(stats.expectedRevenue)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Collected</div><div class="kpi-val">${formatINR(stats.collectedRevenue)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(stats.totalDues)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Total Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(expTotals.totalExpenses)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Current Net Balance</div><div class="kpi-val" style="color:${currentNetBalance >= 0 ? 'var(--accent)' : 'var(--danger)'};">${formatINR(currentNetBalance)}</div></div>
-          <div class="card" style="margin:0;"><div class="kpi-label">Expected Net Balance</div><div class="kpi-val" style="color:${expectedNetBalance >= 0 ? 'var(--info)' : 'var(--danger)'};">${formatINR(expectedNetBalance)}</div></div>
-          ${extra}`;
-      }
-
+      const expectedRev = chosenMonth ? (stats.expectedRevenue || parseCurrencyNum(chosenMonth.revenue)) : stats.expectedRevenue;
+      const collectedRev = stats.collectedRevenue;
+      const totalExp = chosenMonth
+        ? (expTotals.totalExpenses || (parseCurrencyNum(chosenMonth.expenses) + parseCurrencyNum(chosenMonth.umpireCost) + parseCurrencyNum(chosenMonth.refreshments)))
+        : expTotals.totalExpenses;
+      const expectedRevenueNet = expectedRev - expTotals.umpireCost - expTotals.refreshmentCost;
+      const currentNetBalance = collectedRev - totalExp;
+      const expectedNetBalance = expectedRev - totalExp;
+      const duesVal = Math.max(0, expectedRev - collectedRev);
+      const matchesLogged = scopeMatches.filter(m => String(m['Time Slot'] || '').trim().toLowerCase() !== 'open').length;
       const ump = computeUmpirePayout(scopeMatches);
+
+      document.getElementById('kpi-container').innerHTML = `
+        <div class="card" style="margin:0;"><div class="kpi-label">Total Expected Amount</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRev)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Expected</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRevenueNet)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Total Amount Collected</div><div class="kpi-val">${formatINR(collectedRev)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Total Dues</div><div class="kpi-val" style="color:var(--danger);">${formatINR(duesVal)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Total Expenses</div><div class="kpi-val" style="color:var(--warn);">${formatINR(totalExp)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Current Net Balance</div><div class="kpi-val" style="color:${currentNetBalance >= 0 ? 'var(--accent)' : 'var(--danger)'};">${formatINR(currentNetBalance)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Expected Net Balance</div><div class="kpi-val" style="color:${expectedNetBalance >= 0 ? 'var(--info)' : 'var(--danger)'};">${formatINR(expectedNetBalance)}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Matches Logged</div><div class="kpi-val" style="color:var(--text);">${matchesLogged}</div></div>
+        <div class="card" style="margin:0;"><div class="kpi-label">Umpire (Pending)</div><div class="kpi-val" style="color:var(--warn);">${formatINR(ump.totalPayout)}</div></div>`;
+
       document.getElementById('umpire-payout-container').innerHTML = `
         <div class="card status-partial">
           <div class="row-top" style="margin-bottom:4px;">
