@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060b14" />
+  <meta name="theme-color" content="#090e17" />
   <title>Crick Hub</title>
   <style>
     :root {
-      --bg: #060b14;
-      --surface: #0b1322;
-      --card: rgba(16, 26, 45, 0.88);
-      --card-2: #16243d;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090e17;
+      --surface: #0e1624;
+      --card: #121c2d;
+      --card-hover: #17243a;
+      --border: #22314a;
+      --border-strong: #314666;
+      --text: #f1f5f9;
+      --muted: #8fa1b8;
       --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.14);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
+      --accent-ink: #04130d;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --danger: #fb7185;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.12);
       --info: #38bdf8;
-      --info-soft: rgba(56, 189, 248, 0.14);
-      --radius: 16px;
-      --radius-sm: 12px;
-      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --radius: 12px;
+      --radius-sm: 9px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,12 +32,9 @@
     html, body {
       margin: 0;
       padding: 0;
-      background:
-        radial-gradient(circle at 12% -8%, rgba(16, 185, 129, 0.12), transparent 42%),
-        radial-gradient(circle at 92% 4%, rgba(56, 189, 248, 0.10), transparent 38%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -47,8 +43,8 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 88px;
-      max-width: 1120px;
+      padding-bottom: 84px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
@@ -57,72 +53,59 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(6, 11, 20, 0.78);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; margin: 0; line-height: 1.15; }
-    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; margin: 0; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
-      background: rgba(22, 36, 61, 0.75);
+      background: var(--card);
       color: var(--text);
       white-space: nowrap;
-      letter-spacing: 0.01em;
     }
-    .badge.paid, .badge.active, .badge.vacant, .badge.instock { background: var(--accent-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    .badge.pending, .badge.partial, .badge.lowstock { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .badge.booked, .badge.inactive, .badge.outstock { background: var(--danger-soft); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
-    .badge.na { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
-    .toggle-btn { cursor: pointer; margin-top: 7px; transition: transform 0.14s ease, filter 0.14s ease; }
-    .toggle-btn:active { transform: scale(0.97); }
+    .badge.paid, .badge.active, .badge.vacant, .badge.instock { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    .badge.pending, .badge.partial, .badge.lowstock { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
+    .badge.booked, .badge.inactive, .badge.outstock { background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.3); }
+    .badge.na { background: rgba(148, 163, 184, 0.1); color: var(--muted); }
+    .toggle-btn { cursor: pointer; margin-top: 6px; }
 
-    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-sm, .icon-btn, .btn, .btn-danger, .btn-danger-sm {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       color: var(--text);
-      background: rgba(22, 36, 61, 0.85);
-      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      background: var(--card);
     }
-    .btn-sm:hover, .icon-btn:hover { border-color: var(--border-strong); background: var(--card-2); }
-    .btn-sm:active, .icon-btn:active, .btn:active, .btn-danger:active, .btn-danger-sm:active { transform: scale(0.97); }
-    .btn-sm { padding: 8px 12px; font-size: 12px; }
-    .icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
-    .btn {
-      width: 100%;
-      padding: 13px 14px;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #020617;
-      border-color: transparent;
-      font-size: 14px;
-      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
-    }
-    .btn-danger { width: 100%; padding: 12px; background: var(--danger-soft); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); font-size: 13px; }
-    .btn-danger-sm { padding: 5px 9px; font-size: 11px; background: var(--danger-soft); color: #fda4af; border-color: rgba(244, 63, 94, 0.3); }
-    .btn:disabled, .btn-sm:disabled, .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-sm:hover, .icon-btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+    .icon-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+    .btn { width: 100%; padding: 11px 14px; background: var(--accent); color: var(--accent-ink); border-color: transparent; font-size: 13px; font-weight: 700; }
+    .btn:hover { filter: brightness(1.05); }
+    .btn-danger { width: 100%; padding: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.3); font-size: 13px; }
+    .btn-danger-sm { padding: 4px 8px; font-size: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.28); }
+    .btn:disabled, .btn-sm:disabled, .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
     #status-banner {
       display: none;
-      margin: 10px 16px 0;
-      padding: 10px 14px;
+      margin: 10px 14px 0;
+      padding: 9px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--card);
@@ -130,36 +113,20 @@
       font-weight: 600;
     }
 
-    /* Swipe viewport */
-    .swipe-viewport {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      flex: 1;
-    }
-    .swipe-viewport::-webkit-scrollbar { display: none; }
-    .tab-panel {
-      flex: 0 0 100%;
-      width: 100%;
-      scroll-snap-align: start;
-      padding: 12px 16px 24px;
-    }
+    /* Clean single-panel switching (zero horizontal scroll lag) */
+    .tab-panel { display: none; padding: 14px 14px 20px; }
+    .tab-panel.active { display: block; }
 
     /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 10px;
-      box-shadow: var(--shadow);
-      transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
     }
     .card.clickable { cursor: pointer; }
-    .card.clickable:hover { border-color: var(--border-strong); background: rgba(22, 35, 60, 0.96); }
-    .card.clickable:active { transform: scale(0.992); }
+    .card.clickable:hover { background: var(--card-hover); border-color: var(--border-strong); }
     .card.status-settled { border-left: 3px solid var(--accent); }
     .card.status-partial { border-left: 3px solid var(--warn); }
     .card.status-unpaid { border-left: 3px solid var(--danger); }
@@ -170,123 +137,94 @@
     .num { font-variant-numeric: tabular-nums; }
     .section-label {
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin: 18px 0 9px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin: 16px 0 8px;
     }
-    .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
     /* KPIs */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    @media (min-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.01em; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 5px; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--accent); font-variant-numeric: tabular-nums; }
 
-    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .settlement-cell { background: rgba(11, 19, 34, 0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px; }
-    .balance-track { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; margin: 10px 0 4px; }
-    .balance-fill-net { background: var(--accent); height: 100%; transition: width 0.35s ease; }
-    .balance-fill-exp { background: var(--warn); height: 100%; transition: width 0.35s ease; }
+    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .settlement-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .balance-track { height: 5px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; margin: 8px 0 4px; }
+    .balance-fill-net { background: var(--accent); height: 100%; }
+    .balance-fill-exp { background: var(--warn); height: 100%; }
 
     /* Filters & chips */
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .q-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
+      padding: 6px 11px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: rgba(16, 26, 45, 0.75);
+      background: var(--surface);
       color: var(--muted);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .q-chip:hover { color: var(--text); border-color: var(--border-strong); }
-    .q-chip.active { background: var(--accent-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-    .handler-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: rgba(11, 19, 34, 0.8);
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
+    .q-chip.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .handler-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; }
 
     input, select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 11px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input:focus, select:focus {
-      border-color: rgba(16, 185, 129, 0.65);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
-    }
-    .filter-bar input, .filter-bar select { width: auto; flex: 1 1 135px; margin-bottom: 0; }
-    label.muted { display: block; margin-bottom: 5px; font-weight: 600; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .filter-bar input, .filter-bar select { width: auto; flex: 1 1 130px; margin-bottom: 0; }
+    label.muted { display: block; margin-bottom: 4px; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .team-box { background: rgba(11, 19, 34, 0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; }
+    .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px; margin-bottom: 8px; }
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .team-meta-cell { background: rgba(11, 19, 34, 0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px; }
-    .calc-box { padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); font-weight: 800; color: var(--accent); margin-bottom: 10px; }
-    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .exp-tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(11, 19, 34, 0.8); border: 1px solid var(--border); color: var(--muted); }
-    .exp-tag.fixed { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-    .exp-tag.ref { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .detail-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .warn-box { display: none; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; font-size: 12px; margin-bottom: 10px; }
-    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin-bottom: 10px; }
+    .team-meta-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
+    .calc-box { padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); font-weight: 700; color: var(--accent); margin-bottom: 9px; }
+    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .exp-tag.fixed { color: var(--info); border-color: rgba(56, 189, 248, 0.3); }
+    .exp-tag.ref { color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .warn-box { display: none; padding: 9px 11px; border-radius: var(--radius-sm); background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--warn); font-size: 12px; margin-bottom: 9px; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin-bottom: 9px; }
     .check-inline input { width: auto; margin: 0; }
-    .err-text { color: #fda4af; font-size: 12px; font-weight: 600; margin-bottom: 10px; min-height: 16px; }
+    .err-text { color: var(--danger); font-size: 12px; font-weight: 600; margin-bottom: 9px; min-height: 16px; }
 
-    .qty-stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
-    .qty-btn { width: 26px; height: 26px; border: none; border-radius: 7px; background: var(--card-2); color: var(--text); font-weight: 800; cursor: pointer; }
-    .qty-val { min-width: 24px; text-align: center; font-size: 12px; font-weight: 800; }
+    .qty-stepper { display: inline-flex; align-items: center; gap: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .qty-btn { width: 24px; height: 24px; border: none; border-radius: 6px; background: var(--card-hover); color: var(--text); font-weight: 700; cursor: pointer; }
+    .qty-val { min-width: 22px; text-align: center; font-size: 12px; font-weight: 700; }
 
-    .vacant-day-group { margin-bottom: 14px; }
-    .vacant-day-header { margin-bottom: 6px; color: var(--info); font-size: 13px; font-weight: 700; }
-
-    .swipe-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 2px; }
-    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); transition: all 0.2s ease; }
-    .swipe-dot.active { width: 20px; background: var(--accent); }
+    .vacant-day-group { margin-bottom: 12px; }
+    .vacant-day-header { margin-bottom: 6px; color: var(--info); font-size: 12px; font-weight: 700; }
 
     /* FAB & bottom nav */
     .fab {
       position: fixed;
-      right: 18px;
-      bottom: 78px;
+      right: 16px;
+      bottom: 68px;
       z-index: 35;
-      width: 54px;
-      height: 54px;
-      border-radius: 999px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       border: none;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #020617;
-      font-size: 26px;
-      font-weight: 800;
-      box-shadow: 0 14px 28px -6px rgba(16, 185, 129, 0.5);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 24px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease;
     }
-    .fab:hover { transform: translateY(-2px); }
-    .fab:active { transform: scale(0.94); }
 
     .bottom-nav {
       position: fixed;
@@ -298,12 +236,10 @@
       justify-content: center;
       overflow-x: auto;
       scrollbar-width: none;
-      background: rgba(6, 11, 20, 0.88);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 7px 10px;
-      gap: 5px;
+      padding: 6px 8px;
+      gap: 4px;
     }
     @media (max-width: 700px) { .bottom-nav { justify-content: flex-start; } }
     .bottom-nav::-webkit-scrollbar { display: none; }
@@ -312,125 +248,77 @@
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      border-radius: 11px;
-      padding: 8px 13px;
+      border-radius: 8px;
+      padding: 7px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
-      transition: all 0.15s ease;
     }
-    .bnav-btn:hover { color: var(--text); }
-    .bnav-btn.active { background: var(--accent-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    .nav-pill { background: var(--danger-soft); color: #fda4af; border-radius: 999px; padding: 1px 6px; font-size: 10px; }
+    .bnav-btn.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    .nav-pill { background: var(--danger-soft); color: var(--danger); border-radius: 999px; padding: 1px 6px; font-size: 10px; }
 
-    /* Modals */
+    /* Modals — instant opacity/position, zero heavy blur */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 8, 15, 0.78);
       align-items: flex-end;
       justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @media (min-width: 640px) { .modal { align-items: center; padding: 18px; } }
-    .modal.open { opacity: 1; }
+    @media (min-width: 640px) { .modal { align-items: center; padding: 16px; } }
+    .modal.open { display: flex; }
     .modal-box {
       width: 100%;
       max-width: 540px;
-      max-height: 90dvh;
+      max-height: 88dvh;
       overflow-y: auto;
-      background: #0f192c;
+      background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 18px 24px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
-      transform: translateY(22px);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
     }
-    @media (min-width: 640px) {
-      .modal-box { border-radius: 20px; transform: scale(0.97) translateY(8px); }
-      .modal.open .modal-box { transform: scale(1) translateY(0); }
-    }
-    .modal.open .modal-box { transform: translateY(0); }
-    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.35); margin: 0 auto 12px; }
-    @media (min-width: 640px) { .sheet-handle { display: none; } }
+    @media (min-width: 640px) { .modal-box { border-radius: 14px; } }
 
-    .modal-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .modal-tab-btn { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer; }
-    .modal-tab-btn.active { background: var(--accent-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .modal-tab-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; font-size: 12px; cursor: pointer; }
+    .modal-tab-btn.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .modal-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .modal-filter-bar input, .modal-filter-bar select { width: auto; flex: 1 1 110px; margin-bottom: 0; }
-    .pop-item { background: rgba(11, 19, 34, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
+    .pop-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; }
 
     /* Login */
-    #login-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background:
-        radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.16), transparent 48%),
-        var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
+    #login-screen { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; }
     #login-screen.hidden { display: none; }
-    .login-card {
-      width: 100%;
-      max-width: 390px;
-      background: rgba(15, 25, 44, 0.94);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
+    .login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 22px; }
     .pass-wrap { position: relative; }
-    .pass-toggle { position: absolute; right: 10px; top: 9px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+    .pass-toggle { position: absolute; right: 10px; top: 8px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 15px; }
 
     /* Loading */
-    #loading-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(2, 6, 23, 0.62);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 10px;
-    }
+    #loading-overlay { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(4, 8, 15, 0.72); align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
     #loading-overlay.show { display: flex; }
-    .spinner { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.75s linear infinite; }
+    .spinner { width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.75s linear infinite; }
     .mini-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.75s linear infinite; margin-right: 4px; vertical-align: -2px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    body.view-only .fab,
-    body.view-only #edit-pencil-btn,
-    body.view-only .btn-danger-sm,
-    body.view-only #del-inv-btn { display: none !important; }
+    body.view-only .fab, body.view-only #edit-pencil-btn, body.view-only .btn-danger-sm, body.view-only #del-inv-btn { display: none !important; }
   </style>
 </head>
 <body>
   <div id="loading-overlay">
     <div class="spinner"></div>
-    <div id="loading-text" class="muted" style="color:var(--text);font-weight:700;">Syncing data...</div>
+    <div id="loading-text" class="muted" style="color:var(--text);font-weight:600;">Syncing data...</div>
   </div>
 
   <div id="login-screen">
     <form class="login-card" onsubmit="submitLogin(event)">
-      <div class="badge paid" style="margin-bottom:10px;">Crick Hub Telemetry</div>
-      <h2 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em;">Welcome back</h2>
-      <div class="muted" style="margin-bottom:18px;">Sign in to access ground bookings &amp; settlements</div>
+      <h2 style="margin:0 0 4px;">Crick Hub Sign In</h2>
+      <div class="muted" style="margin-bottom:14px;">Enter your team credentials</div>
       <label class="muted">Username</label>
       <input type="text" id="login-user" autocomplete="username" required />
       <label class="muted">Password</label>
@@ -460,11 +348,10 @@
     </header>
 
     <div id="status-banner"></div>
-    <div id="swipe-dots" class="swipe-dots"></div>
 
-    <main id="swipe-viewport" class="swipe-viewport">
+    <main id="tabs-container">
       <!-- SUMMARY -->
-      <section id="tab-summary" class="tab-panel">
+      <section id="tab-summary" class="tab-panel active">
         <div class="filter-bar">
           <select id="month-select" onchange="renderSummary()"></select>
         </div>
@@ -608,7 +495,6 @@
   <!-- INVENTORY MODAL -->
   <div id="inventory-modal" class="modal" onclick="handleBackdropClose(event, 'inventory-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top">
         <div><h3 id="inv-modal-title" style="margin:0;">Add Inventory Item</h3><div id="inv-modal-subtitle" class="muted"></div></div>
         <button type="button" class="btn-sm" onclick="closeModalByBack('inventory-modal')">← Back</button>
@@ -634,7 +520,7 @@
         </div>
         <label class="muted">Notes</label><input type="text" id="inv-notes" />
         <button type="submit" class="btn">Save Inventory Item</button>
-        <button type="button" id="del-inv-btn" class="btn-danger" style="margin-top:10px;display:none;" onclick="deleteInventoryItem(document.getElementById('inv-id').value)">Delete Item</button>
+        <button type="button" id="del-inv-btn" class="btn-danger" style="margin-top:8px;display:none;" onclick="deleteInventoryItem(document.getElementById('inv-id').value)">Delete Item</button>
       </form>
     </div>
   </div>
@@ -642,7 +528,6 @@
   <!-- COLLECTOR MODAL -->
   <div id="collector-modal" class="modal" onclick="handleBackdropClose(event, 'collector-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top">
         <div><h3 id="collector-modal-title" style="margin:0;">Settlement</h3><div id="collector-modal-subtitle" class="muted"></div></div>
         <button type="button" class="btn-sm" onclick="closeModalByBack('collector-modal')">← Back</button>
@@ -658,12 +543,11 @@
 
   <!-- CONFIRM MODAL -->
   <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
-    <div class="modal-box" style="max-width:400px;">
-      <div class="sheet-handle"></div>
+    <div class="modal-box" style="max-width:390px;">
       <div class="row-top"><h3 id="confirm-title" style="margin:0;">Are you sure?</h3><button type="button" class="btn-sm" onclick="closeModalByBack('confirm-modal')">← Back</button></div>
-      <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;"></div>
+      <div id="confirm-message" class="muted" style="font-size:13px;line-height:1.45;margin-bottom:14px;"></div>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="resolveConfirm(false)">Cancel</button>
+        <button type="button" class="btn-sm" style="flex:1;padding:10px;" onclick="resolveConfirm(false)">Cancel</button>
         <button type="button" id="confirm-ok-btn" class="btn-danger" style="flex:1;" onclick="resolveConfirm(true)">Yes, Proceed</button>
       </div>
     </div>
@@ -672,7 +556,6 @@
   <!-- PAYMENT MODAL -->
   <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 id="pay-modal-title" style="margin:0;">Confirm Payment</h3><div id="pay-modal-subtitle" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('payment-modal')">← Back</button></div>
       <form id="payment-form" onsubmit="submitPaymentModal(event)">
         <div id="pay-received-wrap">
@@ -682,7 +565,7 @@
         </div>
         <label class="muted">Note / Reference (optional)</label><input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert..." />
         <div id="pay-error" class="err-text"></div>
-        <div style="display:flex;gap:8px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="closeModalByBack('payment-modal')">Cancel</button><button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button></div>
+        <div style="display:flex;gap:8px;"><button type="button" class="btn-sm" style="flex:1;padding:10px;" onclick="closeModalByBack('payment-modal')">Cancel</button><button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button></div>
       </form>
     </div>
   </div>
@@ -690,7 +573,6 @@
   <!-- DETAIL MODAL -->
   <div id="detail-modal" class="modal" onclick="handleBackdropClose(event, 'detail-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top">
         <div><h3 id="detail-title" style="margin:0;">Match Details</h3><div id="detail-subtitle" class="muted"></div></div>
         <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="edit-pencil-btn" class="icon-btn" onclick="enableMatchEditMode()" title="Edit match">✎</button><button type="button" class="btn-sm" onclick="closeModalByBack('detail-modal')">← Back</button></div>
@@ -731,8 +613,8 @@
         <label class="muted">Refreshment Paid By</label>
         <select id="ed-ref-by"><option value="Unassigned">Unassigned</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option></select>
         <label class="muted">Remarks</label><input type="text" id="ed-rem" />
-        <div style="display:flex;gap:8px;margin-top:4px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="cancelMatchEdit()">Cancel</button><button type="submit" class="btn" id="save-edit-btn" style="flex:2;">Save Changes</button></div>
-        <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteSlot(document.getElementById('ed-match-id').value)">Delete Slot</button>
+        <div style="display:flex;gap:8px;margin-top:4px;"><button type="button" class="btn-sm" style="flex:1;padding:10px;" onclick="cancelMatchEdit()">Cancel</button><button type="submit" class="btn" id="save-edit-btn" style="flex:2;">Save Changes</button></div>
+        <button type="button" class="btn-danger" style="margin-top:8px;" onclick="deleteSlot(document.getElementById('ed-match-id').value)">Delete Slot</button>
       </form>
     </div>
   </div>
@@ -740,7 +622,6 @@
   <!-- ADD MATCH MODAL -->
   <div id="match-modal" class="modal" onclick="handleBackdropClose(event, 'match-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Log Match Booking</h3><button type="button" class="btn-sm" onclick="closeModalByBack('match-modal')">← Back</button></div>
       <form id="match-form" onsubmit="submitMatch(event)">
         <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();" />
@@ -785,7 +666,6 @@
   <!-- ADD EXPENSE MODAL -->
   <div id="exp-modal" class="modal" onclick="handleBackdropClose(event, 'exp-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Add Expense</h3><button type="button" class="btn-sm" onclick="closeModalByBack('exp-modal')">← Back</button></div>
       <form id="exp-form" onsubmit="submitExpense(event)">
         <div class="team-grid">
@@ -804,7 +684,6 @@
   <!-- EDIT EXPENSE MODAL -->
   <div id="edit-exp-modal" class="modal" onclick="handleBackdropClose(event, 'edit-exp-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Expense</h3><div id="ee-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-exp-modal')">← Back</button></div>
       <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
         <input type="hidden" id="ee-id" />
@@ -817,7 +696,7 @@
         <label class="muted">Paid By / Managed By</label><input type="text" id="ee-by" list="collector-suggestions" />
         <label class="muted">Notes</label><input type="text" id="ee-notes" />
         <button type="submit" class="btn" id="save-edit-exp-btn">Save Expense Changes</button>
-        <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteExpense(document.getElementById('ee-id').value)">Delete Expense</button>
+        <button type="button" class="btn-danger" style="margin-top:8px;" onclick="deleteExpense(document.getElementById('ee-id').value)">Delete Expense</button>
       </form>
     </div>
   </div>
@@ -825,7 +704,6 @@
   <!-- EDIT TEAM MODAL -->
   <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
     <div class="modal-box">
-      <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Team Details</h3><div id="et-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-team-modal')">← Back</button></div>
       <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
         <input type="hidden" id="et-id" />
@@ -896,25 +774,18 @@
         { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', inwardQty: 30, consumedQty: 0, balanceQty: 30, quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: new Date().toISOString().split('T')[0] }
       ];
     }
-    function saveLocalInventory(list) {
-      try { localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
-    }
+    function saveLocalInventory(list) { try { localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(list)); } catch (_) {} }
     function getInventoryItems() {
       if (Array.isArray(APP_DATA.inventory) && APP_DATA.inventory.length > 0) {
         return APP_DATA.inventory.map((item, i) => {
           const inward = parseCurrencyNum(item.inwardQty ?? item['Inward Qty'] ?? item.quantity ?? item['Balance Qty'] ?? item['Quantity']);
           const consumed = parseCurrencyNum(item.consumedQty ?? item['Consumed Qty'] ?? 0);
-          const balance = item.balanceQty !== undefined || item['Balance Qty'] !== undefined
-            ? parseCurrencyNum(item.balanceQty ?? item['Balance Qty'])
-            : Math.max(0, inward - consumed);
+          const balance = item.balanceQty !== undefined || item['Balance Qty'] !== undefined ? parseCurrencyNum(item.balanceQty ?? item['Balance Qty']) : Math.max(0, inward - consumed);
           return {
             id: String(item.id || item['Item ID'] || `INV-${String(i + 1).padStart(3, '0')}`).trim(),
             name: String(item.name || item['Item Name'] || 'Item').trim(),
             category: String(item.category || item['Category'] || 'Equipment').trim(),
-            inwardQty: inward,
-            consumedQty: consumed,
-            balanceQty: balance,
-            quantity: balance,
+            inwardQty: inward, consumedQty: consumed, balanceQty: balance, quantity: balance,
             minQty: parseCurrencyNum(item.minQty ?? item['Min Qty'] ?? 5),
             unit: String(item.unit || item['Unit'] || 'pcs').trim(),
             location: String(item.location || item['Location'] || '').trim(),
@@ -931,8 +802,7 @@
       const inward = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward')?.value));
       const consumed = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed')?.value));
       const bal = Math.max(0, inward - consumed);
-      const hidden = document.getElementById('inv-qty');
-      const disp = document.getElementById('inv-balance-display');
+      const hidden = document.getElementById('inv-qty'), disp = document.getElementById('inv-balance-display');
       if (hidden) hidden.value = String(bal);
       if (disp) disp.textContent = String(bal);
     }
@@ -953,8 +823,7 @@
 
     function openInventoryModal(itemId) {
       if (isViewOnly()) return;
-      const items = getInventoryItems();
-      const found = itemId ? items.find(x => x.id === itemId) : null;
+      const found = itemId ? getInventoryItems().find(x => x.id === itemId) : null;
       document.getElementById('inv-id').value = found ? found.id : '';
       document.getElementById('inv-modal-title').textContent = found ? 'Edit Inventory Item' : 'Add Inventory Item';
       document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update stock & details` : 'Track balls, stumps, cones & supplies';
@@ -984,122 +853,80 @@
         name: document.getElementById('inv-name').value.trim(),
         category: document.getElementById('inv-cat').value,
         unit: document.getElementById('inv-unit').value.trim() || 'pcs',
-        inwardQty,
-        consumedQty,
-        balanceQty,
-        quantity: balanceQty,
+        inwardQty, consumedQty, balanceQty, quantity: balanceQty,
         minQty: Math.max(0, parseCurrencyNum(document.getElementById('inv-min').value)),
         location: document.getElementById('inv-loc').value.trim(),
         owner: normalizeOwner(document.getElementById('inv-owner').value),
         notes: document.getElementById('inv-notes').value.trim(),
         updatedAt: new Date().toISOString().split('T')[0]
       };
-
       const list = getInventoryItems().slice();
       const idx = list.findIndex(x => x.id === payload.id);
-      if (idx >= 0) list[idx] = payload;
-      else list.unshift(payload);
-
-      APP_DATA.inventory = list;
-      saveLocalInventory(list);
-      renderInventory();
-      closeModalByBack('inventory-modal');
-
-      const action = existingId ? 'updateInventoryItem' : 'addInventoryItem';
-      apiPost({ action, payload }).then(res => {
-        if (res && res.ok) {
-          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.balanceQty} ${payload.unit})`);
-        }
+      if (idx >= 0) list[idx] = payload; else list.unshift(payload);
+      APP_DATA.inventory = list; saveLocalInventory(list);
+      renderInventory(); closeModalByBack('inventory-modal');
+      apiPost({ action: existingId ? 'updateInventoryItem' : 'addInventoryItem', payload }).then(res => {
+        if (res && res.ok) recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.balanceQty} ${payload.unit})`);
       }).catch(() => {});
     }
 
     async function adjustInventoryQty(itemId, delta) {
       if (isViewOnly()) return;
-      const list = getInventoryItems().slice();
-      const idx = list.findIndex(x => x.id === itemId);
+      const list = getInventoryItems().slice(), idx = list.findIndex(x => x.id === itemId);
       if (idx < 0) return;
-      if (delta < 0) {
-        list[idx].consumedQty = Math.min(list[idx].inwardQty, parseCurrencyNum(list[idx].consumedQty) + Math.abs(delta));
-      } else {
-        list[idx].inwardQty = parseCurrencyNum(list[idx].inwardQty) + delta;
-      }
+      if (delta < 0) list[idx].consumedQty = Math.min(list[idx].inwardQty, parseCurrencyNum(list[idx].consumedQty) + Math.abs(delta));
+      else list[idx].inwardQty = parseCurrencyNum(list[idx].inwardQty) + delta;
       list[idx].balanceQty = Math.max(0, list[idx].inwardQty - list[idx].consumedQty);
       list[idx].quantity = list[idx].balanceQty;
       list[idx].updatedAt = new Date().toISOString().split('T')[0];
-      APP_DATA.inventory = list;
-      saveLocalInventory(list);
+      APP_DATA.inventory = list; saveLocalInventory(list);
       renderInventory();
       apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
     }
 
     async function deleteInventoryItem(itemId) {
       if (isViewOnly()) return;
-      const list = getInventoryItems().slice();
-      const target = list.find(x => x.id === itemId);
+      const list = getInventoryItems().slice(), target = list.find(x => x.id === itemId);
       if (!target) return;
       if (!await askConfirm({ title: 'Delete inventory item?', message: `Remove "${target.name}" (${target.id})?`, okText: 'Yes, Delete', danger: true })) return;
       const next = list.filter(x => x.id !== itemId);
-      APP_DATA.inventory = next;
-      saveLocalInventory(next);
-      renderInventory();
-      closeModalByBack('inventory-modal');
+      APP_DATA.inventory = next; saveLocalInventory(next);
+      renderInventory(); closeModalByBack('inventory-modal');
       apiPost({ action: 'deleteInventoryItem', itemId }).catch(() => {});
     }
 
     function renderInventory() {
-      const items = getInventoryItems();
-      const q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
-      const totalItems = items.length;
-      const totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.balanceQty), 0);
+      const items = getInventoryItems(), q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
+      const totalItems = items.length, totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.balanceQty), 0);
       const alerts = items.filter(x => x.balanceQty <= 0 || x.balanceQty <= x.minQty).length;
-
-      const pill = document.getElementById('inv-count-pill');
-      if (pill) pill.textContent = alerts;
-
+      const pill = document.getElementById('inv-count-pill'); if (pill) pill.textContent = alerts;
       document.getElementById('inventory-kpis').innerHTML = `
-        <div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Items</div><div class="kpi-val" style="font-size:17px;color:var(--info);">${totalItems}</div></div>
-        <div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Total Units</div><div class="kpi-val" style="font-size:17px;color:var(--accent);">${totalQty}</div></div>
-        <div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Low / Out</div><div class="kpi-val" style="font-size:17px;color:${alerts ? 'var(--warn)' : 'var(--accent)'};">${alerts}</div></div>`;
-
+        <div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Items</div><div class="kpi-val" style="font-size:17px;color:var(--info);">${totalItems}</div></div>
+        <div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Total Units</div><div class="kpi-val" style="font-size:17px;color:var(--accent);">${totalQty}</div></div>
+        <div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Low / Out</div><div class="kpi-val" style="font-size:17px;color:${alerts ? 'var(--warn)' : 'var(--accent)'};">${alerts}</div></div>`;
       const filtered = items.filter(item => {
-        const isOut = item.balanceQty <= 0;
-        const isLow = !isOut && item.balanceQty <= item.minQty;
+        const isOut = item.balanceQty <= 0, isLow = !isOut && item.balanceQty <= item.minQty;
         if (INVENTORY_FILTER === 'in' && (isOut || isLow)) return false;
         if (INVENTORY_FILTER === 'low' && !isLow) return false;
         if (INVENTORY_FILTER === 'out' && !isOut) return false;
         if (q && !`${item.name} ${item.category} ${item.location} ${item.owner} ${item.notes}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
       document.getElementById('inventory-container').innerHTML = filtered.length ? filtered.map(item => {
-        const isOut = item.balanceQty <= 0;
-        const isLow = !isOut && item.balanceQty <= item.minQty;
-        const badgeCls = isOut ? 'outstock' : isLow ? 'lowstock' : 'instock';
-        const badgeLbl = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+        const isOut = item.balanceQty <= 0, isLow = !isOut && item.balanceQty <= item.minQty;
+        const badgeCls = isOut ? 'outstock' : isLow ? 'lowstock' : 'instock', badgeLbl = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
         const statusCls = isOut ? 'status-unpaid' : isLow ? 'status-partial' : 'status-settled';
-
         return `<div class="card clickable ${statusCls}" onclick="openInventoryModal('${item.id}')">
           <div class="row-top" style="margin-bottom:4px;">
-            <div>
-              <strong>${item.name}</strong>
-              <div class="muted" style="font-size:11px;">${item.id} · ${item.category}${item.location ? ' · ' + item.location : ''}</div>
-            </div>
+            <div><strong>${item.name}</strong><div class="muted" style="font-size:11px;">${item.id} · ${item.category}${item.location ? ' · ' + item.location : ''}</div></div>
             <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
               <span class="badge ${badgeCls}">${badgeLbl}</span>
-              <div class="qty-stepper">
-                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', -1)">−</button>
-                <span class="qty-val">${item.balanceQty}</span>
-                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', 1)">+</button>
-              </div>
+              <div class="qty-stepper"><button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', -1)">−</button><span class="qty-val">${item.balanceQty}</span><button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', 1)">+</button></div>
               <button type="button" class="btn-danger-sm" onclick="deleteInventoryItem('${item.id}')">Delete</button>
             </div>
           </div>
           <div class="exp-meta">
-            <span class="exp-tag">Inward: ${item.inwardQty}</span>
-            <span class="exp-tag">Used: ${item.consumedQty}</span>
-            <span class="exp-tag">Unit: ${item.unit}</span>
-            <span class="exp-tag">Min Alert: ${item.minQty}</span>
-            <span class="exp-tag">Owner: ${item.owner}</span>
+            <span class="exp-tag">Inward: ${item.inwardQty}</span><span class="exp-tag">Used: ${item.consumedQty}</span><span class="exp-tag">Unit: ${item.unit}</span><span class="exp-tag">Min Alert: ${item.minQty}</span><span class="exp-tag">Owner: ${item.owner}</span>
             ${item.updatedAt ? `<span class="exp-tag">Updated: ${formatShortDateWithDay(item.updatedAt)}</span>` : ''}
           </div>
           ${item.notes ? `<div class="muted" style="margin-top:6px;">${item.notes}</div>` : ''}
@@ -1108,35 +935,23 @@
     }
 
     function syncAddMatchGroundFee() {
-      const feeA = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value);
-      const feeB = parseCurrencyNum(document.getElementById('f-teamB-fee')?.value);
-      const total = feeA + feeB;
-      const hiddenInput = document.getElementById('f-fee');
-      const displayBox = document.getElementById('f-fee-display');
-      if (hiddenInput) hiddenInput.value = String(total);
-      if (displayBox) displayBox.textContent = formatINR(total);
+      const total = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value) + parseCurrencyNum(document.getElementById('f-teamB-fee')?.value);
+      const hiddenInput = document.getElementById('f-fee'), displayBox = document.getElementById('f-fee-display');
+      if (hiddenInput) hiddenInput.value = String(total); if (displayBox) displayBox.textContent = formatINR(total);
     }
-
     function resetAddMatchDefaults() {
       const statusA = document.getElementById('f-teamA-status'), statusB = document.getElementById('f-teamB-status');
-      if (statusA) statusA.value = 'Pending';
-      if (statusB) statusB.value = 'Pending';
-      syncAddMatchGroundFee();
+      if (statusA) statusA.value = 'Pending'; if (statusB) statusB.value = 'Pending'; syncAddMatchGroundFee();
     }
 
     function syncHistoryState(replace = false) {
       if (APP_EXITED) return;
       const state = { crickApp: true, tab: CURRENT_TAB, stack: MODAL_STACK.slice(), depth: HISTORY_DEPTH };
       const hash = MODAL_STACK.length ? '#modal-' + MODAL_STACK[MODAL_STACK.length - 1] : '#tab-' + CURRENT_TAB;
-      try {
-        if (replace) history.replaceState(state, '', location.pathname + location.search + hash);
-        else history.pushState(state, '', location.pathname + location.search + hash);
-      } catch (_) {}
+      try { if (replace) history.replaceState(state, '', location.pathname + location.search + hash); else history.pushState(state, '', location.pathname + location.search + hash); } catch (_) {}
     }
-
     function armBackSentinel() {
-      APP_EXITED = false; MODAL_STACK.length = 0; HISTORY_DEPTH = 1;
-      syncHistoryState(true);
+      APP_EXITED = false; MODAL_STACK.length = 0; HISTORY_DEPTH = 1; syncHistoryState(true);
       try { history.pushState({ crickApp: true, tab: CURRENT_TAB, stack: [], depth: 2, guard: true }, '', location.pathname + location.search + '#tab-' + CURRENT_TAB); HISTORY_DEPTH = 2; } catch (_) {}
     }
     function pushModalHistory(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) MODAL_STACK.splice(idx, 1); MODAL_STACK.push(modalId); HISTORY_DEPTH += 1; syncHistoryState(false); }
@@ -1146,7 +961,7 @@
       if (idx !== -1) {
         MODAL_STACK.splice(idx, 1); setModalVisible(modalId, false);
         if (modalId === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
-        if (HISTORY_DEPTH > 1) { HANDLING_POPSTATE = true; HISTORY_DEPTH -= 1; try { history.back(); } catch (_) {} setTimeout(() => { HANDLING_POPSTATE = false; }, 120); }
+        if (HISTORY_DEPTH > 1) { HANDLING_POPSTATE = true; HISTORY_DEPTH -= 1; try { history.back(); } catch (_) {} setTimeout(() => { HANDLING_POPSTATE = false; }, 100); }
       } else setModalVisible(modalId, false);
     }
 
@@ -1155,7 +970,7 @@
       const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true });
       if (!ok) { armBackSentinel(); return; }
       APP_EXITED = true; EXIT_CONFIRMED_PENDING = true; await logout();
-      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#060b14;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#0f192c;border:1px solid rgba(148,163,184,0.25);border-radius:18px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:12px;border:none;border-radius:12px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#090e17;color:#f1f5f9;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#0e1624;border:1px solid #22314a;border-radius:14px;padding:22px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#8fa1b8;font-size:13px;margin:0 0 16px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:9px;background:#10b981;color:#04130d;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
     }
 
     window.addEventListener('popstate', () => {
@@ -1174,17 +989,14 @@
     function setModalVisible(id, open) {
       const el = document.getElementById(id); if (!el) return;
       if (open) {
-        el.style.display = 'flex'; requestAnimationFrame(() => el.classList.add('open'));
+        el.classList.add('open');
         if (id === 'match-modal') {
           syncTeamSuggestions(); resetAddMatchDefaults();
           const today = new Date().toISOString().split('T')[0];
           if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
           checkDoubleBooking();
         }
-      } else {
-        el.classList.remove('open');
-        setTimeout(() => { if (!el.classList.contains('open')) el.style.display = 'none'; }, 200);
-      }
+      } else el.classList.remove('open');
     }
 
     function toggleModal(id, open) {
@@ -1316,8 +1128,7 @@
     }
     function formatShortDay(val) { const d = parseDateSafe(val); return d ? SHORT_DAYS[d.getDay()] : ''; }
     function formatShortDateWithDay(val) {
-      const d = parseDateSafe(val);
-      if (!d) return String(val || '');
+      const d = parseDateSafe(val); if (!d) return String(val || '');
       return `${SHORT_DAYS[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
     }
     function formatDateSlot(dateVal, slotVal) { const dStr = formatShortDateWithDay(dateVal), sStr = String(slotVal || '').trim(); return sStr ? `${dStr} · ${sStr}` : dStr; }
@@ -1327,7 +1138,7 @@
     function slotRank(slot) { const s = String(slot || '').trim().toLowerCase(); return s === 'slot 1' ? 1 : s === 'slot 2' ? 2 : s === 'slot 3' ? 3 : (s === 'open' || s === '') ? 99 : 50; }
     function findMatchById(matchId) { const target = String(matchId || '').trim(); return (APP_DATA.matches || []).find(x => String(x['Match ID'] || '').trim() === target) || null; }
     function autoFillDay() { const d = parseDateSafe(document.getElementById('f-date').value); if (d) document.getElementById('f-day').value = DAYS[d.getDay()]; }
-    function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#f43f5e' : '#10b981'; el.style.color = isError ? '#fda4af' : '#6ee7b7'; }
+    function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#fb7185' : '#10b981'; el.style.color = isError ? '#fb7185' : '#34d399'; }
     function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
 
     function getAvailableMonthKeys() {
@@ -1350,26 +1161,19 @@
       return { matches: matches || [], expenses: expenses || [], label: 'Overall' };
     }
 
-    function renderSwipeDots(activeId) { const dotsEl = document.getElementById('swipe-dots'); if (dotsEl) dotsEl.innerHTML = TAB_ORDER.map(t => `<span class="swipe-dot ${t === activeId ? 'active' : ''}"></span>`).join(''); }
-    function syncActiveTabUI(id) {
-      CURRENT_TAB = id; document.getElementById('page-title').textContent = TAB_TITLES[id] || 'Crick Hub';
-      document.querySelectorAll('.bnav-btn').forEach(b => { const active = b.getAttribute('data-tab') === id; b.classList.toggle('active', active); if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); });
-      renderSwipeDots(id);
-    }
     function switchTab(id) {
-      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id)), viewport = document.getElementById('swipe-viewport');
-      syncActiveTabUI(id);
-      if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
+      if (!TAB_TITLES[id]) id = 'summary';
+      CURRENT_TAB = id;
+      document.getElementById('page-title').textContent = TAB_TITLES[id];
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+      document.querySelectorAll('.bnav-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === id;
+        b.classList.toggle('active', active);
+        if (active) b.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+      });
+      window.scrollTo(0, 0);
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
-    (function initTabSwipe() {
-      const viewport = document.getElementById('swipe-viewport'); let rafId = null;
-      viewport.addEventListener('scroll', () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(() => { const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(viewport.scrollLeft / (viewport.clientWidth || 1)))); if (TAB_ORDER[idx] !== CURRENT_TAB) syncActiveTabUI(TAB_ORDER[idx]); });
-      }, { passive: true });
-      syncActiveTabUI(CURRENT_TAB);
-    })();
 
     (function bindLiveGroundFee() {
       const aEl = document.getElementById('ed-teamA-fee'), bEl = document.getElementById('ed-teamB-fee'), fEl = document.getElementById('ed-fee');
@@ -1502,7 +1306,7 @@
       document.getElementById('ctab-settlement').classList.toggle('active', COLLECTOR_TAB === 'settlement');
       const filterBarHtml = `<div class="modal-filter-bar"><select onchange="COLLECTOR_SCOPE=this.value;renderCollectorModalBody();"><option value="month" ${COLLECTOR_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option><option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option><option value="range" ${COLLECTOR_SCOPE === 'range' ? 'selected' : ''}>Date Range</option></select>${COLLECTOR_SCOPE === 'month' ? `<select onchange="COLLECTOR_MONTH=this.value;renderCollectorModalBody();">${monthKeys.map(mk => `<option value="${mk}" ${COLLECTOR_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}</select>` : ''}${COLLECTOR_SCOPE === 'range' ? `<input type="date" value="${COLLECTOR_FROM}" onchange="COLLECTOR_FROM=this.value;renderCollectorModalBody();"><input type="date" value="${COLLECTOR_TO}" onchange="COLLECTOR_TO=this.value;renderCollectorModalBody();"><button type="button" class="btn-sm" onclick="COLLECTOR_FROM='';COLLECTOR_TO='';renderCollectorModalBody();">Clear</button>` : ''}</div>`;
       const body = document.getElementById('collector-modal-body');
-      if (COLLECTOR_TAB === 'payments') body.innerHTML = filterBarHtml + `<div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-label">Total Payments (${info.label})</div></div><strong style="color:var(--accent);font-size:16px;">${formatINR(info.collectedTotal)}</strong></div>` + (info.payments.length ? info.payments.map(p => `<div class="pop-item clickable" onclick="closeModalByBack('collector-modal');setTimeout(()=>openMatchDetail('${p.matchId}',false),120);"><div class="row-top" style="margin-bottom:4px;"><strong>${p.team}</strong><strong style="color:var(--accent);">${formatINR(p.amount)}</strong></div><div class="muted">${formatDateSlot(p.date, p.slot)} · ${p.side} · ${p.matchId}</div></div>`).join('') : '<div class="muted">No match payments found.</div>');
+      if (COLLECTOR_TAB === 'payments') body.innerHTML = filterBarHtml + `<div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-label">Total Payments (${info.label})</div></div><strong style="color:var(--accent);font-size:16px;">${formatINR(info.collectedTotal)}</strong></div>` + (info.payments.length ? info.payments.map(p => `<div class="pop-item clickable" onclick="closeModalByBack('collector-modal');setTimeout(()=>openMatchDetail('${p.matchId}',false),100);"><div class="row-top" style="margin-bottom:4px;"><strong>${p.team}</strong><strong style="color:var(--accent);">${formatINR(p.amount)}</strong></div><div class="muted">${formatDateSlot(p.date, p.slot)} · ${p.side} · ${p.matchId}</div></div>`).join('') : '<div class="muted">No match payments found.</div>');
       else if (COLLECTOR_TAB === 'expenses') body.innerHTML = filterBarHtml + `<div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-label">Total Expenses (${info.label})</div></div><strong style="color:var(--warn);font-size:16px;">${formatINR(info.dailyFixedTotal + info.refTotal)}</strong></div>` + (info.expenses.length ? info.expenses.map(e => `<div class="pop-item"><div class="row-top" style="margin-bottom:4px;"><strong>${e.title}</strong><strong style="color:var(--warn);">${formatINR(e.amount)}</strong></div><div class="muted">${e.slot ? formatDateSlot(e.date, e.slot) : formatShortDateWithDay(e.date)} · ${e.kind}</div></div>`).join('') : '<div class="muted">No expenses logged.</div>');
       else body.innerHTML = filterBarHtml + `<div class="detail-row"><span class="muted">Scope</span><strong>${info.label}</strong></div><div class="detail-row"><span class="muted">Total Collected</span><strong style="color:var(--accent);">${formatINR(info.collectedTotal)}</strong></div><div class="detail-row"><span class="muted">Daily / Fixed Expenses</span><strong style="color:var(--warn);">${formatINR(info.dailyFixedTotal)}</strong></div><div class="detail-row"><span class="muted">Match Refreshments</span><strong style="color:var(--warn);">${formatINR(info.refTotal)}</strong></div><div class="detail-row"><span class="muted">Net Held</span><strong style="color:${info.netHeld >= 0 ? 'var(--accent)' : 'var(--danger)'};font-size:16px;">${formatINR(info.netHeld)}</strong></div>`;
     }
@@ -1568,7 +1372,7 @@
       const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
       const filtered = logs.filter(a => (userSel.value === 'all' || String(a['User'] || '').trim() === userSel.value) && (actionSel.value === 'all' || String(a['Action'] || '').trim() === actionSel.value) && (!q || `${a['User'] || ''} ${a['Action'] || ''} ${a['Details'] || ''} ${a['Timestamp'] || ''}`.toLowerCase().includes(q)));
       document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries`;
-      document.getElementById('activity-container').innerHTML = filtered.length ? filtered.map(a => `<div class="card" style="padding:11px 13px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('') : '<div class="card muted">No matching activity entries.</div>';
+      document.getElementById('activity-container').innerHTML = filtered.length ? filtered.map(a => `<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('') : '<div class="card muted">No matching activity entries.</div>';
     }
 
     function getMergedTeams() {
@@ -1651,7 +1455,7 @@
       const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
       const byA = String(m['Team A Collector'] || m['Received By'] || '').trim(), byB = String(m['Team B Collector'] || m['Received By'] || '').trim();
       document.getElementById('detail-title').textContent = formatDateSlot(m['Date'], slot); document.getElementById('detail-subtitle').textContent = `${m['Match ID'] || ''} · ${formatShortDay(m['Date']) || m['Day'] || ''}`;
-      document.getElementById('detail-view').innerHTML = `<div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'} (${formatINR(feeA)})</strong></div><div class="detail-row"><span class="muted">Team A Payment</span><span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span>${byA ? ' · ' + byA : ''}</span></div><div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'} (${formatINR(feeB)})</strong></div><div class="detail-row"><span class="muted">Team B Payment</span><span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span>${byB ? ' · ' + byB : ''}</span></div><div class="detail-row"><span class="muted">Ground Fee</span><strong>${formatINR(m['Ground Fee'])}</strong></div><div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${formatINR(m['Umpire Cost'])})</strong></div><div class="detail-row"><span class="muted">Refreshment</span><strong style="color:var(--warn);">${formatINR(refAmt)}${refDetail ? ' · ' + refDetail : ''} (${refPaidBy})</strong></div><div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${formatINR(m['Net Total'])}</strong></div><div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div><div style="margin-top:12px;"><button type="button" class="btn-danger" onclick="deleteSlot('${m['Match ID'] || ''}')">Delete Slot</button></div>`;
+      document.getElementById('detail-view').innerHTML = `<div class="detail-row"><span class="muted">Team A</span><strong>${m['Team A'] || 'TBD'} (${formatINR(feeA)})</strong></div><div class="detail-row"><span class="muted">Team A Payment</span><span><span class="badge ${badgeClass(m['Team A Status'])}">${m['Team A Status'] || 'Pending'}</span>${byA ? ' · ' + byA : ''}</span></div><div class="detail-row"><span class="muted">Team B</span><strong>${m['Team B'] || 'TBD'} (${formatINR(feeB)})</strong></div><div class="detail-row"><span class="muted">Team B Payment</span><span><span class="badge ${badgeClass(m['Team B Status'])}">${m['Team B Status'] || 'N/A'}</span>${byB ? ' · ' + byB : ''}</span></div><div class="detail-row"><span class="muted">Ground Fee</span><strong>${formatINR(m['Ground Fee'])}</strong></div><div class="detail-row"><span class="muted">Umpires</span><strong>${m['Umpire Count'] || 0} (${formatINR(m['Umpire Cost'])})</strong></div><div class="detail-row"><span class="muted">Refreshment</span><strong style="color:var(--warn);">${formatINR(refAmt)}${refDetail ? ' · ' + refDetail : ''} (${refPaidBy})</strong></div><div class="detail-row"><span class="muted">Net Total</span><strong style="color:var(--accent);">${formatINR(m['Net Total'])}</strong></div><div class="detail-row"><span class="muted">Remarks</span><span>${m['Remarks'] || '—'}</span></div><div style="margin-top:10px;"><button type="button" class="btn-danger" onclick="deleteSlot('${m['Match ID'] || ''}')">Delete Slot</button></div>`;
       document.getElementById('ed-match-id').value = m['Match ID'] || ''; document.getElementById('ed-date').value = dateIso; document.getElementById('ed-slot').value = slot;
       document.getElementById('edit-conflict-warn').style.display = 'none'; document.getElementById('edit-conflict-override-wrap').style.display = 'none'; document.getElementById('ed-override-booking').checked = false;
       document.getElementById('ed-teamA').value = m['Team A'] || 'TBD'; document.getElementById('ed-teamA-status').value = m['Team A Status'] || 'Pending'; document.getElementById('ed-teamA-fee').value = feeA || ''; document.getElementById('ed-by-a').value = byA;
@@ -1755,7 +1559,6 @@
         const activeSides = [stA, stB].filter(s => s !== 'n/a'), paidCount = activeSides.filter(s => s === 'paid').length;
         const statusClass = isOpen ? 'status-open open-slot-card' : (activeSides.length > 0 && paidCount === activeSides.length) ? 'status-settled' : paidCount > 0 ? 'status-partial' : 'status-unpaid';
         const statusPill = isOpen ? '' : (activeSides.length > 0 && paidCount === activeSides.length) ? '<span class="badge paid">Settled</span>' : paidCount > 0 ? `<span class="badge pending">${paidCount}/${activeSides.length} Paid</span>` : '<span class="badge booked">Unpaid</span>';
-
         return `<div class="card clickable ${statusClass}" data-match-id="${matchId}">
           <div class="row-top" style="margin-bottom:4px;">
             <div><strong>${formatDateSlot(m['Date'], m['Time Slot'])}</strong><div class="muted" style="font-size:11px;">${matchId}${viewOnly ? '' : ' · Tap to edit'}</div></div>
@@ -1802,7 +1605,7 @@
       if (!fromIso) return;
       const startD = parseDateSafe(fromIso), endD = parseDateSafe(toIso);
       if (!startD || !endD) return;
-      if (endD < startD) { document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:#fda4af;">"Till Date" must be on or after "From Date".</span>`; document.getElementById('vacant-container').innerHTML = ''; return; }
+      if (endD < startD) { document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:var(--danger);">"Till Date" must be on or after "From Date".</span>`; document.getElementById('vacant-container').innerHTML = ''; return; }
       const totalDays = Math.min(62, Math.floor((endD - startD) / 86400000) + 1), matchesByDate = new Map();
       (APP_DATA.matches || []).forEach(m => { if (m['Time Slot'] === 'Open') return; const iso = toIsoDate(m['Date']); if (!iso) return; if (!matchesByDate.has(iso)) matchesByDate.set(iso, []); matchesByDate.get(iso).push(m); });
       let vacantCount = 0, bookedCount = 0, html = '';
@@ -1813,7 +1616,7 @@
         html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatShortDateWithDay(iso)}</strong></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => {
           const match = dayMatches.find(m => m['Time Slot'] === slot);
           if (match) { bookedCount += 1; return `<div class="card status-unpaid clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; }
-          vacantCount += 1; return `<div class="card status-settled" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#6ee7b7;">Available for booking</div></div>`;
+          vacantCount += 1; return `<div class="card status-settled" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#34d399;">Available for booking</div></div>`;
         }).join('') + `</div>`;
       }
       document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatShortDateWithDay(fromIso)} → ${formatShortDateWithDay(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`;
@@ -1821,29 +1624,17 @@
     }
 
     function renderExpenses() {
-      const viewOnly = isViewOnly();
-      const monthSel = document.getElementById('exp-month-select');
-      const monthKeys = getAvailableMonthKeys();
-      const defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all';
-      const prevMonth = monthSel ? monthSel.value : '';
-
+      const viewOnly = isViewOnly(), monthSel = document.getElementById('exp-month-select'), monthKeys = getAvailableMonthKeys();
+      const defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all', prevMonth = monthSel ? monthSel.value : '';
       if (monthSel) {
         monthSel.innerHTML = `<option value="all">All Months</option>` + monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join('');
         monthSel.value = (prevMonth && (prevMonth === 'all' || monthKeys.includes(prevMonth))) ? prevMonth : defaultMonth;
       }
       const activeMonth = monthSel ? monthSel.value : 'all';
-
-      const exps = (APP_DATA.expenses || [])
-        .filter(e => activeMonth === 'all' || getMonthKeyFromDate(e['Date']) === activeMonth)
-        .map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
-
-      const matchRefs = (APP_DATA.matches || [])
-        .filter(m => activeMonth === 'all' || getMonthKeyFromDate(m['Date']) === activeMonth)
-        .map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') }))
-        .filter(r => r.amount > 0);
-
+      const exps = (APP_DATA.expenses || []).filter(e => activeMonth === 'all' || getMonthKeyFromDate(e['Date']) === activeMonth).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
+      const matchRefs = (APP_DATA.matches || []).filter(m => activeMonth === 'all' || getMonthKeyFromDate(m['Date']) === activeMonth).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0);
       const dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0);
-      document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:12px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:16px;color:#fcd34d;">${formatINR(refTotal)}</div></div>`;
+      document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(refTotal)}</div></div>`;
       const combined = [...exps, ...matchRefs], handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 };
       combined.forEach(item => { const o = normalizeOwner(item.paidBy); handlerMap[o] = (handlerMap[o] || 0) + item.amount; });
       document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(p => `<span class="handler-chip"><span>${p}</span><strong>${formatINR(handlerMap[p] || 0)}</strong></span>`).join('')}</div>`;
@@ -1859,8 +1650,7 @@
     }
 
     async function submitMatch(e) {
-      e.preventDefault();
-      syncAddMatchGroundFee();
+      e.preventDefault(); syncAddMatchGroundFee();
       const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
       if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
       if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${formatDateSlot(document.getElementById('f-date').value, document.getElementById('f-slot').value)}?`, okText: 'Yes, Overwrite', danger: true })) return;
