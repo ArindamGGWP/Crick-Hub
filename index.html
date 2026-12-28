@@ -733,8 +733,18 @@
         </div>
         <div class="team-grid">
           <div>
-            <label class="muted">Quantity</label>
-            <input type="number" id="inv-qty" min="0" value="0" required>
+            <label class="muted">Inward Qty</label>
+            <input type="number" id="inv-inward" min="0" value="0" oninput="syncInventoryBalancePreview()" required>
+          </div>
+          <div>
+            <label class="muted">Consumed Qty</label>
+            <input type="number" id="inv-consumed" min="0" value="0" oninput="syncInventoryBalancePreview()" required>
+          </div>
+        </div>
+        <div class="team-grid">
+          <div>
+            <label class="muted">Balance / In Stock (Auto)</label>
+            <div id="inv-balance-preview" class="calc-box">0</div>
           </div>
           <div>
             <label class="muted">Min Alert Level</label>
@@ -961,10 +971,10 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwqQbu2odQidSVnfyx8amkxOJSLVIIIOKexi6LECvLZ08bxtCk4EFw0WumAV0S7iVNJ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzdVhPm-bbex5HnZwC6D2C9lsY8_piaqlVP2qqv8olaagdgR3BRJULxQ3Ytd1ihDanM/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
-    const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v1';
+    const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v2';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'inventory', 'teams', 'activity'];
@@ -1001,6 +1011,18 @@
       }
     }
 
+    function computeInvBalance(inwardQty, consumedQty) {
+      return Math.max(0, parseCurrencyNum(inwardQty) - parseCurrencyNum(consumedQty));
+    }
+
+    function syncInventoryBalancePreview() {
+      const inward = parseCurrencyNum(document.getElementById('inv-inward')?.value);
+      const consumed = parseCurrencyNum(document.getElementById('inv-consumed')?.value);
+      const bal = computeInvBalance(inward, consumed);
+      const el = document.getElementById('inv-balance-preview');
+      if (el) el.textContent = String(bal);
+    }
+
     function getLocalInventory() {
       try {
         const raw = localStorage.getItem(INVENTORY_STORAGE_KEY);
@@ -1009,10 +1031,11 @@
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
+      const today = new Date().toISOString().split('T')[0];
       return [
-        { id: 'INV-001', name: 'No. of Balls', category: 'Balls', quantity: 24, minQty: 10, unit: 'pcs', location: 'Pavilion Locker', owner: 'Raj', notes: 'Match leather & tennis balls', updatedAt: new Date().toISOString().split('T')[0] },
-        { id: 'INV-002', name: 'Stumps Set', category: 'Equipment', quantity: 4, minQty: 2, unit: 'sets', location: 'Ground Shed', owner: 'Rahul', notes: 'With bails', updatedAt: new Date().toISOString().split('T')[0] },
-        { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: new Date().toISOString().split('T')[0] }
+        { id: 'INV-001', name: 'No. of Balls', category: 'Balls', inwardQty: 30, consumedQty: 6, quantity: 24, minQty: 10, unit: 'pcs', location: 'Pavilion Locker', owner: 'Raj', notes: 'Match leather & tennis balls', updatedAt: today },
+        { id: 'INV-002', name: 'Stumps Set', category: 'Equipment', inwardQty: 4, consumedQty: 0, quantity: 4, minQty: 2, unit: 'sets', location: 'Ground Shed', owner: 'Rahul', notes: 'With bails', updatedAt: today },
+        { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', inwardQty: 36, consumedQty: 6, quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: today }
       ];
     }
     function saveLocalInventory(list) {
@@ -1020,18 +1043,27 @@
     }
     function getInventoryItems() {
       if (Array.isArray(APP_DATA.inventory) && APP_DATA.inventory.length > 0) {
-        return APP_DATA.inventory.map((item, i) => ({
-          id: String(item.id || item['Item ID'] || `INV-${String(i + 1).padStart(3, '0')}`).trim(),
-          name: String(item.name || item['Item Name'] || 'Item').trim(),
-          category: String(item.category || item['Category'] || 'Equipment').trim(),
-          quantity: parseCurrencyNum(item.quantity ?? item['Quantity']),
-          minQty: parseCurrencyNum(item.minQty ?? item['Min Qty'] ?? 5),
-          unit: String(item.unit || item['Unit'] || 'pcs').trim(),
-          location: String(item.location || item['Location'] || '').trim(),
-          owner: normalizeOwner(item.owner || item['Managed By'] || 'Unassigned'),
-          notes: String(item.notes || item['Notes'] || '').trim(),
-          updatedAt: String(item.updatedAt || item['Updated At'] || '').trim()
-        }));
+        return APP_DATA.inventory.map((item, i) => {
+          const hasInward = item.inwardQty !== undefined || item['Inward Qty'] !== undefined;
+          const inwardQty = hasInward ? parseCurrencyNum(item.inwardQty ?? item['Inward Qty']) : parseCurrencyNum(item.quantity ?? item['Quantity']);
+          const consumedQty = parseCurrencyNum(item.consumedQty ?? item['Consumed Qty']);
+          const rawBal = item.balanceQty ?? item['Balance Qty'];
+          const balanceQty = (rawBal !== undefined && rawBal !== '') ? parseCurrencyNum(rawBal) : computeInvBalance(inwardQty, consumedQty);
+          return {
+            id: String(item.id || item['Item ID'] || `INV-${String(i + 1).padStart(3, '0')}`).trim(),
+            name: String(item.name || item['Item Name'] || 'Item').trim(),
+            category: String(item.category || item['Category'] || 'Equipment').trim(),
+            inwardQty,
+            consumedQty,
+            quantity: balanceQty,
+            minQty: parseCurrencyNum(item.minQty ?? item['Min Qty'] ?? 5),
+            unit: String(item.unit || item['Unit'] || 'pcs').trim(),
+            location: String(item.location || item['Location'] || '').trim(),
+            owner: normalizeOwner(item.owner || item['Managed By'] || 'Unassigned'),
+            notes: String(item.notes || item['Notes'] || '').trim(),
+            updatedAt: String(item.updatedAt || item['Updated At'] || '').trim()
+          };
+        });
       }
       return getLocalInventory();
     }
@@ -1056,16 +1088,18 @@
       const found = itemId ? items.find(x => x.id === itemId) : null;
       document.getElementById('inv-id').value = found ? found.id : '';
       document.getElementById('inv-modal-title').textContent = found ? 'Edit Inventory Item' : 'Add Inventory Item';
-      document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update stock & details` : 'Track balls, stumps, cones & supplies';
+      document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update inward, consumed & details` : 'Track balls, stumps, cones & supplies';
       document.getElementById('inv-name').value = found ? found.name : '';
       document.getElementById('inv-cat').value = found ? found.category : 'Balls';
       document.getElementById('inv-unit').value = found ? found.unit : 'pcs';
-      document.getElementById('inv-qty').value = found ? found.quantity : 0;
+      document.getElementById('inv-inward').value = found ? found.inwardQty : 0;
+      document.getElementById('inv-consumed').value = found ? found.consumedQty : 0;
       document.getElementById('inv-min').value = found ? found.minQty : 5;
       document.getElementById('inv-loc').value = found ? found.location : '';
       document.getElementById('inv-owner').value = found ? found.owner : 'Raj';
       document.getElementById('inv-notes').value = found ? found.notes : '';
       document.getElementById('del-inv-btn').style.display = found ? 'block' : 'none';
+      syncInventoryBalancePreview();
       toggleModal('inventory-modal', true);
     }
 
@@ -1073,12 +1107,18 @@
       e.preventDefault();
       if (isViewOnly()) return;
       const existingId = document.getElementById('inv-id').value.trim();
+      const inwardQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward').value));
+      const consumedQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed').value));
+      const balanceQty = computeInvBalance(inwardQty, consumedQty);
       const payload = {
         id: existingId || ('INV-' + String(Date.now()).slice(-5)),
         name: document.getElementById('inv-name').value.trim(),
         category: document.getElementById('inv-cat').value,
         unit: document.getElementById('inv-unit').value.trim() || 'pcs',
-        quantity: Math.max(0, parseCurrencyNum(document.getElementById('inv-qty').value)),
+        inwardQty,
+        consumedQty,
+        balanceQty,
+        quantity: balanceQty,
         minQty: Math.max(0, parseCurrencyNum(document.getElementById('inv-min').value)),
         location: document.getElementById('inv-loc').value.trim(),
         owner: normalizeOwner(document.getElementById('inv-owner').value),
@@ -1099,22 +1139,26 @@
       const action = existingId ? 'updateInventoryItem' : 'addInventoryItem';
       apiPost({ action, payload }).then(res => {
         if (res && res.ok) {
-          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.quantity} ${payload.unit})`);
+          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (In:${inwardQty} Cons:${consumedQty} Bal:${balanceQty})`);
         }
       }).catch(() => {});
     }
 
-    async function adjustInventoryQty(itemId, delta) {
+    async function adjustInventoryField(itemId, field, delta) {
       if (isViewOnly()) return;
       const list = getInventoryItems().slice();
       const idx = list.findIndex(x => x.id === itemId);
       if (idx < 0) return;
-      list[idx].quantity = Math.max(0, parseCurrencyNum(list[idx].quantity) + delta);
-      list[idx].updatedAt = new Date().toISOString().split('T')[0];
+      const item = { ...list[idx] };
+      if (field === 'inward') item.inwardQty = Math.max(0, parseCurrencyNum(item.inwardQty) + delta);
+      if (field === 'consumed') item.consumedQty = Math.max(0, parseCurrencyNum(item.consumedQty) + delta);
+      item.quantity = item.balanceQty = computeInvBalance(item.inwardQty, item.consumedQty);
+      item.updatedAt = new Date().toISOString().split('T')[0];
+      list[idx] = item;
       APP_DATA.inventory = list;
       saveLocalInventory(list);
       renderInventory();
-      apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
+      apiPost({ action: 'updateInventoryItem', payload: item }).catch(() => {});
     }
 
     async function deleteInventoryItem(itemId) {
@@ -1134,17 +1178,18 @@
     function renderInventory() {
       const items = getInventoryItems();
       const q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
-      const totalItems = items.length;
-      const totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.quantity), 0);
+      const totalInward = items.reduce((s, x) => s + parseCurrencyNum(x.inwardQty), 0);
+      const totalConsumed = items.reduce((s, x) => s + parseCurrencyNum(x.consumedQty), 0);
+      const totalBalance = items.reduce((s, x) => s + parseCurrencyNum(x.quantity), 0);
       const alerts = items.filter(x => x.quantity <= 0 || x.quantity <= x.minQty).length;
 
       const pill = document.getElementById('inv-count-pill');
       if (pill) pill.textContent = alerts;
 
       document.getElementById('inventory-kpis').innerHTML = `
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Items</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${totalItems}</div></div>
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Total Units</div><div class="kpi-val" style="font-size:16px;color:var(--accent);">${totalQty}</div></div>
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Low / Out</div><div class="kpi-val" style="font-size:16px;color:${alerts ? 'var(--warn)' : 'var(--accent)'};">${alerts}</div></div>`;
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Inward</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${totalInward}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Consumed</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${totalConsumed}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">In Stock</div><div class="kpi-val" style="font-size:16px;color:var(--accent);">${totalBalance}</div></div>`;
 
       const filtered = items.filter(item => {
         const isOut = item.quantity <= 0;
@@ -1171,16 +1216,32 @@
             </div>
             <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
               <span class="badge ${badgeCls}">${badgeLbl}</span>
-              <div class="qty-stepper">
-                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', -1)">−</button>
-                <span class="qty-val">${item.quantity}</span>
-                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', 1)">+</button>
-              </div>
               <button type="button" class="btn-danger-sm" onclick="deleteInventoryItem('${item.id}')">Delete</button>
             </div>
           </div>
+          <div class="settlement-grid" style="margin-top:8px;" onclick="event.stopPropagation()">
+            <div class="settlement-cell">
+              <div class="muted">Inward</div>
+              <div class="qty-stepper" style="margin-top:4px;">
+                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','inward',-1)">−</button>
+                <span class="qty-val">${item.inwardQty}</span>
+                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','inward',1)">+</button>
+              </div>
+            </div>
+            <div class="settlement-cell">
+              <div class="muted">Consumed</div>
+              <div class="qty-stepper" style="margin-top:4px;">
+                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','consumed',-1)">−</button>
+                <span class="qty-val" style="color:var(--warn);">${item.consumedQty}</span>
+                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','consumed',1)">+</button>
+              </div>
+            </div>
+            <div class="settlement-cell">
+              <div class="muted">Balance</div>
+              <strong style="font-size:16px;color:${isOut ? 'var(--danger)' : isLow ? 'var(--warn)' : 'var(--accent)'};display:block;margin-top:6px;">${item.quantity} ${item.unit}</strong>
+            </div>
+          </div>
           <div class="exp-meta">
-            <span class="exp-tag">Unit: ${item.unit}</span>
             <span class="exp-tag">Min Alert: ${item.minQty}</span>
             <span class="exp-tag">Owner: ${item.owner}</span>
             ${item.updatedAt ? `<span class="exp-tag">Updated: ${formatShortDateWithDay(item.updatedAt)}</span>` : ''}
@@ -1362,8 +1423,8 @@
         const makeSheet = (name, headers, rows) => `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table><Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${r.map(val => `<Cell><Data ss:Type="${typeof val === 'number' && !isNaN(val) ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet>`;
         const matchRows = (APP_DATA.matches || []).map(m => [m['Match ID'] || '', formatShortDateWithDay(m['Date']) || m['Date'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Cost']), parseCurrencyNum(m['Refreshment Amount']), parseCurrencyNum(m['Net Total'])]);
         const expRows = (APP_DATA.expenses || []).map(e => [e['Expense ID'] || '', formatShortDateWithDay(e['Date']) || e['Date'] || '', normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']), normalizeOwner(e['Paid By']), e['Notes'] || '']);
-        const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.quantity, i.minQty, i.unit, i.location, i.owner, i.notes]);
-        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Quantity', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}</Workbook>`;
+        const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.inwardQty, i.consumedQty, i.quantity, i.minQty, i.unit, i.location, i.owner, i.notes]);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Inward Qty', 'Consumed Qty', 'Balance Qty', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
         const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
