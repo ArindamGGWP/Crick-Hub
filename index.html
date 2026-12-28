@@ -128,8 +128,15 @@
       font-weight: 600;
     }
 
-    .tab-panel { display: none; padding: 14px 14px 20px; }
+    #tabs-container { overflow-x: clip; }
+    .tab-panel {
+      display: none;
+      padding: 14px 14px 20px;
+      will-change: transform, opacity;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+    }
     .tab-panel.active { display: block; }
+    .tab-panel.dragging { transition: none; }
 
     .card {
       background: var(--card);
@@ -812,6 +819,115 @@
 
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
+
+    // Gesture-gated horizontal swipe to switch tabs smoothly
+    (function enableSmoothTabSwipe() {
+      const host = document.getElementById('tabs-container');
+      if (!host) return;
+
+      const THRESHOLD_RATIO = 0.28;
+      const VELOCITY_THRESHOLD = 0.45;
+      const LOCK_SLOPE = 1.35;
+
+      let startX = 0, startY = 0, startTime = 0, lastDx = 0;
+      let tracking = false, axisLocked = null, activePanel = null;
+
+      const isBlockedTarget = (el) =>
+        !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
+
+      host.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
+        if (isBlockedTarget(e.target)) return;
+
+        const panel = document.getElementById('tab-' + CURRENT_TAB);
+        if (!panel) return;
+
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = performance.now();
+        lastDx = 0;
+        tracking = true;
+        axisLocked = null;
+        activePanel = panel;
+      }, { passive: true });
+
+      host.addEventListener('touchmove', (e) => {
+        if (!tracking || !activePanel || !e.touches || e.touches.length !== 1) return;
+
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!axisLocked) {
+          if (Math.hypot(dx, dy) < 10) return;
+          axisLocked = Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE ? 'x' : 'y';
+          if (axisLocked === 'x') activePanel.classList.add('dragging');
+        }
+
+        if (axisLocked !== 'x') return;
+
+        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const atStart = idx === 0 && dx > 0;
+        const atEnd = idx === TAB_ORDER.length - 1 && dx < 0;
+        const dampedDx = (atStart || atEnd) ? dx * 0.25 : dx;
+
+        lastDx = dampedDx;
+        activePanel.style.transform = `translate3d(${dampedDx}px, 0, 0)`;
+        activePanel.style.opacity = String(Math.max(0.72, 1 - Math.abs(dampedDx) / 900));
+        e.preventDefault();
+      }, { passive: false });
+
+      const finishSwipe = () => {
+        if (!tracking || !activePanel) return;
+        const panel = activePanel;
+        const dx = lastDx;
+        const dt = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(dx) / dt;
+        const width = host.clientWidth || window.innerWidth || 360;
+
+        tracking = false;
+        activePanel = null;
+        panel.classList.remove('dragging');
+
+        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
+        let nextTab = null;
+
+        if (dx < -width * THRESHOLD_RATIO || (dx < -48 && velocity > VELOCITY_THRESHOLD)) {
+          if (idx < TAB_ORDER.length - 1) nextTab = TAB_ORDER[idx + 1];
+        } else if (dx > width * THRESHOLD_RATIO || (dx > 48 && velocity > VELOCITY_THRESHOLD)) {
+          if (idx > 0) nextTab = TAB_ORDER[idx - 1];
+        }
+
+        if (!nextTab) {
+          panel.style.transform = '';
+          panel.style.opacity = '';
+          return;
+        }
+
+        const exitX = dx < 0 ? -width * 0.35 : width * 0.35;
+        panel.style.transform = `translate3d(${exitX}px, 0, 0)`;
+        panel.style.opacity = '0';
+
+        setTimeout(() => {
+          panel.style.transform = '';
+          panel.style.opacity = '';
+          switchTab(nextTab);
+          const incoming = document.getElementById('tab-' + nextTab);
+          if (incoming) {
+            incoming.classList.add('dragging');
+            incoming.style.transform = `translate3d(${-exitX * 0.45}px, 0, 0)`;
+            incoming.style.opacity = '0.6';
+            requestAnimationFrame(() => {
+              incoming.classList.remove('dragging');
+              incoming.style.transform = '';
+              incoming.style.opacity = '';
+            });
+          }
+        }, 120);
+      };
+
+      host.addEventListener('touchend', finishSwipe, { passive: true });
+      host.addEventListener('touchcancel', finishSwipe, { passive: true });
+    })();
 
     let LOADER_COUNT = 0;
     function showLoader(text = 'Syncing data...') {
