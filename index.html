@@ -132,19 +132,23 @@
       font-weight: 600;
     }
 
-    /* Smooth dual-panel stage */
+    /* Ultra-smooth GPU-composited dual-panel stage */
     #tabs-container {
       position: relative;
-      overflow-x: clip;
+      flex: 1;
+      overflow: hidden;
       touch-action: pan-y pinch-zoom;
+      contain: layout style;
     }
     .tab-panel {
       display: none;
+      width: 100%;
+      min-height: calc(100dvh - 160px);
       padding: 14px 14px 24px;
       touch-action: pan-y pinch-zoom;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      will-change: transform;
+      transform: translate3d(0, 0, 0);
     }
     .tab-panel.active {
       display: block;
@@ -156,19 +160,18 @@
       position: absolute;
       top: 0;
       left: 0;
-      right: 0;
-      z-index: 1;
+      width: 100%;
+      z-index: 3;
       pointer-events: none;
-      box-shadow: -18px 0 34px rgba(0, 0, 0, 0.42);
+      background: var(--bg);
+      box-shadow: -12px 0 28px rgba(0, 0, 0, 0.38);
     }
     .tab-panel.slide-stage.from-left {
-      box-shadow: 18px 0 34px rgba(0, 0, 0, 0.42);
+      box-shadow: 12px 0 28px rgba(0, 0, 0, 0.38);
     }
-    .tab-panel.animating {
-      transition: transform 320ms cubic-bezier(0.18, 0.89, 0.32, 1.02);
-    }
-    .tab-panel.snap-back {
-      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    .tab-panel.slide-anim {
+      transition: transform 290ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+      will-change: transform, opacity;
     }
 
     .card {
@@ -350,7 +353,7 @@
       border: 1px solid rgba(16, 185, 129, 0.36);
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
       pointer-events: none;
-      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, width;
     }
     .nav-indicator.tracking {
@@ -830,7 +833,7 @@
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
-    let SLIDE_LOCK = false;
+    let SLIDE_TOKEN = 0;
     let SLIDE_CLEANUP_TIMER = null;
 
     function getNavBtnRect(tabId) {
@@ -857,12 +860,67 @@
       nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
     }
 
-    function clearSlideClasses(panel) {
+    function resetPanel(panel) {
       if (!panel) return;
-      panel.classList.remove('slide-stage', 'from-left', 'from-right', 'animating', 'snap-back');
+      panel.classList.remove('slide-stage', 'from-left', 'from-right', 'slide-anim');
       panel.style.transform = '';
-      panel.style.minHeight = '';
-      panel.style.boxShadow = '';
+      panel.style.opacity = '';
+    }
+
+    function setActiveHeader(id) {
+      CURRENT_TAB = id;
+      document.getElementById('page-title').textContent = TAB_TITLES[id];
+      document.querySelectorAll('.bnav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === id);
+      });
+    }
+
+    function animatePanels(oldPanel, newPanel, dir, startOldDx, startNewDx) {
+      const token = ++SLIDE_TOKEN;
+      clearTimeout(SLIDE_CLEANUP_TIMER);
+
+      const width = (document.getElementById('tabs-container')?.clientWidth) || window.innerWidth || 360;
+      const oldTargetX = dir > 0 ? -width * 0.32 : width * 0.32;
+
+      resetPanel(oldPanel);
+      resetPanel(newPanel);
+
+      oldPanel.classList.add('active');
+      newPanel.classList.add('slide-stage', dir > 0 ? 'from-right' : 'from-left');
+
+      oldPanel.style.transform = `translate3d(${startOldDx}px, 0, 0)`;
+      newPanel.style.transform = `translate3d(${startNewDx}px, 0, 0)`;
+      newPanel.style.opacity = '0.96';
+
+      void newPanel.offsetWidth;
+
+      requestAnimationFrame(() => {
+        if (token !== SLIDE_TOKEN) return;
+        oldPanel.classList.add('slide-anim');
+        newPanel.classList.add('slide-anim');
+        oldPanel.style.transform = `translate3d(${oldTargetX}px, 0, 0)`;
+        oldPanel.style.opacity = '0.45';
+        newPanel.style.transform = 'translate3d(0, 0, 0)';
+        newPanel.style.opacity = '1';
+      });
+
+      const finalize = () => {
+        if (token !== SLIDE_TOKEN) return;
+        clearTimeout(SLIDE_CLEANUP_TIMER);
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          if (p !== newPanel) p.classList.remove('active');
+          resetPanel(p);
+        });
+        newPanel.classList.add('active');
+        syncDockIndicator();
+      };
+
+      newPanel.addEventListener('transitionend', function onEnd(ev) {
+        if (ev.target !== newPanel || ev.propertyName !== 'transform') return;
+        newPanel.removeEventListener('transitionend', onEnd);
+        finalize();
+      });
+      SLIDE_CLEANUP_TIMER = setTimeout(finalize, 340);
     }
 
     function switchTab(id, animOpts) {
@@ -876,71 +934,13 @@
         ? animOpts.direction
         : (nextIdx >= prevIdx ? 1 : -1);
 
-      const host = document.getElementById('tabs-container');
       const oldPanel = document.getElementById('tab-' + prevTab);
       const newPanel = document.getElementById('tab-' + id);
+      setActiveHeader(id);
 
-      CURRENT_TAB = id;
-      document.getElementById('page-title').textContent = TAB_TITLES[id];
-      document.querySelectorAll('.bnav-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-tab') === id);
-      });
-
-      clearTimeout(SLIDE_CLEANUP_TIMER);
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        if (p !== oldPanel && p !== newPanel) {
-          p.classList.remove('active');
-          clearSlideClasses(p);
-        }
-      });
-
-      const width = (host && host.clientWidth) || window.innerWidth || 360;
-      const fromSwipe = !!(animOpts && animOpts.fromSwipe);
-
+      const width = (document.getElementById('tabs-container')?.clientWidth) || window.innerWidth || 360;
       if (oldPanel && newPanel) {
-        const startOffset = fromSwipe
-          ? (dir > 0 ? Math.max(0, width + (animOpts.currentDx || 0)) : Math.min(0, -width + (animOpts.currentDx || 0)))
-          : (dir > 0 ? width : -width);
-
-        const stageHeight = Math.max(oldPanel.offsetHeight || 0, newPanel.scrollHeight || 0);
-        if (host) host.style.minHeight = stageHeight + 'px';
-
-        newPanel.classList.remove('active', 'animating', 'snap-back');
-        newPanel.classList.add('slide-stage', dir > 0 ? 'from-right' : 'from-left');
-        newPanel.style.transform = `translate3d(${startOffset}px, 0, 0)`;
-
-        if (fromSwipe && typeof animOpts.currentDx === 'number') {
-          oldPanel.classList.remove('animating', 'snap-back');
-          oldPanel.style.transform = `translate3d(${animOpts.currentDx}px, 0, 0)`;
-        }
-
-        void newPanel.offsetWidth;
-        SLIDE_LOCK = true;
-
-        requestAnimationFrame(() => {
-          oldPanel.classList.add('animating');
-          newPanel.classList.add('animating');
-          oldPanel.style.transform = `translate3d(${dir > 0 ? -width * 0.28 : width * 0.28}px, 0, 0)`;
-          newPanel.style.transform = 'translate3d(0, 0, 0)';
-        });
-
-        const finishTransition = () => {
-          clearTimeout(SLIDE_CLEANUP_TIMER);
-          oldPanel.classList.remove('active');
-          clearSlideClasses(oldPanel);
-          clearSlideClasses(newPanel);
-          newPanel.classList.add('active');
-          if (host) host.style.minHeight = '';
-          SLIDE_LOCK = false;
-          syncDockIndicator();
-        };
-
-        newPanel.addEventListener('transitionend', function onEnd(ev) {
-          if (ev.target !== newPanel || ev.propertyName !== 'transform') return;
-          newPanel.removeEventListener('transitionend', onEnd);
-          finishTransition();
-        });
-        SLIDE_CLEANUP_TIMER = setTimeout(finishTransition, 380);
+        animatePanels(oldPanel, newPanel, dir, 0, dir > 0 ? width : -width);
       } else if (newPanel) {
         newPanel.classList.add('active');
         syncDockIndicator();
@@ -950,42 +950,76 @@
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
-    // Live dual-panel swipe with dock pill tracking
+    // Smooth 1:1 finger-tracked swipe across ALL tabs (including Stock -> Teams -> Logs)
     (function enableSmoothTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
 
-      const THRESHOLD_RATIO = 0.24;
-      const VELOCITY_THRESHOLD = 0.38;
-      const LOCK_SLOPE = 1.5;
+      const COMMIT_RATIO = 0.22;
+      const COMMIT_VEL = 0.35;
 
       let startX = 0, startY = 0, startTime = 0, lastDx = 0;
       let tracking = false, axisLocked = null;
       let activePanel = null, neighborPanel = null, neighborDir = 0;
+      let rafPending = false, queuedDx = 0;
 
       const isBlockedTarget = (el) =>
         !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
 
-      function cleanupDrag() {
+      function clearDragVisuals() {
         const ind = document.getElementById('nav-indicator');
         if (ind) ind.classList.remove('tracking');
-        if (activePanel) {
-          activePanel.classList.remove('animating');
-          activePanel.style.transform = '';
-        }
-        if (neighborPanel) {
-          neighborPanel.classList.remove('active');
-          clearSlideClasses(neighborPanel);
-        }
-        host.style.minHeight = '';
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          if (!p.classList.contains('active')) p.classList.remove('active');
+          resetPanel(p);
+        });
         activePanel = null;
         neighborPanel = null;
         neighborDir = 0;
+        rafPending = false;
+      }
+
+      function applyDragFrame() {
+        rafPending = false;
+        if (!tracking || !activePanel || axisLocked !== 'x') return;
+
+        const width = host.clientWidth || window.innerWidth || 360;
+        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const dx = queuedDx;
+
+        if (!neighborPanel) {
+          const rubber = dx * 0.25;
+          activePanel.style.transform = `translate3d(${rubber}px, 0, 0)`;
+          return;
+        }
+
+        const clamped = Math.max(-width, Math.min(width, dx));
+        activePanel.style.transform = `translate3d(${clamped * 0.32}px, 0, 0)`;
+        activePanel.style.opacity = String(Math.max(0.55, 1 - Math.abs(clamped) / width * 0.45));
+
+        const incomingX = neighborDir > 0 ? (width + clamped) : (-width + clamped);
+        neighborPanel.style.transform = `translate3d(${incomingX}px, 0, 0)`;
+        neighborPanel.style.opacity = '1';
+
+        const curRect = getNavBtnRect(CURRENT_TAB);
+        const nextRect = getNavBtnRect(TAB_ORDER[curIdx + neighborDir]);
+        if (curRect && nextRect) {
+          const t = Math.min(1, Math.abs(clamped) / width);
+          setDockIndicatorAt(
+            curRect.left + (nextRect.left - curRect.left) * t,
+            curRect.width + (nextRect.width - curRect.width) * t,
+            true
+          );
+        }
       }
 
       host.addEventListener('touchstart', (e) => {
-        if (SLIDE_LOCK || !e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
+        if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
         if (isBlockedTarget(e.target)) return;
+
+        // Always allow starting a new swipe even if a previous animation is settling
+        if (tracking) clearDragVisuals();
+
         const panel = document.getElementById('tab-' + CURRENT_TAB);
         if (!panel) return;
         startX = e.touches[0].clientX;
@@ -1005,8 +1039,8 @@
         const dy = e.touches[0].clientY - startY;
 
         if (!axisLocked) {
-          if (Math.hypot(dx, dy) < 14) return;
-          axisLocked = (Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE && Math.abs(dy) < 24) ? 'x' : 'y';
+          if (Math.hypot(dx, dy) < 12) return;
+          axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.45 && Math.abs(dy) < 28) ? 'x' : 'y';
           if (axisLocked === 'x') {
             const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
             const wantDir = dx < 0 ? 1 : -1;
@@ -1015,8 +1049,7 @@
               neighborDir = wantDir;
               neighborPanel = document.getElementById('tab-' + TAB_ORDER[nextIdx]);
               if (neighborPanel) {
-                host.style.minHeight = Math.max(activePanel.offsetHeight || 0, neighborPanel.scrollHeight || 0) + 'px';
-                neighborPanel.classList.remove('active', 'animating', 'snap-back');
+                resetPanel(neighborPanel);
                 neighborPanel.classList.add('slide-stage', neighborDir > 0 ? 'from-right' : 'from-left');
               }
             }
@@ -1024,30 +1057,11 @@
         }
         if (axisLocked !== 'x') return;
 
-        const width = host.clientWidth || window.innerWidth || 360;
-        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const atEdge = (curIdx === 0 && dx > 0) || (curIdx === TAB_ORDER.length - 1 && dx < 0);
-
-        if (atEdge || !neighborPanel) {
-          lastDx = dx * 0.22;
-          activePanel.style.transform = `translate3d(${lastDx}px, 0, 0)`;
-          return;
-        }
-
-        const clampedDx = Math.max(-width, Math.min(width, dx));
-        lastDx = clampedDx;
-        activePanel.style.transform = `translate3d(${clampedDx * 0.32}px, 0, 0)`;
-        const incomingX = neighborDir > 0 ? (width + clampedDx) : (-width + clampedDx);
-        neighborPanel.style.transform = `translate3d(${incomingX}px, 0, 0)`;
-
-        // Live dock pill tracking
-        const curRect = getNavBtnRect(CURRENT_TAB);
-        const nextRect = getNavBtnRect(TAB_ORDER[curIdx + neighborDir]);
-        if (curRect && nextRect) {
-          const t = Math.min(1, Math.abs(clampedDx) / width);
-          const left = curRect.left + (nextRect.left - curRect.left) * t;
-          const w = curRect.width + (nextRect.width - curRect.width) * t;
-          setDockIndicatorAt(left, w, true);
+        lastDx = dx;
+        queuedDx = dx;
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(applyDragFrame);
         }
       }, { passive: true });
 
@@ -1067,78 +1081,54 @@
         activePanel = null;
         neighborPanel = null;
         neighborDir = 0;
+        rafPending = false;
 
         const ind = document.getElementById('nav-indicator');
         if (ind) ind.classList.remove('tracking');
 
         if (!lockedX) {
-          panel.style.transform = '';
+          resetPanel(panel);
           return;
         }
 
         const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
         const nextIdx = curIdx + nDir;
         const committed = nPanel && nextIdx >= 0 && nextIdx < TAB_ORDER.length &&
-          (Math.abs(dx) > width * THRESHOLD_RATIO || (Math.abs(dx) > 44 && velocity > VELOCITY_THRESHOLD));
+          (Math.abs(dx) > width * COMMIT_RATIO || (Math.abs(dx) > 40 && velocity > COMMIT_VEL));
 
         if (!committed) {
-          panel.classList.add('snap-back');
+          const token = ++SLIDE_TOKEN;
+          panel.classList.add('slide-anim');
           panel.style.transform = 'translate3d(0, 0, 0)';
+          panel.style.opacity = '1';
           if (nPanel) {
-            nPanel.classList.add('snap-back');
+            nPanel.classList.add('slide-anim');
             nPanel.style.transform = `translate3d(${nDir > 0 ? width : -width}px, 0, 0)`;
           }
           syncDockIndicator();
-          setTimeout(() => {
-            panel.classList.remove('snap-back');
-            panel.style.transform = '';
-            if (nPanel) {
-              nPanel.classList.remove('active');
-              clearSlideClasses(nPanel);
-            }
-            host.style.minHeight = '';
-          }, 265);
+          SLIDE_CLEANUP_TIMER = setTimeout(() => {
+            if (token !== SLIDE_TOKEN) return;
+            resetPanel(panel);
+            if (nPanel) { nPanel.classList.remove('active'); resetPanel(nPanel); }
+          }, 300);
           return;
         }
 
         const nextTab = TAB_ORDER[nextIdx];
-        CURRENT_TAB = nextTab;
-        document.getElementById('page-title').textContent = TAB_TITLES[nextTab];
-        document.querySelectorAll('.bnav-btn').forEach(b => {
-          b.classList.toggle('active', b.getAttribute('data-tab') === nextTab);
-        });
+        setActiveHeader(nextTab);
         syncDockIndicator();
 
-        SLIDE_LOCK = true;
-        requestAnimationFrame(() => {
-          panel.classList.add('animating');
-          nPanel.classList.add('animating');
-          panel.style.transform = `translate3d(${nDir > 0 ? -width * 0.28 : width * 0.28}px, 0, 0)`;
-          nPanel.style.transform = 'translate3d(0, 0, 0)';
-        });
+        const clamped = Math.max(-width, Math.min(width, dx));
+        const startOldDx = clamped * 0.32;
+        const startNewDx = nDir > 0 ? (width + clamped) : (-width + clamped);
+        animatePanels(panel, nPanel, nDir, startOldDx, startNewDx);
 
-        const done = () => {
-          clearTimeout(SLIDE_CLEANUP_TIMER);
-          panel.classList.remove('active');
-          clearSlideClasses(panel);
-          clearSlideClasses(nPanel);
-          nPanel.classList.add('active');
-          host.style.minHeight = '';
-          SLIDE_LOCK = false;
-          if (window.scrollY > 4) window.scrollTo(0, 0);
-          if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
-        };
-
-        nPanel.addEventListener('transitionend', function onEnd(ev) {
-          if (ev.target !== nPanel || ev.propertyName !== 'transform') return;
-          nPanel.removeEventListener('transitionend', onEnd);
-          done();
-        });
-        SLIDE_CLEANUP_TIMER = setTimeout(done, 380);
+        if (window.scrollY > 4) window.scrollTo(0, 0);
+        if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
       };
 
       host.addEventListener('touchend', finishSwipe, { passive: true });
-      host.addEventListener('touchcancel', () => { tracking = false; cleanupDrag(); syncDockIndicator(); }, { passive: true });
+      host.addEventListener('touchcancel', () => { tracking = false; clearDragVisuals(); syncDockIndicator(); }, { passive: true });
     })();
 
     window.addEventListener('resize', syncDockIndicator, { passive: true });
