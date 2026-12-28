@@ -30,11 +30,6 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html, body, .app-shell, .tab-panel, .modal-box {
-      overscroll-behavior-y: none;
-      overscroll-behavior: none;
-    }
-
     html, body {
       margin: 0;
       padding: 0;
@@ -128,15 +123,38 @@
       font-weight: 600;
     }
 
-    #tabs-container { overflow-x: clip; }
+    /* Smooth stage for cross-sliding panels without blocking vertical scroll */
+    #tabs-container {
+      position: relative;
+      overflow-x: clip;
+      touch-action: pan-y;
+    }
     .tab-panel {
       display: none;
       padding: 14px 14px 20px;
+      touch-action: pan-y;
       will-change: transform, opacity;
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+      transition: transform 210ms cubic-bezier(0.2, 0.85, 0.3, 1), opacity 180ms ease;
     }
     .tab-panel.active { display: block; }
-    .tab-panel.dragging { transition: none; }
+    .tab-panel.slide-leaving {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .tab-panel.slide-entering {
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+    .tab-panel.dragging,
+    .tab-panel.no-anim {
+      transition: none !important;
+    }
 
     .card {
       background: var(--card);
@@ -188,6 +206,7 @@
       margin: 0 -14px 10px;
       padding: 0 14px 2px;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
     }
     .chip-row::-webkit-scrollbar { display: none; }
     @media (min-width: 640px) { .chip-row { flex-wrap: wrap; margin: 0 0 10px; padding: 0; } }
@@ -786,21 +805,6 @@
     const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v1';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    // Prevent accidental pull-to-refresh at top of page while keeping normal scroll & modals smooth
-    (function disablePullToRefresh() {
-      let startY = 0;
-      window.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
-      }, { passive: true });
-      window.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (document.querySelector('.modal.open')) return;
-        const deltaY = e.touches[0].clientY - startY;
-        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-        if (scrollTop <= 0 && deltaY > 0) e.preventDefault();
-      }, { passive: false });
-    })();
-
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'inventory', 'teams', 'activity'];
     const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', inventory: 'Inventory', teams: 'Teams', activity: 'Activity Log' };
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -820,14 +824,71 @@
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
-    // Gesture-gated horizontal swipe to switch tabs smoothly
+    // Cross-slide animation helper (does not block native vertical scrolling)
+    function animateTabTransition(fromTab, toTab, direction = 1, dragOffset = 0) {
+      const host = document.getElementById('tabs-container');
+      const prevEl = fromTab && fromTab !== toTab ? document.getElementById('tab-' + fromTab) : null;
+      const nextEl = document.getElementById('tab-' + toTab);
+      if (!nextEl) return;
+
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        if (p !== prevEl && p !== nextEl) {
+          p.classList.remove('active', 'slide-leaving', 'slide-entering', 'dragging', 'no-anim');
+          p.style.transform = '';
+          p.style.opacity = '';
+        }
+      });
+
+      const width = host ? (host.clientWidth || window.innerWidth || 360) : 360;
+      const dir = direction >= 0 ? 1 : -1;
+
+      if (prevEl) {
+        const minH = Math.max(prevEl.offsetHeight || 0, nextEl.offsetHeight || 0);
+        if (host && minH) host.style.minHeight = minH + 'px';
+        prevEl.classList.remove('active', 'dragging');
+        prevEl.classList.add('no-anim', 'slide-leaving');
+        prevEl.style.transform = dragOffset ? `translate3d(${dragOffset}px, 0, 0)` : 'translate3d(0, 0, 0)';
+        prevEl.style.opacity = '1';
+      }
+
+      nextEl.classList.remove('dragging', 'slide-leaving');
+      nextEl.classList.add('active', 'no-anim', 'slide-entering');
+      nextEl.style.transform = `translate3d(${dir * Math.min(width * 0.42, 160)}px, 0, 0)`;
+      nextEl.style.opacity = '0.65';
+
+      requestAnimationFrame(() => {
+        if (prevEl) {
+          prevEl.classList.remove('no-anim');
+          prevEl.style.transform = `translate3d(${-dir * width * 0.35}px, 0, 0)`;
+          prevEl.style.opacity = '0';
+        }
+        nextEl.classList.remove('no-anim');
+        nextEl.style.transform = 'translate3d(0, 0, 0)';
+        nextEl.style.opacity = '1';
+      });
+
+      clearTimeout(nextEl._slideTimer);
+      nextEl._slideTimer = setTimeout(() => {
+        if (prevEl) {
+          prevEl.classList.remove('slide-leaving', 'no-anim');
+          prevEl.style.transform = '';
+          prevEl.style.opacity = '';
+        }
+        nextEl.classList.remove('slide-entering', 'no-anim');
+        nextEl.style.transform = '';
+        nextEl.style.opacity = '';
+        if (host) host.style.minHeight = '';
+      }, 230);
+    }
+
+    // Gesture-gated horizontal swipe (never calls preventDefault on vertical scroll)
     (function enableSmoothTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
 
-      const THRESHOLD_RATIO = 0.28;
-      const VELOCITY_THRESHOLD = 0.45;
-      const LOCK_SLOPE = 1.35;
+      const THRESHOLD_RATIO = 0.26;
+      const VELOCITY_THRESHOLD = 0.42;
+      const LOCK_SLOPE = 1.45;
 
       let startX = 0, startY = 0, startTime = 0, lastDx = 0;
       let tracking = false, axisLocked = null, activePanel = null;
@@ -858,8 +919,8 @@
         const dy = e.touches[0].clientY - startY;
 
         if (!axisLocked) {
-          if (Math.hypot(dx, dy) < 10) return;
-          axisLocked = Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE ? 'x' : 'y';
+          if (Math.hypot(dx, dy) < 12) return;
+          axisLocked = (Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE && Math.abs(dy) < 28) ? 'x' : 'y';
           if (axisLocked === 'x') activePanel.classList.add('dragging');
         }
 
@@ -868,33 +929,40 @@
         const idx = TAB_ORDER.indexOf(CURRENT_TAB);
         const atStart = idx === 0 && dx > 0;
         const atEnd = idx === TAB_ORDER.length - 1 && dx < 0;
-        const dampedDx = (atStart || atEnd) ? dx * 0.25 : dx;
+        const dampedDx = (atStart || atEnd) ? dx * 0.22 : dx;
 
         lastDx = dampedDx;
         activePanel.style.transform = `translate3d(${dampedDx}px, 0, 0)`;
-        activePanel.style.opacity = String(Math.max(0.72, 1 - Math.abs(dampedDx) / 900));
-        e.preventDefault();
-      }, { passive: false });
+        activePanel.style.opacity = String(Math.max(0.78, 1 - Math.abs(dampedDx) / 950));
+      }, { passive: true });
 
       const finishSwipe = () => {
         if (!tracking || !activePanel) return;
         const panel = activePanel;
         const dx = lastDx;
+        const lockedX = axisLocked === 'x';
         const dt = Math.max(1, performance.now() - startTime);
         const velocity = Math.abs(dx) / dt;
         const width = host.clientWidth || window.innerWidth || 360;
 
         tracking = false;
+        axisLocked = null;
         activePanel = null;
         panel.classList.remove('dragging');
 
-        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        let nextTab = null;
+        if (!lockedX) {
+          panel.style.transform = '';
+          panel.style.opacity = '';
+          return;
+        }
 
-        if (dx < -width * THRESHOLD_RATIO || (dx < -48 && velocity > VELOCITY_THRESHOLD)) {
-          if (idx < TAB_ORDER.length - 1) nextTab = TAB_ORDER[idx + 1];
-        } else if (dx > width * THRESHOLD_RATIO || (dx > 48 && velocity > VELOCITY_THRESHOLD)) {
-          if (idx > 0) nextTab = TAB_ORDER[idx - 1];
+        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
+        let nextTab = null, dir = 1;
+
+        if (dx < -width * THRESHOLD_RATIO || (dx < -52 && velocity > VELOCITY_THRESHOLD)) {
+          if (idx < TAB_ORDER.length - 1) { nextTab = TAB_ORDER[idx + 1]; dir = 1; }
+        } else if (dx > width * THRESHOLD_RATIO || (dx > 52 && velocity > VELOCITY_THRESHOLD)) {
+          if (idx > 0) { nextTab = TAB_ORDER[idx - 1]; dir = -1; }
         }
 
         if (!nextTab) {
@@ -903,26 +971,7 @@
           return;
         }
 
-        const exitX = dx < 0 ? -width * 0.35 : width * 0.35;
-        panel.style.transform = `translate3d(${exitX}px, 0, 0)`;
-        panel.style.opacity = '0';
-
-        setTimeout(() => {
-          panel.style.transform = '';
-          panel.style.opacity = '';
-          switchTab(nextTab);
-          const incoming = document.getElementById('tab-' + nextTab);
-          if (incoming) {
-            incoming.classList.add('dragging');
-            incoming.style.transform = `translate3d(${-exitX * 0.45}px, 0, 0)`;
-            incoming.style.opacity = '0.6';
-            requestAnimationFrame(() => {
-              incoming.classList.remove('dragging');
-              incoming.style.transform = '';
-              incoming.style.opacity = '';
-            });
-          }
-        }, 120);
+        switchTab(nextTab, { direction: dir, dragOffset: dx });
       };
 
       host.addEventListener('touchend', finishSwipe, { passive: true });
@@ -1166,7 +1215,7 @@
         if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
         syncHistoryState(true); return;
       }
-      if (CURRENT_TAB !== 'summary') { switchTab('summary'); armBackSentinel(); return; }
+      if (CURRENT_TAB !== 'summary') { switchTab('summary', { direction: -1 }); armBackSentinel(); return; }
       promptExitApp();
     });
 
@@ -1345,17 +1394,30 @@
       return { matches: matches || [], expenses: expenses || [], label: 'Overall' };
     }
 
-    function switchTab(id) {
+    function switchTab(id, animOpts) {
       if (!TAB_TITLES[id]) id = 'summary';
+      const prevTab = CURRENT_TAB;
+      const prevIdx = TAB_ORDER.indexOf(prevTab);
+      const nextIdx = TAB_ORDER.indexOf(id);
+      const dir = (animOpts && typeof animOpts.direction === 'number')
+        ? animOpts.direction
+        : (nextIdx >= prevIdx ? 1 : -1);
+
       CURRENT_TAB = id;
       document.getElementById('page-title').textContent = TAB_TITLES[id];
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
       document.querySelectorAll('.bnav-btn').forEach(b => {
         const active = b.getAttribute('data-tab') === id;
         b.classList.toggle('active', active);
         if (active) b.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
       });
-      window.scrollTo(0, 0);
+
+      if (prevTab !== id) {
+        animateTabTransition(prevTab, id, dir, animOpts ? (animOpts.dragOffset || 0) : 0);
+      } else {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
