@@ -33,6 +33,7 @@
     html {
       background: var(--bg);
       overflow-x: clip;
+      overscroll-behavior: none;
     }
 
     body {
@@ -42,6 +43,7 @@
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow-x: clip;
+      overscroll-behavior: none;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -52,6 +54,7 @@
       padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 88px);
       max-width: 1080px;
       margin: 0 auto;
+      overscroll-behavior: none;
     }
 
     /* Top bar */
@@ -59,7 +62,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(13, 21, 35, 0.84);
+      background: rgba(13, 21, 35, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -132,46 +135,41 @@
       font-weight: 600;
     }
 
-    /* Ultra-smooth GPU-composited dual-panel stage */
+    /* Shared-Axis Glide + Depth Stage */
     #tabs-container {
       position: relative;
       flex: 1;
-      overflow: hidden;
+      overflow-x: clip;
+      overscroll-behavior: none;
       touch-action: pan-y pinch-zoom;
-      contain: layout style;
     }
     .tab-panel {
       display: none;
       width: 100%;
-      min-height: calc(100dvh - 160px);
       padding: 14px 14px 24px;
       touch-action: pan-y pinch-zoom;
+      overscroll-behavior: none;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      transform: translate3d(0, 0, 0);
     }
     .tab-panel.active {
       display: block;
-      position: relative;
-      z-index: 2;
     }
-    .tab-panel.slide-stage {
+    .tab-panel.enter-right {
       display: block;
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 3;
-      pointer-events: none;
-      background: var(--bg);
-      box-shadow: -12px 0 28px rgba(0, 0, 0, 0.38);
+      animation: glideInRight 260ms cubic-bezier(0.2, 0.85, 0.2, 1) both;
     }
-    .tab-panel.slide-stage.from-left {
-      box-shadow: 12px 0 28px rgba(0, 0, 0, 0.38);
+    .tab-panel.enter-left {
+      display: block;
+      animation: glideInLeft 260ms cubic-bezier(0.2, 0.85, 0.2, 1) both;
     }
-    .tab-panel.slide-anim {
-      transition: transform 290ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
-      will-change: transform, opacity;
+    @keyframes glideInRight {
+      0% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes glideInLeft {
+      0% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .card {
@@ -331,7 +329,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      background: rgba(13, 21, 35, 0.88);
+      background: rgba(13, 21, 35, 0.90);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       border: 1px solid var(--border-strong);
@@ -349,11 +347,11 @@
       left: 0;
       width: 76px;
       border-radius: 17px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.12));
-      border: 1px solid rgba(16, 185, 129, 0.36);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.25), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
       pointer-events: none;
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 280ms cubic-bezier(0.2, 0.85, 0.2, 1), width 280ms cubic-bezier(0.2, 0.85, 0.2, 1);
       will-change: transform, width;
     }
     .nav-indicator.tracking {
@@ -833,9 +831,6 @@
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
-    let SLIDE_TOKEN = 0;
-    let SLIDE_CLEANUP_TIMER = null;
-
     function getNavBtnRect(tabId) {
       const nav = document.getElementById('bottom-nav');
       const btn = nav ? nav.querySelector(`.bnav-btn[data-tab="${tabId}"]`) : null;
@@ -860,69 +855,6 @@
       nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
     }
 
-    function resetPanel(panel) {
-      if (!panel) return;
-      panel.classList.remove('slide-stage', 'from-left', 'from-right', 'slide-anim');
-      panel.style.transform = '';
-      panel.style.opacity = '';
-    }
-
-    function setActiveHeader(id) {
-      CURRENT_TAB = id;
-      document.getElementById('page-title').textContent = TAB_TITLES[id];
-      document.querySelectorAll('.bnav-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-tab') === id);
-      });
-    }
-
-    function animatePanels(oldPanel, newPanel, dir, startOldDx, startNewDx) {
-      const token = ++SLIDE_TOKEN;
-      clearTimeout(SLIDE_CLEANUP_TIMER);
-
-      const width = (document.getElementById('tabs-container')?.clientWidth) || window.innerWidth || 360;
-      const oldTargetX = dir > 0 ? -width * 0.32 : width * 0.32;
-
-      resetPanel(oldPanel);
-      resetPanel(newPanel);
-
-      oldPanel.classList.add('active');
-      newPanel.classList.add('slide-stage', dir > 0 ? 'from-right' : 'from-left');
-
-      oldPanel.style.transform = `translate3d(${startOldDx}px, 0, 0)`;
-      newPanel.style.transform = `translate3d(${startNewDx}px, 0, 0)`;
-      newPanel.style.opacity = '0.96';
-
-      void newPanel.offsetWidth;
-
-      requestAnimationFrame(() => {
-        if (token !== SLIDE_TOKEN) return;
-        oldPanel.classList.add('slide-anim');
-        newPanel.classList.add('slide-anim');
-        oldPanel.style.transform = `translate3d(${oldTargetX}px, 0, 0)`;
-        oldPanel.style.opacity = '0.45';
-        newPanel.style.transform = 'translate3d(0, 0, 0)';
-        newPanel.style.opacity = '1';
-      });
-
-      const finalize = () => {
-        if (token !== SLIDE_TOKEN) return;
-        clearTimeout(SLIDE_CLEANUP_TIMER);
-        document.querySelectorAll('.tab-panel').forEach(p => {
-          if (p !== newPanel) p.classList.remove('active');
-          resetPanel(p);
-        });
-        newPanel.classList.add('active');
-        syncDockIndicator();
-      };
-
-      newPanel.addEventListener('transitionend', function onEnd(ev) {
-        if (ev.target !== newPanel || ev.propertyName !== 'transform') return;
-        newPanel.removeEventListener('transitionend', onEnd);
-        finalize();
-      });
-      SLIDE_CLEANUP_TIMER = setTimeout(finalize, 340);
-    }
-
     function switchTab(id, animOpts) {
       if (!TAB_TITLES[id]) id = 'summary';
       const prevTab = CURRENT_TAB;
@@ -934,103 +866,66 @@
         ? animOpts.direction
         : (nextIdx >= prevIdx ? 1 : -1);
 
-      const oldPanel = document.getElementById('tab-' + prevTab);
-      const newPanel = document.getElementById('tab-' + id);
-      setActiveHeader(id);
+      CURRENT_TAB = id;
+      document.getElementById('page-title').textContent = TAB_TITLES[id];
+      document.querySelectorAll('.bnav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === id);
+      });
 
-      const width = (document.getElementById('tabs-container')?.clientWidth) || window.innerWidth || 360;
-      if (oldPanel && newPanel) {
-        animatePanels(oldPanel, newPanel, dir, 0, dir > 0 ? width : -width);
-      } else if (newPanel) {
-        newPanel.classList.add('active');
-        syncDockIndicator();
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.remove('active', 'enter-left', 'enter-right');
+        p.style.transform = '';
+      });
+
+      const nextPanel = document.getElementById('tab-' + id);
+      if (nextPanel) {
+        nextPanel.classList.add('active', dir > 0 ? 'enter-right' : 'enter-left');
+        setTimeout(() => nextPanel.classList.remove('enter-right', 'enter-left'), 280);
       }
 
+      syncDockIndicator();
       if (window.scrollY > 4) window.scrollTo(0, 0);
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
-    // Smooth 1:1 finger-tracked swipe across ALL tabs (including Stock -> Teams -> Logs)
+    // Clean, non-blocking swipe gesture with dock pill tracking
     (function enableSmoothTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
 
-      const COMMIT_RATIO = 0.22;
-      const COMMIT_VEL = 0.35;
-
       let startX = 0, startY = 0, startTime = 0, lastDx = 0;
       let tracking = false, axisLocked = null;
-      let activePanel = null, neighborPanel = null, neighborDir = 0;
-      let rafPending = false, queuedDx = 0;
+      let activePanel = null, neighborDir = 0;
 
       const isBlockedTarget = (el) =>
         !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
 
-      function clearDragVisuals() {
+      function resetGesture() {
+        tracking = false;
+        axisLocked = null;
+        neighborDir = 0;
         const ind = document.getElementById('nav-indicator');
         if (ind) ind.classList.remove('tracking');
-        document.querySelectorAll('.tab-panel').forEach(p => {
-          if (!p.classList.contains('active')) p.classList.remove('active');
-          resetPanel(p);
-        });
-        activePanel = null;
-        neighborPanel = null;
-        neighborDir = 0;
-        rafPending = false;
-      }
-
-      function applyDragFrame() {
-        rafPending = false;
-        if (!tracking || !activePanel || axisLocked !== 'x') return;
-
-        const width = host.clientWidth || window.innerWidth || 360;
-        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const dx = queuedDx;
-
-        if (!neighborPanel) {
-          const rubber = dx * 0.25;
-          activePanel.style.transform = `translate3d(${rubber}px, 0, 0)`;
-          return;
-        }
-
-        const clamped = Math.max(-width, Math.min(width, dx));
-        activePanel.style.transform = `translate3d(${clamped * 0.32}px, 0, 0)`;
-        activePanel.style.opacity = String(Math.max(0.55, 1 - Math.abs(clamped) / width * 0.45));
-
-        const incomingX = neighborDir > 0 ? (width + clamped) : (-width + clamped);
-        neighborPanel.style.transform = `translate3d(${incomingX}px, 0, 0)`;
-        neighborPanel.style.opacity = '1';
-
-        const curRect = getNavBtnRect(CURRENT_TAB);
-        const nextRect = getNavBtnRect(TAB_ORDER[curIdx + neighborDir]);
-        if (curRect && nextRect) {
-          const t = Math.min(1, Math.abs(clamped) / width);
-          setDockIndicatorAt(
-            curRect.left + (nextRect.left - curRect.left) * t,
-            curRect.width + (nextRect.width - curRect.width) * t,
-            true
-          );
+        if (activePanel) {
+          activePanel.style.transition = 'transform 200ms cubic-bezier(0.2, 0.85, 0.2, 1)';
+          activePanel.style.transform = '';
+          const p = activePanel;
+          setTimeout(() => { p.style.transition = ''; }, 210);
+          activePanel = null;
         }
       }
 
       host.addEventListener('touchstart', (e) => {
         if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
         if (isBlockedTarget(e.target)) return;
-
-        // Always allow starting a new swipe even if a previous animation is settling
-        if (tracking) clearDragVisuals();
-
-        const panel = document.getElementById('tab-' + CURRENT_TAB);
-        if (!panel) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         startTime = performance.now();
         lastDx = 0;
         tracking = true;
         axisLocked = null;
-        activePanel = panel;
-        neighborPanel = null;
         neighborDir = 0;
+        activePanel = document.getElementById('tab-' + CURRENT_TAB);
       }, { passive: true });
 
       host.addEventListener('touchmove', (e) => {
@@ -1041,94 +936,63 @@
         if (!axisLocked) {
           if (Math.hypot(dx, dy) < 12) return;
           axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.45 && Math.abs(dy) < 28) ? 'x' : 'y';
-          if (axisLocked === 'x') {
-            const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-            const wantDir = dx < 0 ? 1 : -1;
-            const nextIdx = curIdx + wantDir;
-            if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
-              neighborDir = wantDir;
-              neighborPanel = document.getElementById('tab-' + TAB_ORDER[nextIdx]);
-              if (neighborPanel) {
-                resetPanel(neighborPanel);
-                neighborPanel.classList.add('slide-stage', neighborDir > 0 ? 'from-right' : 'from-left');
-              }
-            }
-          }
         }
         if (axisLocked !== 'x') return;
 
         lastDx = dx;
-        queuedDx = dx;
-        if (!rafPending) {
-          rafPending = true;
-          requestAnimationFrame(applyDragFrame);
+        const width = host.clientWidth || window.innerWidth || 360;
+        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const wantDir = dx < 0 ? 1 : -1;
+        const nextIdx = curIdx + wantDir;
+
+        activePanel.style.transition = 'none';
+        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) {
+          neighborDir = 0;
+          activePanel.style.transform = `translate3d(${dx * 0.16}px, 0, 0)`;
+          return;
+        }
+
+        neighborDir = wantDir;
+        const clamped = Math.max(-width * 0.45, Math.min(width * 0.45, dx));
+        activePanel.style.transform = `translate3d(${clamped * 0.35}px, 0, 0)`;
+
+        const curRect = getNavBtnRect(CURRENT_TAB);
+        const nextRect = getNavBtnRect(TAB_ORDER[nextIdx]);
+        if (curRect && nextRect) {
+          const t = Math.min(1, Math.abs(dx) / (width * 0.32));
+          setDockIndicatorAt(
+            curRect.left + (nextRect.left - curRect.left) * t,
+            curRect.width + (nextRect.width - curRect.width) * t,
+            true
+          );
         }
       }, { passive: true });
 
-      const finishSwipe = () => {
-        if (!tracking || !activePanel) return;
-        const panel = activePanel;
-        const nPanel = neighborPanel;
-        const nDir = neighborDir;
-        const dx = lastDx;
+      const onEnd = () => {
+        if (!tracking) return;
         const lockedX = axisLocked === 'x';
+        const dx = lastDx;
+        const dir = neighborDir;
         const dt = Math.max(1, performance.now() - startTime);
         const velocity = Math.abs(dx) / dt;
         const width = host.clientWidth || window.innerWidth || 360;
 
-        tracking = false;
-        axisLocked = null;
-        activePanel = null;
-        neighborPanel = null;
-        neighborDir = 0;
-        rafPending = false;
-
-        const ind = document.getElementById('nav-indicator');
-        if (ind) ind.classList.remove('tracking');
-
-        if (!lockedX) {
-          resetPanel(panel);
-          return;
-        }
+        resetGesture();
+        if (!lockedX || !dir) { syncDockIndicator(); return; }
 
         const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const nextIdx = curIdx + nDir;
-        const committed = nPanel && nextIdx >= 0 && nextIdx < TAB_ORDER.length &&
-          (Math.abs(dx) > width * COMMIT_RATIO || (Math.abs(dx) > 40 && velocity > COMMIT_VEL));
+        const nextIdx = curIdx + dir;
+        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) { syncDockIndicator(); return; }
 
-        if (!committed) {
-          const token = ++SLIDE_TOKEN;
-          panel.classList.add('slide-anim');
-          panel.style.transform = 'translate3d(0, 0, 0)';
-          panel.style.opacity = '1';
-          if (nPanel) {
-            nPanel.classList.add('slide-anim');
-            nPanel.style.transform = `translate3d(${nDir > 0 ? width : -width}px, 0, 0)`;
-          }
+        if (Math.abs(dx) > width * 0.18 || (Math.abs(dx) > 36 && velocity > 0.32)) {
+          switchTab(TAB_ORDER[nextIdx], { direction: dir });
+        } else {
           syncDockIndicator();
-          SLIDE_CLEANUP_TIMER = setTimeout(() => {
-            if (token !== SLIDE_TOKEN) return;
-            resetPanel(panel);
-            if (nPanel) { nPanel.classList.remove('active'); resetPanel(nPanel); }
-          }, 300);
-          return;
         }
-
-        const nextTab = TAB_ORDER[nextIdx];
-        setActiveHeader(nextTab);
-        syncDockIndicator();
-
-        const clamped = Math.max(-width, Math.min(width, dx));
-        const startOldDx = clamped * 0.32;
-        const startNewDx = nDir > 0 ? (width + clamped) : (-width + clamped);
-        animatePanels(panel, nPanel, nDir, startOldDx, startNewDx);
-
-        if (window.scrollY > 4) window.scrollTo(0, 0);
-        if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
       };
 
-      host.addEventListener('touchend', finishSwipe, { passive: true });
-      host.addEventListener('touchcancel', () => { tracking = false; clearDragVisuals(); syncDockIndicator(); }, { passive: true });
+      host.addEventListener('touchend', onEnd, { passive: true });
+      host.addEventListener('touchcancel', () => { resetGesture(); syncDockIndicator(); }, { passive: true });
     })();
 
     window.addEventListener('resize', syncDockIndicator, { passive: true });
