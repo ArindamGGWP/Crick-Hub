@@ -275,6 +275,26 @@
     .seg-btn { flex: 1; padding: 8px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s ease; }
     .seg-btn.active { color: #020617; background: var(--accent); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35); }
 
+    .modal-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: rgba(7, 13, 24, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-filter-bar select,
+    .modal-filter-bar input[type="date"] {
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+      width: auto;
+      flex: 1 1 115px;
+    }
+
     .fab {
       position: fixed;
       bottom: calc(var(--bottom-nav-h) + 16px);
@@ -879,6 +899,17 @@
     let ACTIVE_MATCH_ID = null, ACTIVE_COLLECTOR = null, COLLECTOR_TAB = 'payments', PENDING_PAYMENT = null, CONFIRM_RESOLVER = null;
     let MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
+
+    let UMPIRE_SCOPE = 'overall'; // 'overall' | 'month' | 'range'
+    let UMPIRE_MONTH = '';
+    let UMPIRE_FROM = '';
+    let UMPIRE_TO = '';
+
+    let COLLECTOR_SCOPE = 'overall'; // 'overall' | 'month' | 'range'
+    let COLLECTOR_MONTH = '';
+    let COLLECTOR_FROM = '';
+    let COLLECTOR_TO = '';
+
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0;
     let HANDLING_POPSTATE = false;
@@ -1180,6 +1211,44 @@
     function showBanner(msg, isError) { const el = document.getElementById('status-banner'); el.textContent = msg; el.style.display = 'block'; el.style.borderColor = isError ? '#ef4444' : '#10b981'; el.style.color = isError ? '#fca5a5' : '#6ee7b7'; }
     function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
 
+    function getAvailableMonthKeys() {
+      const now = new Date();
+      const currentKey = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      const set = new Set([currentKey]);
+      (APP_DATA.monthwise || []).forEach(m => { if (m && m.month) set.add(m.month); });
+      (APP_DATA.matches || []).forEach(m => { const k = getMonthKeyFromDate(m['Date']); if (k) set.add(k); });
+      (APP_DATA.expenses || []).forEach(e => { const k = getMonthKeyFromDate(e['Date']); if (k) set.add(k); });
+      return Array.from(set);
+    }
+
+    function filterByScope(matches, expenses, scope, monthKey, fromIso, toIso) {
+      if (scope === 'month' && monthKey) {
+        return {
+          matches: (matches || []).filter(m => getMonthKeyFromDate(m['Date']) === monthKey),
+          expenses: (expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === monthKey),
+          label: monthKey
+        };
+      }
+      if (scope === 'range' && (fromIso || toIso)) {
+        return {
+          matches: (matches || []).filter(m => {
+            const iso = toIsoDate(m['Date']);
+            if (fromIso && (!iso || iso < fromIso)) return false;
+            if (toIso && (!iso || iso > toIso)) return false;
+            return true;
+          }),
+          expenses: (expenses || []).filter(e => {
+            const iso = toIsoDate(e['Date']);
+            if (fromIso && (!iso || iso < fromIso)) return false;
+            if (toIso && (!iso || iso > toIso)) return false;
+            return true;
+          }),
+          label: `${fromIso ? formatShortDateWithDay(fromIso) : 'Start'} → ${toIso ? formatShortDateWithDay(toIso) : 'Today'}`
+        };
+      }
+      return { matches: matches || [], expenses: expenses || [], label: 'Overall' };
+    }
+
     function renderSwipeDots(activeId) { const dotsEl = document.getElementById('swipe-dots'); if (dotsEl) dotsEl.innerHTML = TAB_ORDER.map(t => `<span class="swipe-dot ${t === activeId ? 'active' : ''}"></span>`).join(''); }
     function syncActiveTabUI(id) {
       CURRENT_TAB = id; document.getElementById('page-title').textContent = TAB_TITLES[id] || 'Crick Hub';
@@ -1315,11 +1384,13 @@
       return { totalUmpires, totalPayout, unpaidMatches, unpaidUmpires, unpaidPayout, rate: RATE };
     }
 
-    /* Separate card per paid team */
-    function getCollectorBreakdown(person) {
+    /* Separate card per paid team with Overall / Monthwise / Date Range support */
+    function getCollectorBreakdown(person, scope = 'overall', monthKey = '', fromIso = '', toIso = '') {
       const target = normalizeOwner(person).toLowerCase();
+      const scoped = filterByScope(APP_DATA.matches || [], APP_DATA.expenses || [], scope, monthKey, fromIso, toIso);
       const payments = [];
-      (APP_DATA.matches || []).forEach(m => {
+
+      scoped.matches.forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
         const groundFee = parseCurrencyNum(m['Ground Fee']);
         const feeAVal = parseCurrencyNum(m['Team A Fee']);
@@ -1333,20 +1404,17 @@
         const byA = normalizeOwner(m['Team A Collector']).toLowerCase();
         const byB = normalizeOwner(m['Team B Collector']).toLowerCase();
 
-        const matchA = statusA === 'paid' && (byA === target || (!byA && fallbackBy === target));
-        const matchB = statusB === 'paid' && (byB === target || (!byB && fallbackBy === target));
-
-        if (matchA) {
+        if (statusA === 'paid' && (byA === target || (!byA && fallbackBy === target))) {
           payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team A'] || 'Team A', side: 'Team A', amount: feeA });
         }
-        if (matchB) {
+        if (statusB === 'paid' && (byB === target || (!byB && fallbackBy === target))) {
           payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team B'] || 'Team B', side: 'Team B', amount: feeB });
         }
       });
       payments.sort((a, b) => (toIsoDate(b.date) || '0000-00-00').localeCompare(toIsoDate(a.date) || '0000-00-00') || slotRank(a.slot) - slotRank(b.slot));
 
       const expenses = [];
-      (APP_DATA.expenses || []).forEach(e => {
+      scoped.expenses.forEach(e => {
         if (normalizeOwner(e['Paid By']).toLowerCase() === target) {
           expenses.push({
             kind: normalizeExpenseType(e['Type'], e['Category']),
@@ -1359,7 +1427,7 @@
           });
         }
       });
-      (APP_DATA.matches || []).forEach(m => {
+      scoped.matches.forEach(m => {
         const refAmt = parseCurrencyNum(m['Refreshment Amount']);
         if (refAmt <= 0) return;
         const refBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']).toLowerCase();
@@ -1378,20 +1446,31 @@
       });
       expenses.sort((a, b) => (toIsoDate(b.date) || '0000-00-00').localeCompare(toIsoDate(a.date) || '0000-00-00'));
 
-      const collectedFromSheet = (APP_DATA.collectorTotals || {})[person];
-      const collectedTotal = typeof collectedFromSheet === 'number' ? collectedFromSheet : payments.reduce((s, p) => s + p.amount, 0);
-      const expFromSheet = (APP_DATA.expenseByPerson || {})[person];
-      const refFromSheet = (APP_DATA.refreshmentByPerson || {})[person];
-      const dailyFixedTotal = typeof expFromSheet === 'number' ? expFromSheet : expenses.filter(e => e.kind !== 'Refreshment').reduce((s, e) => s + e.amount, 0);
-      const refTotal = typeof refFromSheet === 'number' ? refFromSheet : expenses.filter(e => e.kind === 'Refreshment').reduce((s, e) => s + e.amount, 0);
+      const computedCollected = payments.reduce((s, p) => s + p.amount, 0);
+      const computedDailyFixed = expenses.filter(e => e.kind !== 'Refreshment').reduce((s, e) => s + e.amount, 0);
+      const computedRef = expenses.filter(e => e.kind === 'Refreshment').reduce((s, e) => s + e.amount, 0);
+
+      const useSheetTotals = scope === 'overall' && !monthKey && !fromIso && !toIso;
+      const sheetCol = (APP_DATA.collectorTotals || {})[person];
+      const sheetExp = (APP_DATA.expenseByPerson || {})[person];
+      const sheetRef = (APP_DATA.refreshmentByPerson || {})[person];
+
+      const collectedTotal = useSheetTotals && typeof sheetCol === 'number' ? sheetCol : computedCollected;
+      const dailyFixedTotal = useSheetTotals && typeof sheetExp === 'number' ? sheetExp : computedDailyFixed;
+      const refTotal = useSheetTotals && typeof sheetRef === 'number' ? sheetRef : computedRef;
       const netHeld = collectedTotal - dailyFixedTotal - refTotal;
 
-      return { payments, expenses, collectedTotal, dailyFixedTotal, refTotal, netHeld };
+      return { payments, expenses, collectedTotal, dailyFixedTotal, refTotal, netHeld, label: scoped.label };
     }
 
     function openCollectorModal(person) {
       ACTIVE_COLLECTOR = person;
       COLLECTOR_TAB = 'payments';
+      COLLECTOR_SCOPE = 'overall';
+      const monthKeys = getAvailableMonthKeys();
+      COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
+      COLLECTOR_FROM = '';
+      COLLECTOR_TO = '';
       document.getElementById('collector-modal-title').textContent = `${person} · Settlement`;
       renderCollectorModalBody();
       toggleModal('collector-modal', true);
@@ -1404,32 +1483,50 @@
 
     function renderCollectorModalBody() {
       if (!ACTIVE_COLLECTOR) return;
-      const info = getCollectorBreakdown(ACTIVE_COLLECTOR);
-      document.getElementById('collector-modal-subtitle').textContent = `${info.payments.length} payment${info.payments.length === 1 ? '' : 's'} · ${info.expenses.length} expense item${info.expenses.length === 1 ? '' : 's'}`;
+      const monthKeys = getAvailableMonthKeys();
+      const info = getCollectorBreakdown(ACTIVE_COLLECTOR, COLLECTOR_SCOPE, COLLECTOR_MONTH, COLLECTOR_FROM, COLLECTOR_TO);
+
+      document.getElementById('collector-modal-subtitle').textContent =
+        `${info.label} · ${info.payments.length} payment${info.payments.length === 1 ? '' : 's'} · ${info.expenses.length} expense item${info.expenses.length === 1 ? '' : 's'}`;
       document.getElementById('ctab-payments').classList.toggle('active', COLLECTOR_TAB === 'payments');
       document.getElementById('ctab-expenses').classList.toggle('active', COLLECTOR_TAB === 'expenses');
       document.getElementById('ctab-settlement').classList.toggle('active', COLLECTOR_TAB === 'settlement');
 
+      const filterBarHtml = `
+        <div class="modal-filter-bar">
+          <select onchange="COLLECTOR_SCOPE=this.value;renderCollectorModalBody();">
+            <option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
+            <option value="month" ${COLLECTOR_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
+            <option value="range" ${COLLECTOR_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
+          </select>
+          ${COLLECTOR_SCOPE === 'month' ? `
+            <select onchange="COLLECTOR_MONTH=this.value;renderCollectorModalBody();">
+              ${monthKeys.map(mk => `<option value="${mk}" ${COLLECTOR_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}
+            </select>` : ''}
+          ${COLLECTOR_SCOPE === 'range' ? `
+            <input type="date" value="${COLLECTOR_FROM}" onchange="COLLECTOR_FROM=this.value;renderCollectorModalBody();">
+            <input type="date" value="${COLLECTOR_TO}" onchange="COLLECTOR_TO=this.value;renderCollectorModalBody();">
+            <button type="button" class="btn-sm" onclick="COLLECTOR_FROM='';COLLECTOR_TO='';renderCollectorModalBody();">Clear</button>` : ''}
+        </div>`;
+
       const body = document.getElementById('collector-modal-body');
       if (COLLECTOR_TAB === 'payments') {
-        const computedSum = info.payments.reduce((s, p) => s + p.amount, 0);
-        body.innerHTML = `
+        body.innerHTML = filterBarHtml + `
           <div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="kpi-label">Total Payments</div><div class="muted">${info.payments.length} logged</div></div>
-            <strong style="color:var(--accent);font-size:16px;">${formatINR(info.payments.length ? computedSum : info.collectedTotal)}</strong>
+            <div><div class="kpi-label">Total Payments (${info.label})</div><div class="muted">${info.payments.length} logged</div></div>
+            <strong style="color:var(--accent);font-size:16px;">${formatINR(info.collectedTotal)}</strong>
           </div>
           ${info.payments.length ? info.payments.map(p => `
             <div class="pop-item clickable" onclick="closeModalByBack('collector-modal');setTimeout(()=>openMatchDetail('${p.matchId}',false),120);">
               <div class="row-top" style="margin-bottom:4px;"><strong>${p.team}</strong><strong style="color:var(--accent);">${formatINR(p.amount)}</strong></div>
               <div class="muted">${formatDateSlot(p.date, p.slot)} · ${p.side} · ${p.matchId}</div>
             </div>
-          `).join('') : '<div class="muted">No individual match payments matched for this collector.</div>'}`;
+          `).join('') : '<div class="muted">No match payments found in this scope.</div>'}`;
       } else if (COLLECTOR_TAB === 'expenses') {
-        const expSum = info.expenses.reduce((s, e) => s + e.amount, 0);
-        body.innerHTML = `
+        body.innerHTML = filterBarHtml + `
           <div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="kpi-label">Total Expenses</div><div class="muted">${info.expenses.length} item${info.expenses.length === 1 ? '' : 's'}</div></div>
-            <strong style="color:var(--warn);font-size:16px;">${formatINR(info.expenses.length ? expSum : (info.dailyFixedTotal + info.refTotal))}</strong>
+            <div><div class="kpi-label">Total Expenses (${info.label})</div><div class="muted">${info.expenses.length} item${info.expenses.length === 1 ? '' : 's'}</div></div>
+            <strong style="color:var(--warn);font-size:16px;">${formatINR(info.dailyFixedTotal + info.refTotal)}</strong>
           </div>
           ${info.expenses.length ? info.expenses.map(e => `
             <div class="pop-item">
@@ -1437,9 +1534,10 @@
               <div class="muted">${e.slot ? formatDateSlot(e.date, e.slot) : formatShortDateWithDay(e.date)} · ${e.kind}${e.id ? ' · ' + e.id : ''}</div>
               ${e.notes ? `<div class="muted" style="margin-top:4px;">${e.notes}</div>` : ''}
             </div>
-          `).join('') : '<div class="muted">No expenses logged for this collector.</div>'}`;
+          `).join('') : '<div class="muted">No expenses logged in this scope.</div>'}`;
       } else {
-        body.innerHTML = `
+        body.innerHTML = filterBarHtml + `
+          <div class="detail-row"><span class="muted">Scope</span><strong>${info.label}</strong></div>
           <div class="detail-row"><span class="muted">Payments Count</span><strong>${info.payments.length}</strong></div>
           <div class="detail-row"><span class="muted">Total Collected</span><strong style="color:var(--accent);">${formatINR(info.collectedTotal)}</strong></div>
           <div class="detail-row"><span class="muted">Daily / Fixed Expenses</span><strong style="color:var(--warn);">${formatINR(info.dailyFixedTotal)}</strong></div>
@@ -1485,13 +1583,11 @@
       const sel = document.getElementById('month-select');
       const prevVal = sel.value;
 
-      const now = new Date();
-      const currentMonthKey = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-      const monthOptions = months.map(m => m.month);
-      if (!monthOptions.includes(currentMonthKey)) monthOptions.unshift(currentMonthKey);
+      const monthKeys = getAvailableMonthKeys();
+      const currentMonthKey = monthKeys[0];
 
-      sel.innerHTML = monthOptions.map(mk => `<option value="${mk}">${mk}</option>`).join('');
-      if (prevVal && monthOptions.includes(prevVal)) sel.value = prevVal;
+      sel.innerHTML = monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join('');
+      if (prevVal && monthKeys.includes(prevVal)) sel.value = prevVal;
       else sel.value = currentMonthKey;
 
       // 1) CURRENT MONTH SECTION
@@ -1528,14 +1624,31 @@
       }
       document.getElementById('kpi-container-overall').innerHTML = buildKpiCardsHtml(rangeMatches, rangeExpenses, null);
 
-      // 3) UMPIRE PAYOUT (uses Overall/Range scope)
-      const ump = computeUmpirePayout(rangeMatches);
-      const umpScopeLabel = (fromIso || toIso) ? 'Selected Range' : 'Overall';
+      // 3) UMPIRE PAYOUT (Overall / Monthwise / Date Range)
+      if (!UMPIRE_MONTH || !monthKeys.includes(UMPIRE_MONTH)) UMPIRE_MONTH = activeMonthKey;
+      const umpireScoped = filterByScope(allMatches, allExpenses, UMPIRE_SCOPE, UMPIRE_MONTH, UMPIRE_FROM, UMPIRE_TO);
+      const ump = computeUmpirePayout(umpireScoped.matches);
+
       document.getElementById('umpire-payout-container').innerHTML = `
         <div class="card status-partial">
-          <div class="row-top" style="margin-bottom:4px;">
-            <strong>Payable at Month-End (${umpScopeLabel})</strong>
+          <div class="row-top" style="margin-bottom:6px;">
+            <strong>Payable at Month-End (${umpireScoped.label})</strong>
             <span class="badge pending">Unpaid · ₹${ump.rate}/umpire</span>
+          </div>
+          <div class="modal-filter-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+            <select onchange="UMPIRE_SCOPE=this.value;renderSummary();">
+              <option value="overall" ${UMPIRE_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
+              <option value="month" ${UMPIRE_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
+              <option value="range" ${UMPIRE_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
+            </select>
+            ${UMPIRE_SCOPE === 'month' ? `
+              <select onchange="UMPIRE_MONTH=this.value;renderSummary();">
+                ${monthKeys.map(mk => `<option value="${mk}" ${UMPIRE_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}
+              </select>` : ''}
+            ${UMPIRE_SCOPE === 'range' ? `
+              <input type="date" value="${UMPIRE_FROM}" onchange="UMPIRE_FROM=this.value;renderSummary();">
+              <input type="date" value="${UMPIRE_TO}" onchange="UMPIRE_TO=this.value;renderSummary();">
+              <button type="button" class="btn-sm" onclick="UMPIRE_FROM='';UMPIRE_TO='';renderSummary();">Clear</button>` : ''}
           </div>
           <div class="kpi-val" style="margin:2px 0 8px;color:var(--warn);">${formatINR(ump.totalPayout)}</div>
           <div class="settlement-grid">
