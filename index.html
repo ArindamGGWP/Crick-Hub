@@ -1,785 +1,553 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020617">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070d18" />
   <title>Crick Hub</title>
-  <link rel="manifest" href="manifest.json">
   <style>
     :root {
       --bg: #070d18;
-      --surface: #0f172a;
+      --surface: #0e1626;
       --card: #131c2e;
-      --card-elev: #19243b;
+      --card-2: #182338;
       --border: #25344f;
-      --border-soft: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
+      --accent-2: #059669;
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
       --info: #38bdf8;
-      --info-soft: rgba(56, 189, 248, 0.14);
-      --bottom-nav-h: 64px;
+      --radius: 14px;
     }
-
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
-      height: 100%;
-      overflow: hidden;
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.13), transparent 60%),
-        radial-gradient(700px 360px at 90% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
-        var(--bg);
+      padding: 0;
+      background: var(--bg);
       color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
     }
-
-    .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; position: relative; }
-
-    .kpi-val, .num, .settlement-cell strong, .handler-chip strong, .bnav-badge, .pop-item strong {
-      font-variant-numeric: tabular-nums;
-    }
-
-    header {
-      flex: 0 0 auto;
-      padding: 10px 14px;
-      background: rgba(2, 6, 23, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-soft);
+    .app-shell {
+      min-height: 100vh;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      z-index: 25;
+      flex-direction: column;
+      padding-bottom: 86px;
     }
-    header::-webkit-scrollbar { display: none; }
-    .header-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .page-title { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; letter-spacing: -0.2px; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
-    .action-cluster {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
       display: inline-flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .action-cluster .btn-sm {
-      border: none;
-      background: transparent;
-      padding: 5px 9px;
-      border-radius: 7px;
-      font-weight: 600;
-    }
-    .action-cluster .btn-sm:hover { background: rgba(255, 255, 255, 0.06); }
-    .sync-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .user-pill {
+      gap: 4px;
       font-size: 11px;
-      padding: 3px 9px;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
       white-space: nowrap;
     }
+    .badge.paid, .badge.active, .badge.vacant, .badge.instock { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+    .badge.pending, .badge.partial, .badge.lowstock { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .badge.booked, .badge.inactive, .badge.outstock { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .badge.na { background: rgba(148,163,184,0.14); color: var(--muted); }
+    .toggle-btn { cursor: pointer; margin-top: 6px; }
 
-    .container {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 8px 0 0;
-      min-height: 0;
-      overflow: hidden;
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-sm, .icon-btn, .btn, .btn-danger, .btn-danger-sm {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--card-2);
     }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+    .icon-btn { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+    .btn { width: 100%; padding: 12px; background: var(--accent); color: #020617; border-color: transparent; font-size: 14px; }
+    .btn-danger { width: 100%; padding: 11px; background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.4); font-size: 13px; }
+    .btn-danger-sm { padding: 5px 8px; font-size: 11px; background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .btn:disabled, .btn-sm:disabled, .btn-danger:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .swipe-dots {
-      flex: 0 0 auto;
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 6px;
+    #status-banner {
+      display: none;
+      margin: 10px 14px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
     }
-    .swipe-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--border);
-      transition: width .28s cubic-bezier(.22, 1, .36, 1), background .28s ease;
-    }
-    .swipe-dot.active { width: 22px; background: var(--accent); box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
 
     .swipe-viewport {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
+      display: flex;
       overflow-x: auto;
-      overflow-y: hidden;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      overscroll-behavior-x: contain;
+      flex: 1;
     }
     .swipe-viewport::-webkit-scrollbar { display: none; }
-    .swipe-track { display: flex; height: 100%; width: 100%; will-change: transform; }
-    .section {
+    .tab-panel {
       flex: 0 0 100%;
       width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
       scroll-snap-align: start;
-      scroll-snap-stop: always;
-      padding: 4px 16px calc(var(--bottom-nav-h) + 84px);
-      overscroll-behavior-y: contain;
-      transform: translate3d(0, 0, 0);
+      padding: 12px 14px 16px;
     }
-
-    .bottom-nav {
-      flex: 0 0 var(--bottom-nav-h);
-      height: var(--bottom-nav-h);
-      background: rgba(2, 6, 23, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-soft);
-      display: flex;
-      align-items: stretch;
-      overflow-x: auto;
-      scrollbar-width: none;
-      z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .bottom-nav::-webkit-scrollbar { display: none; }
-    .bnav-btn {
-      flex: 1 0 74px;
-      min-width: 68px;
-      background: transparent;
-      border: none;
-      border-top: 2px solid transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      position: relative;
-      transition: color .18s ease, background .18s ease, border-color .18s ease;
-    }
-    .bnav-btn.active { color: var(--accent); background: rgba(16, 185, 129, 0.08); border-top-color: var(--accent); }
-    .bnav-label { display: inline-flex; align-items: center; gap: 4px; }
-    .bnav-badge {
-      background: var(--warn);
-      color: #020617;
-      border-radius: 999px;
-      padding: 0 5px;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 15px;
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .dues-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .exp-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 
     .card {
-      background: linear-gradient(180deg, rgba(25, 36, 59, 0.92), rgba(19, 28, 46, 0.96));
+      background: var(--card);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.22);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      max-width: 100%;
-      overflow: hidden;
-      position: relative;
-    }
-    .card.open-slot-card { opacity: 0.85; border-style: dashed; }
-    .card.status-settled { border-left: 3px solid var(--accent); }
-    .card.status-partial { border-left: 3px solid var(--warn); }
-    .card.status-unpaid { border-left: 3px solid var(--danger); }
-    .card.status-open { border-left: 3px solid #64748b; }
-
-    .card.clickable { cursor: pointer; transition: border-color .16s ease, transform .14s ease, box-shadow .16s ease; }
-    @media (hover: hover) {
-      .card.clickable:hover { border-color: rgba(16, 185, 129, 0.65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.34); }
-    }
-    .card.clickable:active { transform: scale(0.992); }
-
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; white-space: normal; line-height: 1.25; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--accent); letter-spacing: -0.3px; }
-    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
-    .team-box {
-      background: rgba(7, 13, 24, 0.72);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 10px;
-      min-width: 0;
-    }
-    .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .team-meta-cell { background: rgba(7, 13, 24, 0.72); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; min-width: 0; }
-
-    .balance-track {
-      height: 6px;
-      width: 100%;
-      background: rgba(148, 163, 184, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      margin: 10px 0 6px;
-    }
-    .balance-fill-net { background: var(--accent); height: 100%; transition: width .35s ease; }
-    .balance-fill-exp { background: var(--warn); height: 100%; transition: width .35s ease; }
-
-    .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid, .badge.active, .badge.vacant, .badge.instock { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
-    .badge.na { background: var(--info-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.28); }
-    .badge.pending, .badge.unpaid, .badge.lowstock { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge.booked, .badge.inactive, .badge.outstock { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .toggle-btn { cursor: pointer; margin-top: 6px; }
-    .muted { color: var(--muted); font-size: 12px; }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .handler-chip { background: rgba(7, 13, 24, 0.8); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
-    .handler-chip strong { color: var(--warn); }
-    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .exp-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(7, 13, 24, 0.75); border: 1px solid var(--border-soft); color: var(--muted); }
-    .exp-tag.ref { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(69, 26, 3, 0.45); }
-    .exp-tag.fixed { border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; background: rgba(12, 74, 110, 0.35); }
-
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .filter-bar > div { flex: 1 1 130px; min-width: 0; }
-    .activity-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
-    .q-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-
-    .modal-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      background: rgba(7, 13, 24, 0.72);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: var(--radius);
+      padding: 12px;
       margin-bottom: 10px;
     }
-    .modal-filter-bar select,
-    .modal-filter-bar input[type="date"] {
-      margin: 0;
-      padding: 6px 8px;
-      font-size: 12px;
-      width: auto;
-      flex: 1 1 115px;
-    }
+    .card.clickable { cursor: pointer; }
+    .card.status-settled { border-left: 4px solid var(--accent); }
+    .card.status-partial { border-left: 4px solid var(--warn); }
+    .card.status-unpaid { border-left: 4px solid var(--danger); }
+    .card.status-open { border-left: 4px solid var(--info); }
 
-    .fab {
-      position: fixed;
-      bottom: calc(var(--bottom-nav-h) + 16px);
-      right: 18px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #020617;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 50%;
-      width: 54px;
-      height: 54px;
-      font-size: 28px;
-      font-weight: bold;
+    .row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .section-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 14px 0 8px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .settlement-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .balance-track { height: 7px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; margin: 8px 0 4px; }
+    .balance-fill-net { background: var(--accent); height: 100%; }
+    .balance-fill-exp { background: var(--warn); height: 100%; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .q-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, .42);
-      z-index: 20;
-      transition: transform .15s ease;
     }
-    .fab:active { transform: scale(0.94); }
+    .q-chip.active { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .handler-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
 
     input, select {
       width: 100%;
-      padding: 9px 10px;
-      margin: 4px 0 10px;
-      border-radius: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
+      margin-bottom: 10px;
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
-    .calc-box {
-      width: 100%;
-      padding: 9px 10px;
-      margin: 4px 0 10px;
-      border-radius: 8px;
-      border: 1px solid #065f46;
-      background: var(--accent-soft);
-      color: #6ee7b7;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 37px;
-      display: flex;
-      align-items: center;
-      font-variant-numeric: tabular-nums;
-    }
-    .btn { width: 100%; padding: 11px; background: var(--accent); color: #020617; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-danger { width: 100%; padding: 11px; background: #7f1d1d; color: #fecaca; border: 1px solid var(--danger); border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .btn-export { border-color: var(--info); color: var(--info); }
-    .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .filter-bar input, .filter-bar select { width: auto; flex: 1 1 130px; margin-bottom: 0; }
+    label.muted { display: block; margin-bottom: 4px; font-weight: 600; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 8px; }
+    .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .team-meta-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .calc-box { padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+    .exp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .exp-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .exp-tag.fixed { color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .exp-tag.ref { color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(37,52,79,0.65); font-size: 13px; }
+    .warn-box { display: none; padding: 9px 11px; border-radius: 10px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; font-size: 12px; margin-bottom: 10px; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin-bottom: 10px; }
+    .check-inline input { width: auto; margin: 0; }
+    .err-text { color: #fca5a5; font-size: 12px; font-weight: 600; margin-bottom: 10px; min-height: 16px; }
 
-    .qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
-    .qty-btn {
-      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .qty-val { min-width: 34px; text-align: center; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .qty-stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .qty-btn { width: 24px; height: 24px; border: none; border-radius: 6px; background: var(--card-2); color: var(--text); font-weight: 800; cursor: pointer; }
+    .qty-val { min-width: 24px; text-align: center; font-size: 12px; font-weight: 800; }
 
-    #loading-overlay {
+    .vacant-day-group { margin-bottom: 12px; }
+    .vacant-day-header { margin-bottom: 6px; color: var(--info); font-size: 13px; }
+
+    .swipe-dots { display: flex; justify-content: center; gap: 6px; padding: 6px 0 2px; }
+    .swipe-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); }
+    .swipe-dot.active { width: 18px; background: var(--accent); }
+
+    .fab {
       position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.58);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      right: 16px;
+      bottom: 76px;
+      z-index: 35;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #020617;
+      font-size: 26px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(16,185,129,0.35);
+      cursor: pointer;
     }
-    #loading-overlay.show { display: flex; }
-    .loader-card {
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      border-radius: 16px;
-      padding: 18px 24px;
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
       display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(7, 13, 24, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+      gap: 4px;
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .bnav-btn {
+      flex: 0 0 auto;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .spinner-ring {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 3px solid rgba(16, 185, 129, 0.22);
-      border-top-color: var(--accent);
-      animation: spin 0.72s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loader-text { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.1px; }
-
-    .mini-spin {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid rgba(16, 185, 129, 0.25);
-      border-top-color: var(--accent);
-      animation: spin 0.7s linear infinite;
-      vertical-align: -2px;
-      margin-right: 4px;
-    }
+    .bnav-btn.active { background: var(--card-2); color: var(--accent); border-color: var(--border); }
+    .nav-pill { background: rgba(239,68,68,0.2); color: #fca5a5; border-radius: 999px; padding: 1px 6px; font-size: 10px; }
 
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, .74);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 45;
-      align-items: center;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      align-items: flex-end;
       justify-content: center;
-      padding: 14px;
       opacity: 0;
-      transition: opacity .18s ease;
+      transition: opacity 0.18s ease;
     }
-    .modal.open { display: flex; opacity: 1; }
-    #confirm-modal { z-index: 60; }
+    .modal.open { opacity: 1; }
     .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.55);
-      border-radius: 18px;
-      padding: 18px;
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
-      transform: translateY(16px);
-      transition: transform .22s cubic-bezier(.22, 1, .36, 1);
-    }
-    .modal.open .modal-box { transform: translateY(0); }
-    .sheet-handle { display: none; width: 38px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.35); margin: -6px auto 12px; }
-    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
-    .detail-row:last-child { border-bottom: none; }
-
-    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 12px; }
-    .modal-tab-btn {
-      padding: 8px 6px;
-      border-radius: 9px;
+      background: var(--card);
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all .15s ease;
+      border-radius: 20px 20px 0 0;
+      padding: 14px 16px 24px;
     }
-    .modal-tab-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .pop-item { background: rgba(7, 13, 24, 0.78); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-    .pop-item.clickable { cursor: pointer; transition: border-color .15s ease; }
-    @media (hover: hover) {
-      .pop-item.clickable:hover { border-color: rgba(16, 185, 129, 0.55); }
-    }
-
-    .status-banner { margin: 0 16px 8px; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 12px; display: none; }
-    .warn-box { background: #451a03; border: 1px solid var(--warn); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
-    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin: 8px 0 12px; }
-    .check-inline input { width: auto; margin: 0; }
-    .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-    .settlement-cell { background: rgba(7, 13, 24, 0.78); border: 1px solid var(--border-soft); border-radius: 8px; padding: 7px 8px; min-width: 0; }
-
-    .vacant-day-group { margin-bottom: 14px; }
-    .vacant-day-header { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; padding: 0 2px; }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 12px; }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .modal-tab-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer; }
+    .modal-tab-btn.active { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+    .modal-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .modal-filter-bar input, .modal-filter-bar select { width: auto; flex: 1 1 110px; margin-bottom: 0; }
+    .pop-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; }
 
     #login-screen {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(600px 400px at 50% 0%, rgba(16, 185, 129, 0.14), transparent 65%),
-        var(--bg);
-      z-index: 80;
+      z-index: 90;
+      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
     }
     #login-screen.hidden { display: none; }
-    .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.55); border-radius: 18px; padding: 24px; }
-    .pass-wrap { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
-    .pass-wrap input { margin: 0; padding-right: 44px; }
-    .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 6px; }
-    .err-text { color: #fca5a5; font-size: 12px; margin-bottom: 10px; min-height: 16px; }
+    .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .pass-wrap { position: relative; }
+    .pass-toggle { position: absolute; right: 10px; top: 8px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
 
-    .view-only .fab,
-    .view-only .btn-danger-sm,
-    .view-only .btn-danger,
-    .view-only #edit-pencil-btn,
-    .view-only #tab-expenses .row-top button,
-    .view-only #tab-inventory .row-top button,
-    .view-only .qty-btn {
-      display: none !important;
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.65);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
     }
+    #loading-overlay.show { display: flex; }
+    .spinner { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.8s linear infinite; }
+    .mini-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.8s linear infinite; margin-right: 4px; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @media (max-width: 767px) {
-      .page-title { display: none; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .kpi-grid .card { padding: 12px; min-width: 0; }
-      .kpi-grid .kpi-label { white-space: normal; line-height: 1.25; }
-      .kpi-grid .kpi-val { font-size: 17px; }
-      .section { padding: 4px 12px calc(var(--bottom-nav-h) + 84px); }
-      .status-banner { margin: 0 12px 8px; }
-      .modal { align-items: flex-end; padding: 0; }
-      .modal-box { max-width: 100%; border-radius: 22px 22px 0 0; max-height: 88vh; border-bottom: none; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-      .sheet-handle { display: block; }
-    }
+    body.view-only .fab,
+    body.view-only #edit-pencil-btn,
+    body.view-only .btn-danger-sm,
+    body.view-only #del-inv-btn { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="loading-overlay" aria-live="polite" aria-busy="true">
-    <div class="loader-card">
-      <div class="spinner-ring"></div>
-      <div id="loading-text" class="loader-text">Syncing data...</div>
-    </div>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-text" class="muted" style="color:var(--text);font-weight:700;">Syncing data...</div>
   </div>
 
   <div id="login-screen">
-    <div class="login-card">
+    <form class="login-card" onsubmit="submitLogin(event)">
       <h2 style="margin:0 0 4px;">Crick Hub</h2>
-      <div class="muted" style="margin-bottom:14px;">Authorized access only · Sign in required each session</div>
-      <form id="login-form" onsubmit="submitLogin(event)">
-        <label class="muted">User ID</label>
-        <input type="text" id="login-user" autocomplete="off" placeholder="Enter user ID" required>
-        <label class="muted">Password</label>
-        <div class="pass-wrap">
-          <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" required>
-          <button type="button" id="toggle-pass-btn" class="eye-btn" aria-label="Show password" onclick="toggleLoginPassword()">👁</button>
-        </div>
-        <div id="login-error" class="err-text"></div>
-        <button type="submit" class="btn" id="login-btn">Sign In</button>
-      </form>
-    </div>
+      <div class="muted" style="margin-bottom:16px;">Sign in to access ground bookings &amp; settlements</div>
+      <label class="muted">Username</label>
+      <input type="text" id="login-user" autocomplete="username" required />
+      <label class="muted">Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="login-pass" autocomplete="current-password" required />
+        <button type="button" id="toggle-pass-btn" class="pass-toggle" onclick="toggleLoginPassword()">👁</button>
+      </div>
+      <div id="login-error" class="err-text"></div>
+      <button type="submit" id="login-btn" class="btn">Sign In</button>
+    </form>
   </div>
 
-  <div class="app-shell" id="app-shell">
-    <header>
-      <div class="header-left">
-        <h2 id="page-title" class="page-title">Summary</h2>
-        <span id="user-badge" class="user-pill" style="display:none;"></span>
-      </div>
-      <div class="header-right">
-        <span id="last-synced" class="sync-time">Not synced</span>
-        <div class="action-cluster">
-          <button type="button" id="export-excel-btn" class="btn-sm btn-export" onclick="exportExcel()">Excel</button>
-          <button type="button" id="sync-btn" class="btn-sm" onclick="loadData(true)">Sync</button>
-          <button type="button" class="btn-sm" onclick="logout()">Logout</button>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div>
+          <h1 id="page-title" class="brand-title">Summary</h1>
+          <div id="last-synced" class="brand-sub">Not synced yet</div>
         </div>
+        <span id="user-badge" class="badge" style="display:none;"></span>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="export-excel-btn" class="btn-sm" onclick="exportExcel()">Export</button>
+        <button type="button" id="sync-btn" class="btn-sm" onclick="loadData(true)">Sync</button>
+        <button type="button" class="btn-sm" onclick="logout()">Logout</button>
       </div>
     </header>
 
-    <div class="container" id="swipe-container">
-      <div id="status-banner" class="status-banner"></div>
-      <div id="swipe-dots" class="swipe-dots" aria-hidden="true"></div>
+    <div id="status-banner"></div>
+    <div id="swipe-dots" class="swipe-dots"></div>
 
-      <div class="swipe-viewport" id="swipe-viewport">
-        <div class="swipe-track" id="swipe-track">
-          <div id="tab-summary" class="section">
-            <div class="row-top" style="margin-bottom:8px;">
-              <h3 style="margin:0;font-size:15px;">Current Month Summary</h3>
-              <select id="month-select" onchange="renderSummary()" style="width:auto;min-width:130px;margin:0;padding:6px 10px;font-size:13px;"></select>
-            </div>
-            <div id="kpi-container-month" class="kpi-grid"></div>
-
-            <div class="row-top" style="margin:18px 0 8px;">
-              <h3 style="margin:0;font-size:15px;">Overall / Date Range Summary</h3>
-            </div>
-            <div class="filter-bar" style="margin-bottom:10px;">
-              <div><label class="muted">From Date</label><input type="date" id="sum-from" onchange="renderSummary()" style="margin-bottom:0;"></div>
-              <div><label class="muted">To Date</label><input type="date" id="sum-to" onchange="renderSummary()" style="margin-bottom:0;"></div>
-              <button type="button" class="btn-sm" onclick="clearSummaryRange()" style="margin-bottom:0;height:36px;">Overall (Clear)</button>
-            </div>
-            <div id="sum-range-label" class="muted" style="margin:-4px 0 8px;font-size:11px;">Showing: All-time Overall</div>
-            <div id="kpi-container-overall" class="kpi-grid"></div>
-
-            <h3 style="margin:14px 0 8px;font-size:15px;">Umpire Payout (Month-End Pending)</h3>
-            <div id="umpire-payout-container"></div>
-            <h3 style="margin:12px 0 8px;font-size:15px;">Collector Settlement</h3>
-            <div id="collectors-container"></div>
-            <h3 style="margin:12px 0 8px;font-size:15px;">Slot Breakdown</h3>
-            <div id="slots-container"></div>
-          </div>
-
-          <div id="tab-matches" class="section">
-            <input type="search" id="match-search" placeholder="Search team name..." oninput="renderMatches()" style="margin-bottom:8px;">
-            <div class="filter-bar">
-              <div><label class="muted">From Date</label><input type="date" id="filter-from" onchange="renderMatches()" style="margin-bottom:0;"></div>
-              <div><label class="muted">To Date</label><input type="date" id="filter-to" onchange="renderMatches()" style="margin-bottom:0;"></div>
-              <button type="button" class="btn-sm" onclick="clearDateFilter()" style="margin-bottom:0;height:36px;">Clear</button>
-            </div>
-            <div class="quick-filters">
-              <button type="button" class="q-chip active" data-q="all" onclick="setMatchFilter('all', this)">All</button>
-              <button type="button" class="q-chip" data-q="unpaid" onclick="setMatchFilter('unpaid', this)">Unpaid</button>
-              <button type="button" class="q-chip" data-q="refreshment" onclick="setMatchFilter('refreshment', this)">Has Refreshment</button>
-            </div>
-            <div id="matches-container"></div>
-          </div>
-
-          <div id="tab-dues" class="section">
-            <div id="dues-summary" class="dues-summary-grid"></div>
-            <div id="dues-container"></div>
-          </div>
-
-          <div id="tab-vacant" class="section">
-            <div class="card">
-              <div class="team-grid" style="margin-top:0;">
-                <div><label class="muted">From Date</label><input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" style="margin-bottom:0;"></div>
-                <div><label class="muted">Till Date</label><input type="date" id="vacant-to" onchange="renderVacant();" style="margin-bottom:0;"></div>
-              </div>
-              <div class="quick-filters" style="margin:10px 0 0;">
-                <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today Only</button>
-                <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">Next 7 Days</button>
-                <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">Next 14 Days</button>
-              </div>
-            </div>
-            <div id="vacant-summary" class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;"></div>
-            <div id="vacant-container"></div>
-          </div>
-
-          <div id="tab-expenses" class="section">
-            <div class="row-top">
-              <h3 style="margin:0;font-size:15px;">Expenses</h3>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <select id="exp-month-select" onchange="renderExpenses()" style="width:auto;min-width:125px;margin:0;padding:5px 9px;font-size:12px;"></select>
-                <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
-              </div>
-            </div>
-            <div class="exp-summary-grid" id="expense-type-kpis"></div>
-            <div class="quick-filters" id="expense-type-filters">
-              <button type="button" class="q-chip active" data-etype="all" onclick="setExpenseTypeFilter('all', this)">All Types</button>
-              <button type="button" class="q-chip" data-etype="Daily" onclick="setExpenseTypeFilter('Daily', this)">Daily Expenses</button>
-              <button type="button" class="q-chip" data-etype="Fixed" onclick="setExpenseTypeFilter('Fixed', this)">Fixed Expenses</button>
-              <button type="button" class="q-chip" data-etype="Refreshment" onclick="setExpenseTypeFilter('Refreshment', this)">Match Refreshment</button>
-            </div>
-            <div class="quick-filters" id="expense-owner-filters">
-              <button type="button" class="q-chip active" data-owner="all" onclick="setExpenseOwnerFilter('all', this)">Paid By: All</button>
-              <button type="button" class="q-chip" data-owner="Raj" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
-              <button type="button" class="q-chip" data-owner="Rahul" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
-              <button type="button" class="q-chip" data-owner="Unassigned" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
-            </div>
-            <div id="expenses-total" class="card" style="display:flex;justify-content:space-between;align-items:center;"></div>
-            <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Managed By</h3>
-            <div id="expense-handlers-container"></div>
-            <div id="expenses-container"></div>
-          </div>
-
-          <div id="tab-inventory" class="section">
-            <div class="row-top">
-              <h3 style="margin:0;font-size:15px;">Inventory &amp; Equipment</h3>
-              <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="openInventoryModal()">+ Add Item</button>
-            </div>
-            <div class="exp-summary-grid" id="inventory-kpis"></div>
-            <input type="search" id="inventory-search" placeholder="Search item, category, location..." oninput="renderInventory()" style="margin-bottom:8px;">
-            <div class="quick-filters" id="inventory-status-filters">
-              <button type="button" class="q-chip active" data-istatus="all" onclick="setInventoryFilter('all', this)">All Items</button>
-              <button type="button" class="q-chip" data-istatus="in" onclick="setInventoryFilter('in', this)">In Stock</button>
-              <button type="button" class="q-chip" data-istatus="low" onclick="setInventoryFilter('low', this)">Low Stock</button>
-              <button type="button" class="q-chip" data-istatus="out" onclick="setInventoryFilter('out', this)">Out of Stock</button>
-            </div>
-            <div id="inventory-container"></div>
-          </div>
-
-          <div id="tab-teams" class="section"><div id="teams-container"></div></div>
-
-          <div id="tab-activity" class="section">
-            <div class="row-top">
-              <h3 style="margin:0;font-size:15px;">Full Activity &amp; Audit Log</h3>
-              <span id="activity-count-label" class="muted">0 entries</span>
-            </div>
-            <input type="search" id="activity-search" placeholder="Search details, match ID, expense ID..." oninput="renderActivity()" style="margin-bottom:8px;">
-            <div class="activity-filters">
-              <div><label class="muted">Done By Whom</label><select id="activity-user-filter" onchange="renderActivity()" style="margin-bottom:0;"><option value="all">All Users</option></select></div>
-              <div><label class="muted">Action Type</label><select id="activity-action-filter" onchange="renderActivity()" style="margin-bottom:0;"><option value="all">All Actions</option></select></div>
-            </div>
-            <div id="activity-container"></div>
-          </div>
+    <main id="swipe-viewport" class="swipe-viewport">
+      <!-- SUMMARY -->
+      <section id="tab-summary" class="tab-panel">
+        <div class="filter-bar">
+          <select id="month-select" onchange="renderSummary()"></select>
         </div>
-      </div>
-    </div>
+        <div id="kpi-container-month" class="kpi-grid"></div>
 
-    <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
-      <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')"><span class="bnav-label">Summary</span></button>
-      <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')"><span class="bnav-label">Matches</span></button>
-      <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span class="bnav-label">Dues <span id="dues-count-pill" class="bnav-badge">0</span></span></button>
-      <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span class="bnav-label">Vacant</span></button>
-      <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="bnav-label">Expenses</span></button>
-      <button type="button" class="bnav-btn" data-tab="inventory" onclick="switchTab('inventory')"><span class="bnav-label">Inventory <span id="inv-count-pill" class="bnav-badge">0</span></span></button>
-      <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span class="bnav-label">Teams</span></button>
-      <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span class="bnav-label">Activity</span></button>
-    </nav>
+        <div class="section-label">Date Range / Overall</div>
+        <div class="filter-bar">
+          <input type="date" id="sum-from" onchange="renderSummary()" />
+          <input type="date" id="sum-to" onchange="renderSummary()" />
+          <button type="button" class="btn-sm" onclick="clearSummaryRange()">Clear</button>
+        </div>
+        <div id="sum-range-label" class="muted" style="margin-bottom:8px;"></div>
+        <div id="kpi-container-overall" class="kpi-grid"></div>
+
+        <div class="section-label">Umpire Payout</div>
+        <div id="umpire-payout-container"></div>
+
+        <div class="section-label">Collector Settlements</div>
+        <div id="collectors-container"></div>
+
+        <div class="section-label">Slot Performance</div>
+        <div id="slots-container"></div>
+      </section>
+
+      <!-- MATCHES -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="filter-bar">
+          <input type="search" id="match-search" placeholder="Search team or ID..." oninput="renderMatches()" />
+          <input type="date" id="filter-from" onchange="renderMatches()" />
+          <input type="date" id="filter-to" onchange="renderMatches()" />
+          <button type="button" class="btn-sm" onclick="clearDateFilter()">Clear</button>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="q-chip active" onclick="setMatchFilter('all', this)">All</button>
+          <button type="button" class="q-chip" onclick="setMatchFilter('unpaid', this)">Unpaid / Due</button>
+          <button type="button" class="q-chip" onclick="setMatchFilter('refreshment', this)">Refreshment</button>
+        </div>
+        <div id="matches-container"></div>
+      </section>
+
+      <!-- DUES -->
+      <section id="tab-dues" class="tab-panel">
+        <div id="dues-summary" class="kpi-grid" style="margin-bottom:10px;"></div>
+        <div id="dues-container"></div>
+      </section>
+
+      <!-- VACANT SLOTS -->
+      <section id="tab-vacant" class="tab-panel">
+        <div class="filter-bar">
+          <input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" />
+          <input type="date" id="vacant-to" onchange="renderVacant()" />
+        </div>
+        <div class="chip-row">
+          <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today</button>
+          <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">7 Days</button>
+          <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">14 Days</button>
+          <button type="button" class="q-chip" onclick="setVacantRangeDays(29)">30 Days</button>
+        </div>
+        <div id="vacant-summary" class="card row-top"></div>
+        <div id="vacant-container"></div>
+      </section>
+
+      <!-- EXPENSES -->
+      <section id="tab-expenses" class="tab-panel">
+        <div class="filter-bar">
+          <select id="exp-month-select" onchange="renderExpenses()"></select>
+        </div>
+        <div id="expense-type-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
+        <div id="expense-handlers-container"></div>
+        <div class="chip-row" id="expense-type-filters">
+          <button type="button" class="q-chip active" onclick="setExpenseTypeFilter('all', this)">All Types</button>
+          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Daily', this)">Daily</button>
+          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Fixed', this)">Fixed</button>
+          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Refreshment', this)">Refreshment</button>
+        </div>
+        <div class="chip-row" id="expense-owner-filters">
+          <button type="button" class="q-chip active" onclick="setExpenseOwnerFilter('all', this)">All Handlers</button>
+          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
+          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
+          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
+        </div>
+        <div id="expenses-total" class="card row-top"></div>
+        <div id="expenses-container"></div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="tab-inventory" class="tab-panel">
+        <div class="filter-bar">
+          <input type="search" id="inventory-search" placeholder="Search balls, cones, owner..." oninput="renderInventory()" />
+          <button type="button" class="btn-sm" onclick="openInventoryModal()">+ Item</button>
+        </div>
+        <div id="inventory-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
+        <div class="chip-row" id="inventory-status-filters">
+          <button type="button" class="q-chip active" onclick="setInventoryFilter('all', this)">All</button>
+          <button type="button" class="q-chip" onclick="setInventoryFilter('in', this)">In Stock</button>
+          <button type="button" class="q-chip" onclick="setInventoryFilter('low', this)">Low Stock</button>
+          <button type="button" class="q-chip" onclick="setInventoryFilter('out', this)">Out of Stock</button>
+        </div>
+        <div id="inventory-container"></div>
+      </section>
+
+      <!-- TEAMS -->
+      <section id="tab-teams" class="tab-panel">
+        <div id="teams-container"></div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section id="tab-activity" class="tab-panel">
+        <div class="filter-bar">
+          <input type="search" id="activity-search" placeholder="Search logs..." oninput="renderActivity()" />
+          <select id="activity-user-filter" onchange="renderActivity()"><option value="all">All Users</option></select>
+          <select id="activity-action-filter" onchange="renderActivity()"><option value="all">All Actions</option></select>
+        </div>
+        <div id="activity-count-label" class="muted" style="margin-bottom:8px;"></div>
+        <div id="activity-container"></div>
+      </section>
+    </main>
   </div>
+
+  <button type="button" class="fab" onclick="handleFabClick()" title="Add">+</button>
+
+  <nav class="bottom-nav">
+    <button type="button" class="bnav-btn active" data-tab="summary" onclick="switchTab('summary')">Summary</button>
+    <button type="button" class="bnav-btn" data-tab="matches" onclick="switchTab('matches')">Matches</button>
+    <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')">Dues <span id="dues-count-pill" class="nav-pill">0</span></button>
+    <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')">Vacant</button>
+    <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')">Expenses</button>
+    <button type="button" class="bnav-btn" data-tab="inventory" onclick="switchTab('inventory')">Inventory <span id="inv-count-pill" class="nav-pill">0</span></button>
+    <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')">Teams</button>
+    <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')">Activity</button>
+  </nav>
 
   <datalist id="team-suggestions"></datalist>
   <datalist id="collector-suggestions">
-    <option value="Arindam"></option><option value="Raj"></option><option value="Rahul"></option><option value="Unassigned"></option>
+    <option value="Raj"></option>
+    <option value="Rahul"></option>
+    <option value="Arindam"></option>
+    <option value="Unassigned"></option>
   </datalist>
-  <button type="button" class="fab" onclick="handleFabClick()">+</button>
 
+  <!-- INVENTORY MODAL -->
   <div id="inventory-modal" class="modal" onclick="handleBackdropClose(event, 'inventory-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top">
-        <div>
-          <h3 id="inv-modal-title" style="margin:0;">Add Inventory Item</h3>
-          <div id="inv-modal-subtitle" class="muted"></div>
-        </div>
+        <div><h3 id="inv-modal-title" style="margin:0;">Add Inventory Item</h3><div id="inv-modal-subtitle" class="muted"></div></div>
         <button type="button" class="btn-sm" onclick="closeModalByBack('inventory-modal')">← Back</button>
       </div>
-      <form id="inventory-form" onsubmit="submitInventoryItem(event)">
-        <input type="hidden" id="inv-id">
-        <label class="muted">Item Name</label>
-        <input type="text" id="inv-name" list="inv-item-suggestions" placeholder="e.g. No. of Balls, Stumps, Cones" required>
-        <datalist id="inv-item-suggestions">
-          <option value="No. of Balls"></option>
-          <option value="Stumps Set"></option>
-          <option value="Boundary Cones"></option>
-          <option value="Pitch Rollers"></option>
-          <option value="First Aid Kit"></option>
-        </datalist>
+      <form onsubmit="submitInventoryItem(event)">
+        <input type="hidden" id="inv-id" />
+        <label class="muted">Item Name</label><input type="text" id="inv-name" required />
         <div class="team-grid">
-          <div>
-            <label class="muted">Category</label>
-            <select id="inv-cat">
-              <option value="Balls">Balls</option>
-              <option value="Pitch & Ground">Pitch &amp; Ground</option>
-              <option value="Equipment">Equipment</option>
-              <option value="Refreshment">Refreshment</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label class="muted">Unit</label>
-            <input type="text" id="inv-unit" value="pcs" placeholder="pcs / sets / boxes">
-          </div>
+          <div><label class="muted">Category</label><select id="inv-cat"><option>Balls</option><option>Equipment</option><option>Pitch &amp; Ground</option><option>Consumables</option></select></div>
+          <div><label class="muted">Unit</label><input type="text" id="inv-unit" value="pcs" /></div>
         </div>
         <div class="team-grid">
-          <div>
-            <label class="muted">Inward Qty</label>
-            <input type="number" id="inv-inward" min="0" value="0" oninput="syncInventoryBalancePreview()" required>
-          </div>
-          <div>
-            <label class="muted">Consumed Qty</label>
-            <input type="number" id="inv-consumed" min="0" value="0" oninput="syncInventoryBalancePreview()" required>
-          </div>
+          <div><label class="muted">Inward Qty</label><input type="number" id="inv-inward" min="0" oninput="syncInvBalancePreview()" required /></div>
+          <div><label class="muted">Consumed Qty</label><input type="number" id="inv-consumed" min="0" oninput="syncInvBalancePreview()" required /></div>
         </div>
         <div class="team-grid">
-          <div>
-            <label class="muted">Balance / In Stock (Auto)</label>
-            <div id="inv-balance-preview" class="calc-box">0</div>
-          </div>
-          <div>
-            <label class="muted">Min Alert Level</label>
-            <input type="number" id="inv-min" min="0" value="5">
-          </div>
+          <div><label class="muted">Balance Qty (Auto)</label><div id="inv-balance-display" class="calc-box">0</div><input type="hidden" id="inv-qty" value="0" /></div>
+          <div><label class="muted">Min Alert Qty</label><input type="number" id="inv-min" min="0" value="5" /></div>
         </div>
         <div class="team-grid">
-          <div>
-            <label class="muted">Storage / Location</label>
-            <input type="text" id="inv-loc" placeholder="e.g. Pavilion Room">
-          </div>
-          <div>
-            <label class="muted">Managed By</label>
-            <input type="text" id="inv-owner" list="collector-suggestions" placeholder="Raj / Rahul / Arindam">
-          </div>
+          <div><label class="muted">Location</label><input type="text" id="inv-loc" placeholder="Pavilion Locker" /></div>
+          <div><label class="muted">Managed By</label><select id="inv-owner"><option>Raj</option><option>Rahul</option><option>Arindam</option><option>Unassigned</option></select></div>
         </div>
-        <label class="muted">Notes</label>
-        <input type="text" id="inv-notes" placeholder="Brand, condition, batch...">
-        <button type="submit" class="btn" id="save-inv-btn">Save Item</button>
-        <button type="button" class="btn-danger" id="del-inv-btn" style="margin-top:10px;display:none;" onclick="deleteInventoryItem(document.getElementById('inv-id').value)">Delete Item</button>
+        <label class="muted">Notes</label><input type="text" id="inv-notes" />
+        <button type="submit" class="btn">Save Inventory Item</button>
+        <button type="button" id="del-inv-btn" class="btn-danger" style="margin-top:10px;display:none;" onclick="deleteInventoryItem(document.getElementById('inv-id').value)">Delete Item</button>
       </form>
     </div>
   </div>
 
+  <!-- COLLECTOR MODAL -->
   <div id="collector-modal" class="modal" onclick="handleBackdropClose(event, 'collector-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top">
-        <div>
-          <h3 id="collector-modal-title" style="margin:0;">Collector Breakdown</h3>
-          <div id="collector-modal-subtitle" class="muted"></div>
-        </div>
+        <div><h3 id="collector-modal-title" style="margin:0;">Settlement</h3><div id="collector-modal-subtitle" class="muted"></div></div>
         <button type="button" class="btn-sm" onclick="closeModalByBack('collector-modal')">← Back</button>
       </div>
-      <div class="modal-tabs" role="tablist">
+      <div class="modal-tabs">
         <button type="button" id="ctab-payments" class="modal-tab-btn active" onclick="setCollectorModalTab('payments')">Payments Received</button>
         <button type="button" id="ctab-expenses" class="modal-tab-btn" onclick="setCollectorModalTab('expenses')">Expenses</button>
         <button type="button" id="ctab-settlement" class="modal-tab-btn" onclick="setCollectorModalTab('settlement')">Settlement</button>
@@ -788,6 +556,7 @@
     </div>
   </div>
 
+  <!-- CONFIRM MODAL -->
   <div id="confirm-modal" class="modal" onclick="handleBackdropClose(event, 'confirm-modal')">
     <div class="modal-box" style="max-width:400px;">
       <div class="sheet-handle"></div>
@@ -800,6 +569,7 @@
     </div>
   </div>
 
+  <!-- PAYMENT MODAL -->
   <div id="payment-modal" class="modal" onclick="handleBackdropClose(event, 'payment-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
@@ -808,15 +578,16 @@
         <div id="pay-received-wrap">
           <label class="muted">Received By Whom</label>
           <select id="pay-received-select" onchange="syncCustomReceiver()"><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option><option value="__custom__">Other (type name)...</option></select>
-          <input type="text" id="pay-received-custom" placeholder="Enter receiver name" style="display:none;">
+          <input type="text" id="pay-received-custom" placeholder="Enter receiver name" style="display:none;" />
         </div>
-        <label class="muted">Note / Reference (optional)</label><input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert...">
+        <label class="muted">Note / Reference (optional)</label><input type="text" id="pay-note" placeholder="e.g. UPI, Cash, Partial revert..." />
         <div id="pay-error" class="err-text"></div>
         <div style="display:flex;gap:8px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="closeModalByBack('payment-modal')">Cancel</button><button type="submit" class="btn" id="pay-submit-btn" style="flex:2;">Confirm</button></div>
       </form>
     </div>
   </div>
 
+  <!-- DETAIL MODAL -->
   <div id="detail-modal" class="modal" onclick="handleBackdropClose(event, 'detail-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
@@ -826,155 +597,155 @@
       </div>
       <div id="detail-view"></div>
       <form id="edit-match-form" onsubmit="submitMatchEdit(event)" style="display:none;margin-top:8px;">
-        <input type="hidden" id="ed-match-id">
+        <input type="hidden" id="ed-match-id" />
         <div class="team-grid">
-          <div><label class="muted">Date</label><input type="date" id="ed-date" required></div>
+          <div><label class="muted">Date</label><input type="date" id="ed-date" required /></div>
           <div><label class="muted">Change Slot</label><select id="ed-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option><option>Open</option></select></div>
         </div>
         <div id="edit-conflict-warn" class="warn-box"></div>
-        <label id="edit-conflict-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="ed-override-booking"> Overwrite existing match on target Date &amp; Slot</label>
+        <label id="edit-conflict-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="ed-override-booking" /> Overwrite existing match on target Date &amp; Slot</label>
         <div class="team-grid">
-          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" list="team-suggestions" required></div>
+          <div><label class="muted">Team A Name</label><input type="text" id="ed-teamA" list="team-suggestions" required /></div>
           <div><label class="muted">Team A Status</label><select id="ed-teamA-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0"></div>
-          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions"></div>
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="ed-teamA-fee" placeholder="0" /></div>
+          <div><label class="muted">Team A Received By</label><input type="text" id="ed-by-a" list="collector-suggestions" /></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB" list="team-suggestions"></div>
+          <div><label class="muted">Team B Name</label><input type="text" id="ed-teamB" list="team-suggestions" /></div>
           <div><label class="muted">Team B Status</label><select id="ed-teamB-status"><option>Paid</option><option>Pending</option><option>N/A</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0"></div>
-          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions"></div>
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="ed-teamB-fee" placeholder="0" /></div>
+          <div><label class="muted">Team B Received By</label><input type="text" id="ed-by-b" list="collector-suggestions" /></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Ground Fee Fallback (₹)</label><input type="number" id="ed-fee" required></div>
-          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="ed-ump" min="0" max="6" required></div>
+          <div><label class="muted">Ground Fee Fallback (₹)</label><input type="number" id="ed-fee" required /></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="ed-ump" min="0" max="6" required /></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Refreshment Detail</label><input type="text" id="ed-ref-detail"></div>
-          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="ed-ref-amt" min="0"></div>
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="ed-ref-detail" /></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="ed-ref-amt" min="0" /></div>
         </div>
         <label class="muted">Refreshment Paid By</label>
         <select id="ed-ref-by"><option value="Unassigned">Unassigned</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option></select>
-        <label class="muted">Remarks</label><input type="text" id="ed-rem">
+        <label class="muted">Remarks</label><input type="text" id="ed-rem" />
         <div style="display:flex;gap:8px;margin-top:4px;"><button type="button" class="btn-sm" style="flex:1;padding:11px;" onclick="cancelMatchEdit()">Cancel</button><button type="submit" class="btn" id="save-edit-btn" style="flex:2;">Save Changes</button></div>
         <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteSlot(document.getElementById('ed-match-id').value)">Delete Slot</button>
       </form>
     </div>
   </div>
 
+  <!-- ADD MATCH MODAL -->
   <div id="match-modal" class="modal" onclick="handleBackdropClose(event, 'match-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Log Match Booking</h3><button type="button" class="btn-sm" onclick="closeModalByBack('match-modal')">← Back</button></div>
       <form id="match-form" onsubmit="submitMatch(event)">
-        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();">
+        <label class="muted">Date</label><input type="date" id="f-date" required onchange="autoFillDay();checkDoubleBooking();" />
         <div class="team-grid">
           <div><label class="muted">Day</label><select id="f-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
           <div><label class="muted">Time Slot</label><select id="f-slot" onchange="checkDoubleBooking()"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></div>
         </div>
         <div id="double-book-warn" class="warn-box"></div>
-        <label id="double-book-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="f-override-booking"> Overwrite existing match on this Date &amp; Slot</label>
+        <label id="double-book-override-wrap" class="check-inline" style="display:none;"><input type="checkbox" id="f-override-booking" /> Overwrite existing match on this Date &amp; Slot</label>
         <div class="team-grid">
-          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" required></div>
+          <div><label class="muted">Team A Name</label><input type="text" id="f-teamA" list="team-suggestions" required /></div>
           <div><label class="muted">Team A Payment</label><select id="f-teamA-status"><option value="Pending" selected>Pending</option><option value="Paid">Paid</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" oninput="syncAddMatchGroundFee()"></div>
+          <div><label class="muted">Team A Fee (₹)</label><input type="number" id="f-teamA-fee" oninput="syncAddMatchGroundFee()" /></div>
           <div><label class="muted">Team A Received By</label><select id="f-by-a"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions"></div>
+          <div><label class="muted">Team B Name</label><input type="text" id="f-teamB" list="team-suggestions" /></div>
           <div><label class="muted">Team B Payment</label><select id="f-teamB-status"><option value="Pending" selected>Pending</option><option value="Paid">Paid</option><option value="N/A">N/A</option></select></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" oninput="syncAddMatchGroundFee()"></div>
+          <div><label class="muted">Team B Fee (₹)</label><input type="number" id="f-teamB-fee" oninput="syncAddMatchGroundFee()" /></div>
           <div><label class="muted">Team B Received By</label><select id="f-by-b"><option value="">—</option><option value="Arindam">Arindam</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option></select></div>
         </div>
         <div class="team-grid">
-          <div>
-            <label class="muted">Total Ground Fee (Auto)</label>
-            <div id="f-fee-display" class="calc-box">₹0</div>
-            <input type="hidden" id="f-fee" value="0">
-          </div>
-          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4"></div>
+          <div><label class="muted">Total Ground Fee (Auto)</label><div id="f-fee-display" class="calc-box">₹0</div><input type="hidden" id="f-fee" value="0" /></div>
+          <div><label class="muted">Umpires (₹400 ea)</label><input type="number" id="f-ump" value="0" min="0" max="4" /></div>
         </div>
         <div class="team-grid">
-          <div><label class="muted">Refreshment Detail</label><input type="text" id="f-ref-detail"></div>
-          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="f-ref-amt" min="0"></div>
+          <div><label class="muted">Refreshment Detail</label><input type="text" id="f-ref-detail" /></div>
+          <div><label class="muted">Refreshment Amt (₹)</label><input type="number" id="f-ref-amt" min="0" /></div>
         </div>
         <label class="muted">Refreshment Paid By</label>
         <select id="f-ref-by"><option value="Unassigned">Unassigned</option><option value="Raj">Raj</option><option value="Rahul">Rahul</option><option value="Arindam">Arindam</option></select>
-        <label class="muted">Remarks</label><input type="text" id="f-rem">
+        <label class="muted">Remarks</label><input type="text" id="f-rem" />
         <button type="submit" class="btn" id="save-match-btn">Save Booking</button>
       </form>
     </div>
   </div>
 
+  <!-- ADD EXPENSE MODAL -->
   <div id="exp-modal" class="modal" onclick="handleBackdropClose(event, 'exp-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top"><h3 style="margin:0;">Add Expense</h3><button type="button" class="btn-sm" onclick="closeModalByBack('exp-modal')">← Back</button></div>
       <form id="exp-form" onsubmit="submitExpense(event)">
         <div class="team-grid">
-          <div><label class="muted">Date</label><input type="date" id="e-date" required></div>
+          <div><label class="muted">Date</label><input type="date" id="e-date" required /></div>
           <div><label class="muted">Expense Type</label><select id="e-type"><option value="Daily">Daily Expense</option><option value="Fixed">Fixed Expense</option></select></div>
         </div>
-        <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Ground Rent, Balls, Water" required>
-        <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required>
-        <label class="muted">Paid By / Managed By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul / Unassigned">
-        <label class="muted">Notes</label><input type="text" id="e-notes">
+        <label class="muted">Category</label><input type="text" id="e-cat" placeholder="e.g. Ground Rent, Balls, Water" required />
+        <label class="muted">Amount (₹)</label><input type="number" id="e-amt" required />
+        <label class="muted">Paid By / Managed By</label><input type="text" id="e-by" list="collector-suggestions" placeholder="Raj / Rahul / Unassigned" />
+        <label class="muted">Notes</label><input type="text" id="e-notes" />
         <button type="submit" class="btn" id="save-exp-btn">Save Expense</button>
       </form>
     </div>
   </div>
 
+  <!-- EDIT EXPENSE MODAL -->
   <div id="edit-exp-modal" class="modal" onclick="handleBackdropClose(event, 'edit-exp-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Expense</h3><div id="ee-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-exp-modal')">← Back</button></div>
       <form id="edit-exp-form" onsubmit="submitExpenseEdit(event)">
-        <input type="hidden" id="ee-id">
+        <input type="hidden" id="ee-id" />
         <div class="team-grid">
-          <div><label class="muted">Date</label><input type="date" id="ee-date" required></div>
+          <div><label class="muted">Date</label><input type="date" id="ee-date" required /></div>
           <div><label class="muted">Expense Type</label><select id="ee-type"><option value="Daily">Daily Expense</option><option value="Fixed">Fixed Expense</option></select></div>
         </div>
-        <label class="muted">Category</label><input type="text" id="ee-cat" required>
-        <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required>
-        <label class="muted">Paid By / Managed By</label><input type="text" id="ee-by" list="collector-suggestions">
-        <label class="muted">Notes</label><input type="text" id="ee-notes">
+        <label class="muted">Category</label><input type="text" id="ee-cat" required />
+        <label class="muted">Amount (₹)</label><input type="number" id="ee-amt" required />
+        <label class="muted">Paid By / Managed By</label><input type="text" id="ee-by" list="collector-suggestions" />
+        <label class="muted">Notes</label><input type="text" id="ee-notes" />
         <button type="submit" class="btn" id="save-edit-exp-btn">Save Expense Changes</button>
         <button type="button" class="btn-danger" style="margin-top:10px;" onclick="deleteExpense(document.getElementById('ee-id').value)">Delete Expense</button>
       </form>
     </div>
   </div>
 
+  <!-- EDIT TEAM MODAL -->
   <div id="edit-team-modal" class="modal" onclick="handleBackdropClose(event, 'edit-team-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="row-top"><div><h3 style="margin:0;">Edit Team Details</h3><div id="et-id-label" class="muted"></div></div><button type="button" class="btn-sm" onclick="closeModalByBack('edit-team-modal')">← Back</button></div>
       <form id="edit-team-form" onsubmit="submitTeamEdit(event)">
-        <input type="hidden" id="et-id">
-        <label class="muted">Team Name</label><input type="text" id="et-name" required>
+        <input type="hidden" id="et-id" />
+        <label class="muted">Team Name</label><input type="text" id="et-name" required />
         <div class="team-grid">
-          <div><label class="muted">Captain Name</label><input type="text" id="et-captain" placeholder="e.g. Rohit Sharma"></div>
-          <div><label class="muted">Contact Number</label><input type="tel" id="et-contact" placeholder="e.g. 9876543210"></div>
+          <div><label class="muted">Captain Name</label><input type="text" id="et-captain" placeholder="e.g. Rohit Sharma" /></div>
+          <div><label class="muted">Contact Number</label><input type="tel" id="et-contact" placeholder="e.g. 9876543210" /></div>
         </div>
         <label class="muted">Status</label><select id="et-status"><option>Active</option><option>Inactive</option></select>
-        <label class="muted">Notes</label><input type="text" id="et-notes">
+        <label class="muted">Notes</label><input type="text" id="et-notes" />
         <button type="submit" class="btn" id="save-edit-team-btn">Save Team Details</button>
       </form>
     </div>
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzdVhPm-bbex5HnZwC6D2C9lsY8_piaqlVP2qqv8olaagdgR3BRJULxQ3Ytd1ihDanM/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxvK6RUSsQTwNe-EhMQEJAePKzRw87yIfKiNBkcBTn_IX1KNHKiCRVob5SW_w2QxoYPlQ/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
-    const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v2';
+    const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v1';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'inventory', 'teams', 'activity'];
@@ -1011,18 +782,6 @@
       }
     }
 
-    function computeInvBalance(inwardQty, consumedQty) {
-      return Math.max(0, parseCurrencyNum(inwardQty) - parseCurrencyNum(consumedQty));
-    }
-
-    function syncInventoryBalancePreview() {
-      const inward = parseCurrencyNum(document.getElementById('inv-inward')?.value);
-      const consumed = parseCurrencyNum(document.getElementById('inv-consumed')?.value);
-      const bal = computeInvBalance(inward, consumed);
-      const el = document.getElementById('inv-balance-preview');
-      if (el) el.textContent = String(bal);
-    }
-
     function getLocalInventory() {
       try {
         const raw = localStorage.getItem(INVENTORY_STORAGE_KEY);
@@ -1031,11 +790,10 @@
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
-      const today = new Date().toISOString().split('T')[0];
       return [
-        { id: 'INV-001', name: 'No. of Balls', category: 'Balls', inwardQty: 30, consumedQty: 6, quantity: 24, minQty: 10, unit: 'pcs', location: 'Pavilion Locker', owner: 'Raj', notes: 'Match leather & tennis balls', updatedAt: today },
-        { id: 'INV-002', name: 'Stumps Set', category: 'Equipment', inwardQty: 4, consumedQty: 0, quantity: 4, minQty: 2, unit: 'sets', location: 'Ground Shed', owner: 'Rahul', notes: 'With bails', updatedAt: today },
-        { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', inwardQty: 36, consumedQty: 6, quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: today }
+        { id: 'INV-001', name: 'No. of Balls', category: 'Balls', inwardQty: 24, consumedQty: 0, balanceQty: 24, quantity: 24, minQty: 10, unit: 'pcs', location: 'Pavilion Locker', owner: 'Raj', notes: 'Match leather & tennis balls', updatedAt: new Date().toISOString().split('T')[0] },
+        { id: 'INV-002', name: 'Stumps Set', category: 'Equipment', inwardQty: 4, consumedQty: 0, balanceQty: 4, quantity: 4, minQty: 2, unit: 'sets', location: 'Ground Shed', owner: 'Rahul', notes: 'With bails', updatedAt: new Date().toISOString().split('T')[0] },
+        { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', inwardQty: 30, consumedQty: 0, balanceQty: 30, quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: new Date().toISOString().split('T')[0] }
       ];
     }
     function saveLocalInventory(list) {
@@ -1044,18 +802,19 @@
     function getInventoryItems() {
       if (Array.isArray(APP_DATA.inventory) && APP_DATA.inventory.length > 0) {
         return APP_DATA.inventory.map((item, i) => {
-          const hasInward = item.inwardQty !== undefined || item['Inward Qty'] !== undefined;
-          const inwardQty = hasInward ? parseCurrencyNum(item.inwardQty ?? item['Inward Qty']) : parseCurrencyNum(item.quantity ?? item['Quantity']);
-          const consumedQty = parseCurrencyNum(item.consumedQty ?? item['Consumed Qty']);
-          const rawBal = item.balanceQty ?? item['Balance Qty'];
-          const balanceQty = (rawBal !== undefined && rawBal !== '') ? parseCurrencyNum(rawBal) : computeInvBalance(inwardQty, consumedQty);
+          const inward = parseCurrencyNum(item.inwardQty ?? item['Inward Qty'] ?? item.quantity ?? item['Balance Qty'] ?? item['Quantity']);
+          const consumed = parseCurrencyNum(item.consumedQty ?? item['Consumed Qty'] ?? 0);
+          const balance = item.balanceQty !== undefined || item['Balance Qty'] !== undefined
+            ? parseCurrencyNum(item.balanceQty ?? item['Balance Qty'])
+            : Math.max(0, inward - consumed);
           return {
             id: String(item.id || item['Item ID'] || `INV-${String(i + 1).padStart(3, '0')}`).trim(),
             name: String(item.name || item['Item Name'] || 'Item').trim(),
             category: String(item.category || item['Category'] || 'Equipment').trim(),
-            inwardQty,
-            consumedQty,
-            quantity: balanceQty,
+            inwardQty: inward,
+            consumedQty: consumed,
+            balanceQty: balance,
+            quantity: balance,
             minQty: parseCurrencyNum(item.minQty ?? item['Min Qty'] ?? 5),
             unit: String(item.unit || item['Unit'] || 'pcs').trim(),
             location: String(item.location || item['Location'] || '').trim(),
@@ -1066,6 +825,16 @@
         });
       }
       return getLocalInventory();
+    }
+
+    function syncInvBalancePreview() {
+      const inward = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward')?.value));
+      const consumed = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed')?.value));
+      const bal = Math.max(0, inward - consumed);
+      const hidden = document.getElementById('inv-qty');
+      const disp = document.getElementById('inv-balance-display');
+      if (hidden) hidden.value = String(bal);
+      if (disp) disp.textContent = String(bal);
     }
 
     function setInventoryFilter(filter, btn) {
@@ -1088,7 +857,7 @@
       const found = itemId ? items.find(x => x.id === itemId) : null;
       document.getElementById('inv-id').value = found ? found.id : '';
       document.getElementById('inv-modal-title').textContent = found ? 'Edit Inventory Item' : 'Add Inventory Item';
-      document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update inward, consumed & details` : 'Track balls, stumps, cones & supplies';
+      document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update stock & details` : 'Track balls, stumps, cones & supplies';
       document.getElementById('inv-name').value = found ? found.name : '';
       document.getElementById('inv-cat').value = found ? found.category : 'Balls';
       document.getElementById('inv-unit').value = found ? found.unit : 'pcs';
@@ -1098,8 +867,8 @@
       document.getElementById('inv-loc').value = found ? found.location : '';
       document.getElementById('inv-owner').value = found ? found.owner : 'Raj';
       document.getElementById('inv-notes').value = found ? found.notes : '';
+      syncInvBalancePreview();
       document.getElementById('del-inv-btn').style.display = found ? 'block' : 'none';
-      syncInventoryBalancePreview();
       toggleModal('inventory-modal', true);
     }
 
@@ -1109,7 +878,7 @@
       const existingId = document.getElementById('inv-id').value.trim();
       const inwardQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward').value));
       const consumedQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed').value));
-      const balanceQty = computeInvBalance(inwardQty, consumedQty);
+      const balanceQty = Math.max(0, inwardQty - consumedQty);
       const payload = {
         id: existingId || ('INV-' + String(Date.now()).slice(-5)),
         name: document.getElementById('inv-name').value.trim(),
@@ -1139,26 +908,28 @@
       const action = existingId ? 'updateInventoryItem' : 'addInventoryItem';
       apiPost({ action, payload }).then(res => {
         if (res && res.ok) {
-          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (In:${inwardQty} Cons:${consumedQty} Bal:${balanceQty})`);
+          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.balanceQty} ${payload.unit})`);
         }
       }).catch(() => {});
     }
 
-    async function adjustInventoryField(itemId, field, delta) {
+    async function adjustInventoryQty(itemId, delta) {
       if (isViewOnly()) return;
       const list = getInventoryItems().slice();
       const idx = list.findIndex(x => x.id === itemId);
       if (idx < 0) return;
-      const item = { ...list[idx] };
-      if (field === 'inward') item.inwardQty = Math.max(0, parseCurrencyNum(item.inwardQty) + delta);
-      if (field === 'consumed') item.consumedQty = Math.max(0, parseCurrencyNum(item.consumedQty) + delta);
-      item.quantity = item.balanceQty = computeInvBalance(item.inwardQty, item.consumedQty);
-      item.updatedAt = new Date().toISOString().split('T')[0];
-      list[idx] = item;
+      if (delta < 0) {
+        list[idx].consumedQty = Math.min(list[idx].inwardQty, parseCurrencyNum(list[idx].consumedQty) + Math.abs(delta));
+      } else {
+        list[idx].inwardQty = parseCurrencyNum(list[idx].inwardQty) + delta;
+      }
+      list[idx].balanceQty = Math.max(0, list[idx].inwardQty - list[idx].consumedQty);
+      list[idx].quantity = list[idx].balanceQty;
+      list[idx].updatedAt = new Date().toISOString().split('T')[0];
       APP_DATA.inventory = list;
       saveLocalInventory(list);
       renderInventory();
-      apiPost({ action: 'updateInventoryItem', payload: item }).catch(() => {});
+      apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
     }
 
     async function deleteInventoryItem(itemId) {
@@ -1178,22 +949,21 @@
     function renderInventory() {
       const items = getInventoryItems();
       const q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
-      const totalInward = items.reduce((s, x) => s + parseCurrencyNum(x.inwardQty), 0);
-      const totalConsumed = items.reduce((s, x) => s + parseCurrencyNum(x.consumedQty), 0);
-      const totalBalance = items.reduce((s, x) => s + parseCurrencyNum(x.quantity), 0);
-      const alerts = items.filter(x => x.quantity <= 0 || x.quantity <= x.minQty).length;
+      const totalItems = items.length;
+      const totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.balanceQty), 0);
+      const alerts = items.filter(x => x.balanceQty <= 0 || x.balanceQty <= x.minQty).length;
 
       const pill = document.getElementById('inv-count-pill');
       if (pill) pill.textContent = alerts;
 
       document.getElementById('inventory-kpis').innerHTML = `
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Inward</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${totalInward}</div></div>
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Consumed</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${totalConsumed}</div></div>
-        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">In Stock</div><div class="kpi-val" style="font-size:16px;color:var(--accent);">${totalBalance}</div></div>`;
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Items</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${totalItems}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Total Units</div><div class="kpi-val" style="font-size:16px;color:var(--accent);">${totalQty}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Low / Out</div><div class="kpi-val" style="font-size:16px;color:${alerts ? 'var(--warn)' : 'var(--accent)'};">${alerts}</div></div>`;
 
       const filtered = items.filter(item => {
-        const isOut = item.quantity <= 0;
-        const isLow = !isOut && item.quantity <= item.minQty;
+        const isOut = item.balanceQty <= 0;
+        const isLow = !isOut && item.balanceQty <= item.minQty;
         if (INVENTORY_FILTER === 'in' && (isOut || isLow)) return false;
         if (INVENTORY_FILTER === 'low' && !isLow) return false;
         if (INVENTORY_FILTER === 'out' && !isOut) return false;
@@ -1202,8 +972,8 @@
       });
 
       document.getElementById('inventory-container').innerHTML = filtered.length ? filtered.map(item => {
-        const isOut = item.quantity <= 0;
-        const isLow = !isOut && item.quantity <= item.minQty;
+        const isOut = item.balanceQty <= 0;
+        const isLow = !isOut && item.balanceQty <= item.minQty;
         const badgeCls = isOut ? 'outstock' : isLow ? 'lowstock' : 'instock';
         const badgeLbl = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
         const statusCls = isOut ? 'status-unpaid' : isLow ? 'status-partial' : 'status-settled';
@@ -1216,32 +986,18 @@
             </div>
             <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
               <span class="badge ${badgeCls}">${badgeLbl}</span>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', -1)">−</button>
+                <span class="qty-val">${item.balanceQty}</span>
+                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', 1)">+</button>
+              </div>
               <button type="button" class="btn-danger-sm" onclick="deleteInventoryItem('${item.id}')">Delete</button>
             </div>
           </div>
-          <div class="settlement-grid" style="margin-top:8px;" onclick="event.stopPropagation()">
-            <div class="settlement-cell">
-              <div class="muted">Inward</div>
-              <div class="qty-stepper" style="margin-top:4px;">
-                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','inward',-1)">−</button>
-                <span class="qty-val">${item.inwardQty}</span>
-                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','inward',1)">+</button>
-              </div>
-            </div>
-            <div class="settlement-cell">
-              <div class="muted">Consumed</div>
-              <div class="qty-stepper" style="margin-top:4px;">
-                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','consumed',-1)">−</button>
-                <span class="qty-val" style="color:var(--warn);">${item.consumedQty}</span>
-                <button type="button" class="qty-btn" onclick="adjustInventoryField('${item.id}','consumed',1)">+</button>
-              </div>
-            </div>
-            <div class="settlement-cell">
-              <div class="muted">Balance</div>
-              <strong style="font-size:16px;color:${isOut ? 'var(--danger)' : isLow ? 'var(--warn)' : 'var(--accent)'};display:block;margin-top:6px;">${item.quantity} ${item.unit}</strong>
-            </div>
-          </div>
           <div class="exp-meta">
+            <span class="exp-tag">Inward: ${item.inwardQty}</span>
+            <span class="exp-tag">Used: ${item.consumedQty}</span>
+            <span class="exp-tag">Unit: ${item.unit}</span>
             <span class="exp-tag">Min Alert: ${item.minQty}</span>
             <span class="exp-tag">Owner: ${item.owner}</span>
             ${item.updatedAt ? `<span class="exp-tag">Updated: ${formatShortDateWithDay(item.updatedAt)}</span>` : ''}
@@ -1372,12 +1128,13 @@
         document.body.classList.toggle('view-only', isViewOnly());
       }
     }
-    function clearSession() {
+    function clearSession(reason) {
       AUTH_TOKEN = ''; CURRENT_USER = null;
       try { localStorage.removeItem(LEGACY_TOKEN_KEY); localStorage.removeItem(LEGACY_USER_KEY); } catch (_) {}
       const badge = document.getElementById('user-badge'); badge.textContent = ''; badge.style.display = 'none';
       document.body.classList.remove('view-only');
       document.getElementById('login-screen').classList.remove('hidden');
+      if (reason) document.getElementById('login-error').textContent = reason;
     }
     async function submitLogin(e) {
       e.preventDefault();
@@ -1387,11 +1144,12 @@
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) });
         const data = await res.json();
         btn.textContent = 'Sign In'; btn.disabled = false; hideLoader();
-        if (!data || !data.ok) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
+        if (!data || !data.ok || !data.token) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
         setSession(data.token, data.user);
         document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = '';
         document.getElementById('login-screen').classList.add('hidden');
-        armBackSentinel(); loadData(true);
+        armBackSentinel();
+        await loadData(true);
       } catch (err) { hideLoader(); btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; }
     }
     async function logout() {
@@ -1403,14 +1161,14 @@
       const q = extraQuery ? '&' + extraQuery : '';
       const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&token=${encodeURIComponent(getToken())}${q}`);
       const data = await res.json();
-      if (data && data.authError) clearSession();
+      if (data && data.authError) clearSession('Session expired or rejected: ' + (data.error || 'Please sign in again.'));
       return data;
     }
     async function apiPost(body) {
       const payload = { token: getToken(), requestId: newRequestId(), ...body };
       const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const data = await res.json();
-      if (data && data.authError) clearSession();
+      if (data && data.authError) clearSession('Session expired or rejected: ' + (data.error || 'Please sign in again.'));
       return data;
     }
     function recordClientEvent(eventAction, details) { if (getToken()) apiPost({ action: 'logClientEvent', eventAction, details }).catch(() => {}); }
@@ -1423,7 +1181,7 @@
         const makeSheet = (name, headers, rows) => `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table><Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${r.map(val => `<Cell><Data ss:Type="${typeof val === 'number' && !isNaN(val) ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet>`;
         const matchRows = (APP_DATA.matches || []).map(m => [m['Match ID'] || '', formatShortDateWithDay(m['Date']) || m['Date'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Cost']), parseCurrencyNum(m['Refreshment Amount']), parseCurrencyNum(m['Net Total'])]);
         const expRows = (APP_DATA.expenses || []).map(e => [e['Expense ID'] || '', formatShortDateWithDay(e['Date']) || e['Date'] || '', normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']), normalizeOwner(e['Paid By']), e['Notes'] || '']);
-        const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.inwardQty, i.consumedQty, i.quantity, i.minQty, i.unit, i.location, i.owner, i.notes]);
+        const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.inwardQty, i.consumedQty, i.balanceQty, i.minQty, i.unit, i.location, i.owner, i.notes]);
         const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Inward Qty', 'Consumed Qty', 'Balance Qty', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
