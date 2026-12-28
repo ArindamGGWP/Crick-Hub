@@ -132,7 +132,7 @@
       font-weight: 600;
     }
 
-    /* Smooth stage: never locks vertical scroll or traps momentum */
+    /* Smooth dual-panel stage */
     #tabs-container {
       position: relative;
       overflow-x: clip;
@@ -144,24 +144,31 @@
       touch-action: pan-y pinch-zoom;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      will-change: transform;
     }
     .tab-panel.active {
       display: block;
-      animation: panelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      position: relative;
+      z-index: 2;
     }
-    .tab-panel.slide-from-right { --enter-x: 28px; }
-    .tab-panel.slide-from-left  { --enter-x: -28px; }
-    .tab-panel.dragging {
-      animation: none !important;
-      transition: none !important;
+    .tab-panel.slide-stage {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+      box-shadow: -18px 0 34px rgba(0, 0, 0, 0.42);
+    }
+    .tab-panel.slide-stage.from-left {
+      box-shadow: 18px 0 34px rgba(0, 0, 0, 0.42);
+    }
+    .tab-panel.animating {
+      transition: transform 320ms cubic-bezier(0.18, 0.89, 0.32, 1.02);
     }
     .tab-panel.snap-back {
-      animation: none !important;
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
-    }
-    @keyframes panelEnter {
-      from { opacity: 0.35; transform: translate3d(var(--enter-x, 0px), 0, 0); }
-      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card {
@@ -343,8 +350,11 @@
       border: 1px solid rgba(16, 185, 129, 0.36);
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, width;
+    }
+    .nav-indicator.tracking {
+      transition: none !important;
     }
 
     .bnav-btn {
@@ -386,7 +396,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .tab-panel.active, .nav-indicator, .bnav-btn, .card, .btn-sm, .fab {
+      .tab-panel, .nav-indicator, .bnav-btn, .card, .btn-sm, .fab {
         animation: none !important;
         transition: none !important;
       }
@@ -820,25 +830,55 @@
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
-    function syncDockIndicator() {
-      const nav = document.getElementById('bottom-nav'), ind = document.getElementById('nav-indicator');
-      const activeBtn = nav ? nav.querySelector(`.bnav-btn[data-tab="${CURRENT_TAB}"]`) : null;
-      if (!nav || !ind || !activeBtn) return;
-      const left = activeBtn.offsetLeft, width = activeBtn.offsetWidth;
+    let SLIDE_LOCK = false;
+    let SLIDE_CLEANUP_TIMER = null;
+
+    function getNavBtnRect(tabId) {
+      const nav = document.getElementById('bottom-nav');
+      const btn = nav ? nav.querySelector(`.bnav-btn[data-tab="${tabId}"]`) : null;
+      if (!btn) return null;
+      return { left: btn.offsetLeft, width: btn.offsetWidth };
+    }
+
+    function setDockIndicatorAt(left, width, tracking = false) {
+      const ind = document.getElementById('nav-indicator');
+      if (!ind) return;
+      ind.classList.toggle('tracking', !!tracking);
       ind.style.width = width + 'px';
       ind.style.transform = `translate3d(${left}px, 0, 0)`;
-      const targetScroll = left - (nav.clientWidth - width) / 2;
+    }
+
+    function syncDockIndicator() {
+      const nav = document.getElementById('bottom-nav');
+      const rect = getNavBtnRect(CURRENT_TAB);
+      if (!nav || !rect) return;
+      setDockIndicatorAt(rect.left, rect.width, false);
+      const targetScroll = rect.left - (nav.clientWidth - rect.width) / 2;
       nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+    }
+
+    function clearSlideClasses(panel) {
+      if (!panel) return;
+      panel.classList.remove('slide-stage', 'from-left', 'from-right', 'animating', 'snap-back');
+      panel.style.transform = '';
+      panel.style.minHeight = '';
+      panel.style.boxShadow = '';
     }
 
     function switchTab(id, animOpts) {
       if (!TAB_TITLES[id]) id = 'summary';
       const prevTab = CURRENT_TAB;
+      if (prevTab === id) { syncDockIndicator(); return; }
+
       const prevIdx = TAB_ORDER.indexOf(prevTab);
       const nextIdx = TAB_ORDER.indexOf(id);
       const dir = (animOpts && typeof animOpts.direction === 'number')
         ? animOpts.direction
         : (nextIdx >= prevIdx ? 1 : -1);
+
+      const host = document.getElementById('tabs-container');
+      const oldPanel = document.getElementById('tab-' + prevTab);
+      const newPanel = document.getElementById('tab-' + id);
 
       CURRENT_TAB = id;
       document.getElementById('page-title').textContent = TAB_TITLES[id];
@@ -846,42 +886,105 @@
         b.classList.toggle('active', b.getAttribute('data-tab') === id);
       });
 
+      clearTimeout(SLIDE_CLEANUP_TIMER);
       document.querySelectorAll('.tab-panel').forEach(p => {
-        const isTarget = p.id === 'tab-' + id;
-        p.classList.remove('active', 'slide-from-left', 'slide-from-right', 'dragging', 'snap-back');
-        p.style.transform = '';
-        p.style.opacity = '';
-        if (isTarget) {
-          if (prevTab !== id) {
-            p.classList.add(dir >= 0 ? 'slide-from-right' : 'slide-from-left');
-            void p.offsetWidth;
-          }
-          p.classList.add('active');
+        if (p !== oldPanel && p !== newPanel) {
+          p.classList.remove('active');
+          clearSlideClasses(p);
         }
       });
 
-      syncDockIndicator();
+      const width = (host && host.clientWidth) || window.innerWidth || 360;
+      const fromSwipe = !!(animOpts && animOpts.fromSwipe);
+
+      if (oldPanel && newPanel) {
+        const startOffset = fromSwipe
+          ? (dir > 0 ? Math.max(0, width + (animOpts.currentDx || 0)) : Math.min(0, -width + (animOpts.currentDx || 0)))
+          : (dir > 0 ? width : -width);
+
+        const stageHeight = Math.max(oldPanel.offsetHeight || 0, newPanel.scrollHeight || 0);
+        if (host) host.style.minHeight = stageHeight + 'px';
+
+        newPanel.classList.remove('active', 'animating', 'snap-back');
+        newPanel.classList.add('slide-stage', dir > 0 ? 'from-right' : 'from-left');
+        newPanel.style.transform = `translate3d(${startOffset}px, 0, 0)`;
+
+        if (fromSwipe && typeof animOpts.currentDx === 'number') {
+          oldPanel.classList.remove('animating', 'snap-back');
+          oldPanel.style.transform = `translate3d(${animOpts.currentDx}px, 0, 0)`;
+        }
+
+        void newPanel.offsetWidth;
+        SLIDE_LOCK = true;
+
+        requestAnimationFrame(() => {
+          oldPanel.classList.add('animating');
+          newPanel.classList.add('animating');
+          oldPanel.style.transform = `translate3d(${dir > 0 ? -width * 0.28 : width * 0.28}px, 0, 0)`;
+          newPanel.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        const finishTransition = () => {
+          clearTimeout(SLIDE_CLEANUP_TIMER);
+          oldPanel.classList.remove('active');
+          clearSlideClasses(oldPanel);
+          clearSlideClasses(newPanel);
+          newPanel.classList.add('active');
+          if (host) host.style.minHeight = '';
+          SLIDE_LOCK = false;
+          syncDockIndicator();
+        };
+
+        newPanel.addEventListener('transitionend', function onEnd(ev) {
+          if (ev.target !== newPanel || ev.propertyName !== 'transform') return;
+          newPanel.removeEventListener('transitionend', onEnd);
+          finishTransition();
+        });
+        SLIDE_CLEANUP_TIMER = setTimeout(finishTransition, 380);
+      } else if (newPanel) {
+        newPanel.classList.add('active');
+        syncDockIndicator();
+      }
+
       if (window.scrollY > 4) window.scrollTo(0, 0);
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
-    // Gesture-gated horizontal swipe (never blocks native vertical scroll)
+    // Live dual-panel swipe with dock pill tracking
     (function enableSmoothTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
 
-      const THRESHOLD_RATIO = 0.28;
-      const VELOCITY_THRESHOLD = 0.45;
-      const LOCK_SLOPE = 1.65;
+      const THRESHOLD_RATIO = 0.24;
+      const VELOCITY_THRESHOLD = 0.38;
+      const LOCK_SLOPE = 1.5;
 
       let startX = 0, startY = 0, startTime = 0, lastDx = 0;
-      let tracking = false, axisLocked = null, activePanel = null;
+      let tracking = false, axisLocked = null;
+      let activePanel = null, neighborPanel = null, neighborDir = 0;
 
       const isBlockedTarget = (el) =>
         !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
 
+      function cleanupDrag() {
+        const ind = document.getElementById('nav-indicator');
+        if (ind) ind.classList.remove('tracking');
+        if (activePanel) {
+          activePanel.classList.remove('animating');
+          activePanel.style.transform = '';
+        }
+        if (neighborPanel) {
+          neighborPanel.classList.remove('active');
+          clearSlideClasses(neighborPanel);
+        }
+        host.style.minHeight = '';
+        activePanel = null;
+        neighborPanel = null;
+        neighborDir = 0;
+      }
+
       host.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
+        if (SLIDE_LOCK || !e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
         if (isBlockedTarget(e.target)) return;
         const panel = document.getElementById('tab-' + CURRENT_TAB);
         if (!panel) return;
@@ -892,6 +995,8 @@
         tracking = true;
         axisLocked = null;
         activePanel = panel;
+        neighborPanel = null;
+        neighborDir = 0;
       }, { passive: true });
 
       host.addEventListener('touchmove', (e) => {
@@ -900,52 +1005,140 @@
         const dy = e.touches[0].clientY - startY;
 
         if (!axisLocked) {
-          if (Math.hypot(dx, dy) < 16) return;
-          axisLocked = (Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE && Math.abs(dy) < 22) ? 'x' : 'y';
-          if (axisLocked === 'x') activePanel.classList.add('dragging');
+          if (Math.hypot(dx, dy) < 14) return;
+          axisLocked = (Math.abs(dx) > Math.abs(dy) * LOCK_SLOPE && Math.abs(dy) < 24) ? 'x' : 'y';
+          if (axisLocked === 'x') {
+            const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
+            const wantDir = dx < 0 ? 1 : -1;
+            const nextIdx = curIdx + wantDir;
+            if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+              neighborDir = wantDir;
+              neighborPanel = document.getElementById('tab-' + TAB_ORDER[nextIdx]);
+              if (neighborPanel) {
+                host.style.minHeight = Math.max(activePanel.offsetHeight || 0, neighborPanel.scrollHeight || 0) + 'px';
+                neighborPanel.classList.remove('active', 'animating', 'snap-back');
+                neighborPanel.classList.add('slide-stage', neighborDir > 0 ? 'from-right' : 'from-left');
+              }
+            }
+          }
         }
         if (axisLocked !== 'x') return;
 
-        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const atEdge = (idx === 0 && dx > 0) || (idx === TAB_ORDER.length - 1 && dx < 0);
-        const dampedDx = atEdge ? dx * 0.18 : dx * 0.65;
-        lastDx = dampedDx;
-        activePanel.style.transform = `translate3d(${dampedDx}px, 0, 0)`;
-        activePanel.style.opacity = String(Math.max(0.82, 1 - Math.abs(dampedDx) / 900));
+        const width = host.clientWidth || window.innerWidth || 360;
+        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const atEdge = (curIdx === 0 && dx > 0) || (curIdx === TAB_ORDER.length - 1 && dx < 0);
+
+        if (atEdge || !neighborPanel) {
+          lastDx = dx * 0.22;
+          activePanel.style.transform = `translate3d(${lastDx}px, 0, 0)`;
+          return;
+        }
+
+        const clampedDx = Math.max(-width, Math.min(width, dx));
+        lastDx = clampedDx;
+        activePanel.style.transform = `translate3d(${clampedDx * 0.32}px, 0, 0)`;
+        const incomingX = neighborDir > 0 ? (width + clampedDx) : (-width + clampedDx);
+        neighborPanel.style.transform = `translate3d(${incomingX}px, 0, 0)`;
+
+        // Live dock pill tracking
+        const curRect = getNavBtnRect(CURRENT_TAB);
+        const nextRect = getNavBtnRect(TAB_ORDER[curIdx + neighborDir]);
+        if (curRect && nextRect) {
+          const t = Math.min(1, Math.abs(clampedDx) / width);
+          const left = curRect.left + (nextRect.left - curRect.left) * t;
+          const w = curRect.width + (nextRect.width - curRect.width) * t;
+          setDockIndicatorAt(left, w, true);
+        }
       }, { passive: true });
 
       const finishSwipe = () => {
         if (!tracking || !activePanel) return;
-        const panel = activePanel, dx = lastDx, lockedX = axisLocked === 'x';
+        const panel = activePanel;
+        const nPanel = neighborPanel;
+        const nDir = neighborDir;
+        const dx = lastDx;
+        const lockedX = axisLocked === 'x';
         const dt = Math.max(1, performance.now() - startTime);
         const velocity = Math.abs(dx) / dt;
         const width = host.clientWidth || window.innerWidth || 360;
 
-        tracking = false; axisLocked = null; activePanel = null;
-        panel.classList.remove('dragging');
+        tracking = false;
+        axisLocked = null;
+        activePanel = null;
+        neighborPanel = null;
+        neighborDir = 0;
 
-        if (!lockedX) { panel.style.transform = ''; panel.style.opacity = ''; return; }
+        const ind = document.getElementById('nav-indicator');
+        if (ind) ind.classList.remove('tracking');
 
-        const idx = TAB_ORDER.indexOf(CURRENT_TAB);
-        let nextTab = null, dir = 1;
-        if (dx < -width * THRESHOLD_RATIO || (dx < -58 && velocity > VELOCITY_THRESHOLD)) {
-          if (idx < TAB_ORDER.length - 1) { nextTab = TAB_ORDER[idx + 1]; dir = 1; }
-        } else if (dx > width * THRESHOLD_RATIO || (dx > 58 && velocity > VELOCITY_THRESHOLD)) {
-          if (idx > 0) { nextTab = TAB_ORDER[idx - 1]; dir = -1; }
-        }
-
-        if (!nextTab) {
-          panel.classList.add('snap-back');
-          panel.style.transform = 'translate3d(0, 0, 0)';
-          panel.style.opacity = '1';
-          setTimeout(() => { panel.classList.remove('snap-back'); panel.style.transform = ''; panel.style.opacity = ''; }, 240);
+        if (!lockedX) {
+          panel.style.transform = '';
           return;
         }
-        switchTab(nextTab, { direction: dir });
+
+        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
+        const nextIdx = curIdx + nDir;
+        const committed = nPanel && nextIdx >= 0 && nextIdx < TAB_ORDER.length &&
+          (Math.abs(dx) > width * THRESHOLD_RATIO || (Math.abs(dx) > 44 && velocity > VELOCITY_THRESHOLD));
+
+        if (!committed) {
+          panel.classList.add('snap-back');
+          panel.style.transform = 'translate3d(0, 0, 0)';
+          if (nPanel) {
+            nPanel.classList.add('snap-back');
+            nPanel.style.transform = `translate3d(${nDir > 0 ? width : -width}px, 0, 0)`;
+          }
+          syncDockIndicator();
+          setTimeout(() => {
+            panel.classList.remove('snap-back');
+            panel.style.transform = '';
+            if (nPanel) {
+              nPanel.classList.remove('active');
+              clearSlideClasses(nPanel);
+            }
+            host.style.minHeight = '';
+          }, 265);
+          return;
+        }
+
+        const nextTab = TAB_ORDER[nextIdx];
+        CURRENT_TAB = nextTab;
+        document.getElementById('page-title').textContent = TAB_TITLES[nextTab];
+        document.querySelectorAll('.bnav-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === nextTab);
+        });
+        syncDockIndicator();
+
+        SLIDE_LOCK = true;
+        requestAnimationFrame(() => {
+          panel.classList.add('animating');
+          nPanel.classList.add('animating');
+          panel.style.transform = `translate3d(${nDir > 0 ? -width * 0.28 : width * 0.28}px, 0, 0)`;
+          nPanel.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        const done = () => {
+          clearTimeout(SLIDE_CLEANUP_TIMER);
+          panel.classList.remove('active');
+          clearSlideClasses(panel);
+          clearSlideClasses(nPanel);
+          nPanel.classList.add('active');
+          host.style.minHeight = '';
+          SLIDE_LOCK = false;
+          if (window.scrollY > 4) window.scrollTo(0, 0);
+          if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
+        };
+
+        nPanel.addEventListener('transitionend', function onEnd(ev) {
+          if (ev.target !== nPanel || ev.propertyName !== 'transform') return;
+          nPanel.removeEventListener('transitionend', onEnd);
+          done();
+        });
+        SLIDE_CLEANUP_TIMER = setTimeout(done, 380);
       };
 
       host.addEventListener('touchend', finishSwipe, { passive: true });
-      host.addEventListener('touchcancel', finishSwipe, { passive: true });
+      host.addEventListener('touchcancel', () => { tracking = false; cleanupDrag(); syncDockIndicator(); }, { passive: true });
     })();
 
     window.addEventListener('resize', syncDockIndicator, { passive: true });
