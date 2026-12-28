@@ -900,12 +900,12 @@
     let MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
 
-    let UMPIRE_SCOPE = 'overall'; // 'overall' | 'month' | 'range'
+    let UMPIRE_SCOPE = 'month'; // 'month' | 'overall' | 'range'
     let UMPIRE_MONTH = '';
     let UMPIRE_FROM = '';
     let UMPIRE_TO = '';
 
-    let COLLECTOR_SCOPE = 'overall'; // 'overall' | 'month' | 'range'
+    let COLLECTOR_SCOPE = 'month'; // 'month' | 'overall' | 'range'
     let COLLECTOR_MONTH = '';
     let COLLECTOR_FROM = '';
     let COLLECTOR_TO = '';
@@ -1384,8 +1384,8 @@
       return { totalUmpires, totalPayout, unpaidMatches, unpaidUmpires, unpaidPayout, rate: RATE };
     }
 
-    /* Separate card per paid team with Overall / Monthwise / Date Range support */
-    function getCollectorBreakdown(person, scope = 'overall', monthKey = '', fromIso = '', toIso = '') {
+    /* Separate card per paid team with Monthwise default + Overall / Date Range support */
+    function getCollectorBreakdown(person, scope = 'month', monthKey = '', fromIso = '', toIso = '') {
       const target = normalizeOwner(person).toLowerCase();
       const scoped = filterByScope(APP_DATA.matches || [], APP_DATA.expenses || [], scope, monthKey, fromIso, toIso);
       const payments = [];
@@ -1466,7 +1466,7 @@
     function openCollectorModal(person) {
       ACTIVE_COLLECTOR = person;
       COLLECTOR_TAB = 'payments';
-      COLLECTOR_SCOPE = 'overall';
+      COLLECTOR_SCOPE = 'month';
       const monthKeys = getAvailableMonthKeys();
       COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
       COLLECTOR_FROM = '';
@@ -1484,6 +1484,9 @@
     function renderCollectorModalBody() {
       if (!ACTIVE_COLLECTOR) return;
       const monthKeys = getAvailableMonthKeys();
+      if (!COLLECTOR_MONTH || !monthKeys.includes(COLLECTOR_MONTH)) {
+        COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
+      }
       const info = getCollectorBreakdown(ACTIVE_COLLECTOR, COLLECTOR_SCOPE, COLLECTOR_MONTH, COLLECTOR_FROM, COLLECTOR_TO);
 
       document.getElementById('collector-modal-subtitle').textContent =
@@ -1495,8 +1498,8 @@
       const filterBarHtml = `
         <div class="modal-filter-bar">
           <select onchange="COLLECTOR_SCOPE=this.value;renderCollectorModalBody();">
-            <option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
             <option value="month" ${COLLECTOR_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
+            <option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
             <option value="range" ${COLLECTOR_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
           </select>
           ${COLLECTOR_SCOPE === 'month' ? `
@@ -1624,7 +1627,7 @@
       }
       document.getElementById('kpi-container-overall').innerHTML = buildKpiCardsHtml(rangeMatches, rangeExpenses, null);
 
-      // 3) UMPIRE PAYOUT (Overall / Monthwise / Date Range)
+      // 3) UMPIRE PAYOUT (Monthwise default + Overall / Date Range)
       if (!UMPIRE_MONTH || !monthKeys.includes(UMPIRE_MONTH)) UMPIRE_MONTH = activeMonthKey;
       const umpireScoped = filterByScope(allMatches, allExpenses, UMPIRE_SCOPE, UMPIRE_MONTH, UMPIRE_FROM, UMPIRE_TO);
       const ump = computeUmpirePayout(umpireScoped.matches);
@@ -1637,8 +1640,8 @@
           </div>
           <div class="modal-filter-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
             <select onchange="UMPIRE_SCOPE=this.value;renderSummary();">
-              <option value="overall" ${UMPIRE_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
               <option value="month" ${UMPIRE_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
+              <option value="overall" ${UMPIRE_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
               <option value="range" ${UMPIRE_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
             </select>
             ${UMPIRE_SCOPE === 'month' ? `
@@ -1659,21 +1662,22 @@
           <div class="muted" style="margin-top:8px;">Not paid yet — scheduled for end-of-month settlement.</div>
         </div>`;
 
-      // 4) COLLECTOR SETTLEMENT
+      // 4) COLLECTOR SETTLEMENT (Monthwise default preview on cards)
       const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
       document.getElementById('collectors-container').innerHTML = people.length
         ? people.map(person => {
-            const col = collectors[person] || 0;
-            const exp = expByPerson[person] || 0;
-            const ref = refByPerson[person] || 0;
+            const info = getCollectorBreakdown(person, 'month', activeMonthKey);
+            const col = info.collectedTotal;
+            const exp = info.dailyFixedTotal;
+            const ref = info.refTotal;
             const spent = exp + ref;
             const net = col - spent;
             const expPct = col > 0 ? Math.min(100, Math.round((spent / col) * 100)) : (spent > 0 ? 100 : 0);
             const netPct = col > 0 ? Math.max(0, 100 - expPct) : 0;
             return `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')">
               <div class="row-top" style="margin-bottom:2px;">
-                <strong>${person} <span class="muted" style="font-weight:500;">· Details ↗</span></strong>
+                <strong>${person} <span class="muted" style="font-weight:500;">· ${activeMonthKey} · Details ↗</span></strong>
                 <span class="kpi-val" style="margin:0;font-size:15px;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">Net Held: ${formatINR(net)}</span>
               </div>
               <div class="balance-track" title="Net Held vs Expenses">
