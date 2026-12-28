@@ -41,7 +41,6 @@
 
     .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; position: relative; }
 
-    /* Tabular numbers for zero layout jitter */
     .kpi-val, .num, .settlement-cell strong, .handler-chip strong, .bnav-badge, .pop-item strong {
       font-variant-numeric: tabular-nums;
     }
@@ -224,7 +223,7 @@
 
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; white-space: normal; line-height: 1.25; }
     .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--accent); letter-spacing: -0.3px; }
-    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
     .team-box {
       background: rgba(7, 13, 24, 0.72);
@@ -236,7 +235,6 @@
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .team-meta-cell { background: rgba(7, 13, 24, 0.72); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; min-width: 0; }
 
-    /* Collector balance progress bar */
     .balance-track {
       height: 6px;
       width: 100%;
@@ -250,10 +248,10 @@
     .balance-fill-exp { background: var(--warn); height: 100%; transition: width .35s ease; }
 
     .badge { padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; border: none; }
-    .badge.paid, .badge.active, .badge.vacant { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
+    .badge.paid, .badge.active, .badge.vacant, .badge.instock { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
     .badge.na { background: var(--info-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.28); }
-    .badge.pending, .badge.unpaid { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge.booked, .badge.inactive { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge.pending, .badge.unpaid, .badge.lowstock { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.booked, .badge.inactive, .badge.outstock { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
     .toggle-btn { cursor: pointer; margin-top: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
 
@@ -271,9 +269,6 @@
     .quick-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .q-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
     .q-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .seg-bar { display: flex; gap: 6px; margin-bottom: 12px; max-width: 360px; background: rgba(7, 13, 24, 0.6); padding: 4px; border-radius: 12px; border: 1px solid var(--border-soft); }
-    .seg-btn { flex: 1; padding: 8px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s ease; }
-    .seg-btn.active { color: #020617; background: var(--accent); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35); }
 
     .modal-filter-bar {
       display: flex;
@@ -347,7 +342,15 @@
     .btn-danger-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid #991b1b; background: #450a0a; color: #fca5a5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
-    /* Circling Circle Loading Overlay */
+    .qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .qty-val { min-width: 34px; text-align: center; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+
     #loading-overlay {
       position: fixed;
       inset: 0;
@@ -383,7 +386,6 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .loader-text { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.1px; }
 
-    /* Header inline spinner next to Sync */
     .mini-spin {
       display: inline-block;
       width: 12px;
@@ -396,7 +398,6 @@
       margin-right: 4px;
     }
 
-    /* Modals + mobile bottom sheet */
     .modal {
       display: none;
       position: fixed;
@@ -484,7 +485,9 @@
     .view-only .btn-danger-sm,
     .view-only .btn-danger,
     .view-only #edit-pencil-btn,
-    .view-only #tab-expenses .row-top button {
+    .view-only #tab-expenses .row-top button,
+    .view-only #tab-inventory .row-top button,
+    .view-only .qty-btn {
       display: none !important;
     }
 
@@ -503,7 +506,6 @@
   </style>
 </head>
 <body>
-  <!-- Global Circling Circle Loader -->
   <div id="loading-overlay" aria-live="polite" aria-busy="true">
     <div class="loader-card">
       <div class="spinner-ring"></div>
@@ -552,26 +554,18 @@
       <div class="swipe-viewport" id="swipe-viewport">
         <div class="swipe-track" id="swipe-track">
           <div id="tab-summary" class="section">
-            <!-- SECTION 1: CURRENT MONTH -->
             <div class="row-top" style="margin-bottom:8px;">
               <h3 style="margin:0;font-size:15px;">Current Month Summary</h3>
               <select id="month-select" onchange="renderSummary()" style="width:auto;min-width:130px;margin:0;padding:6px 10px;font-size:13px;"></select>
             </div>
             <div id="kpi-container-month" class="kpi-grid"></div>
 
-            <!-- SECTION 2: OVERALL + DATE RANGE -->
             <div class="row-top" style="margin:18px 0 8px;">
               <h3 style="margin:0;font-size:15px;">Overall / Date Range Summary</h3>
             </div>
             <div class="filter-bar" style="margin-bottom:10px;">
-              <div>
-                <label class="muted">From Date</label>
-                <input type="date" id="sum-from" onchange="renderSummary()" style="margin-bottom:0;">
-              </div>
-              <div>
-                <label class="muted">To Date</label>
-                <input type="date" id="sum-to" onchange="renderSummary()" style="margin-bottom:0;">
-              </div>
+              <div><label class="muted">From Date</label><input type="date" id="sum-from" onchange="renderSummary()" style="margin-bottom:0;"></div>
+              <div><label class="muted">To Date</label><input type="date" id="sum-to" onchange="renderSummary()" style="margin-bottom:0;"></div>
               <button type="button" class="btn-sm" onclick="clearSummaryRange()" style="margin-bottom:0;height:36px;">Overall (Clear)</button>
             </div>
             <div id="sum-range-label" class="muted" style="margin:-4px 0 8px;font-size:11px;">Showing: All-time Overall</div>
@@ -624,7 +618,10 @@
           <div id="tab-expenses" class="section">
             <div class="row-top">
               <h3 style="margin:0;font-size:15px;">Expenses</h3>
-              <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="exp-month-select" onchange="renderExpenses()" style="width:auto;min-width:125px;margin:0;padding:5px 9px;font-size:12px;"></select>
+                <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="toggleModal('exp-modal', true)">+ Add Expense</button>
+              </div>
             </div>
             <div class="exp-summary-grid" id="expense-type-kpis"></div>
             <div class="quick-filters" id="expense-type-filters">
@@ -643,6 +640,22 @@
             <h3 style="margin:12px 0 8px;font-size:15px;">Expenses Managed By</h3>
             <div id="expense-handlers-container"></div>
             <div id="expenses-container"></div>
+          </div>
+
+          <div id="tab-inventory" class="section">
+            <div class="row-top">
+              <h3 style="margin:0;font-size:15px;">Inventory &amp; Equipment</h3>
+              <button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="openInventoryModal()">+ Add Item</button>
+            </div>
+            <div class="exp-summary-grid" id="inventory-kpis"></div>
+            <input type="search" id="inventory-search" placeholder="Search item, category, location..." oninput="renderInventory()" style="margin-bottom:8px;">
+            <div class="quick-filters" id="inventory-status-filters">
+              <button type="button" class="q-chip active" data-istatus="all" onclick="setInventoryFilter('all', this)">All Items</button>
+              <button type="button" class="q-chip" data-istatus="in" onclick="setInventoryFilter('in', this)">In Stock</button>
+              <button type="button" class="q-chip" data-istatus="low" onclick="setInventoryFilter('low', this)">Low Stock</button>
+              <button type="button" class="q-chip" data-istatus="out" onclick="setInventoryFilter('out', this)">Out of Stock</button>
+            </div>
+            <div id="inventory-container"></div>
           </div>
 
           <div id="tab-teams" class="section"><div id="teams-container"></div></div>
@@ -669,6 +682,7 @@
       <button type="button" class="bnav-btn" data-tab="dues" onclick="switchTab('dues')"><span class="bnav-label">Dues <span id="dues-count-pill" class="bnav-badge">0</span></span></button>
       <button type="button" class="bnav-btn" data-tab="vacant" onclick="switchTab('vacant')"><span class="bnav-label">Vacant</span></button>
       <button type="button" class="bnav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="bnav-label">Expenses</span></button>
+      <button type="button" class="bnav-btn" data-tab="inventory" onclick="switchTab('inventory')"><span class="bnav-label">Inventory <span id="inv-count-pill" class="bnav-badge">0</span></span></button>
       <button type="button" class="bnav-btn" data-tab="teams" onclick="switchTab('teams')"><span class="bnav-label">Teams</span></button>
       <button type="button" class="bnav-btn" data-tab="activity" onclick="switchTab('activity')"><span class="bnav-label">Activity</span></button>
     </nav>
@@ -678,9 +692,73 @@
   <datalist id="collector-suggestions">
     <option value="Arindam"></option><option value="Raj"></option><option value="Rahul"></option><option value="Unassigned"></option>
   </datalist>
-  <button type="button" class="fab" onclick="toggleModal('match-modal', true)">+</button>
+  <button type="button" class="fab" onclick="handleFabClick()">+</button>
 
-  <!-- Collector Detail Pop-up (3 Tabs) -->
+  <div id="inventory-modal" class="modal" onclick="handleBackdropClose(event, 'inventory-modal')">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="row-top">
+        <div>
+          <h3 id="inv-modal-title" style="margin:0;">Add Inventory Item</h3>
+          <div id="inv-modal-subtitle" class="muted"></div>
+        </div>
+        <button type="button" class="btn-sm" onclick="closeModalByBack('inventory-modal')">← Back</button>
+      </div>
+      <form id="inventory-form" onsubmit="submitInventoryItem(event)">
+        <input type="hidden" id="inv-id">
+        <label class="muted">Item Name</label>
+        <input type="text" id="inv-name" list="inv-item-suggestions" placeholder="e.g. No. of Balls, Stumps, Cones" required>
+        <datalist id="inv-item-suggestions">
+          <option value="No. of Balls"></option>
+          <option value="Stumps Set"></option>
+          <option value="Boundary Cones"></option>
+          <option value="Pitch Rollers"></option>
+          <option value="First Aid Kit"></option>
+        </datalist>
+        <div class="team-grid">
+          <div>
+            <label class="muted">Category</label>
+            <select id="inv-cat">
+              <option value="Balls">Balls</option>
+              <option value="Pitch & Ground">Pitch &amp; Ground</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Refreshment">Refreshment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Unit</label>
+            <input type="text" id="inv-unit" value="pcs" placeholder="pcs / sets / boxes">
+          </div>
+        </div>
+        <div class="team-grid">
+          <div>
+            <label class="muted">Quantity</label>
+            <input type="number" id="inv-qty" min="0" value="0" required>
+          </div>
+          <div>
+            <label class="muted">Min Alert Level</label>
+            <input type="number" id="inv-min" min="0" value="5">
+          </div>
+        </div>
+        <div class="team-grid">
+          <div>
+            <label class="muted">Storage / Location</label>
+            <input type="text" id="inv-loc" placeholder="e.g. Pavilion Room">
+          </div>
+          <div>
+            <label class="muted">Managed By</label>
+            <input type="text" id="inv-owner" list="collector-suggestions" placeholder="Raj / Rahul / Arindam">
+          </div>
+        </div>
+        <label class="muted">Notes</label>
+        <input type="text" id="inv-notes" placeholder="Brand, condition, batch...">
+        <button type="submit" class="btn" id="save-inv-btn">Save Item</button>
+        <button type="button" class="btn-danger" id="del-inv-btn" style="margin-top:10px;display:none;" onclick="deleteInventoryItem(document.getElementById('inv-id').value)">Delete Item</button>
+      </form>
+    </div>
+  </div>
+
   <div id="collector-modal" class="modal" onclick="handleBackdropClose(event, 'collector-modal')">
     <div class="modal-box">
       <div class="sheet-handle"></div>
@@ -883,45 +961,35 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzbvV-XcRLYlPq2ETmH68ijy-7e2bIJV_poaHZv4w8BMw49Bz-fNnBvXyyA-UovJG2a/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwqQbu2odQidSVnfyx8amkxOJSLVIIIOKexi6LECvLZ08bxtCk4EFw0WumAV0S7iVNJ/exec';
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
+    const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v1';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'teams', 'activity'];
-    const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', teams: 'Teams', activity: 'Activity Log' };
+    const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'inventory', 'teams', 'activity'];
+    const TAB_TITLES = { summary: 'Summary', matches: 'Matches', dues: 'Dues', vacant: 'Vacant Slots', expenses: 'Expenses', inventory: 'Inventory', teams: 'Teams', activity: 'Activity Log' };
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const SHORT_DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
     let AUTH_TOKEN = '';
-    let APP_DATA = { matches: [], expenses: [], teams: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
+    let APP_DATA = { matches: [], expenses: [], teams: [], inventory: [], slots: [], umpires: [], summary: [], collectorTotals: {}, expenseByPerson: {}, refreshmentByPerson: {}, monthwise: [], recentAudit: [] };
+    let INVENTORY_FILTER = 'all';
     let ACTIVE_MATCH_ID = null, ACTIVE_COLLECTOR = null, COLLECTOR_TAB = 'payments', PENDING_PAYMENT = null, CONFIRM_RESOLVER = null;
     let MATCH_FILTER = 'all', EXPENSE_OWNER_FILTER = 'all', EXPENSE_TYPE_FILTER = 'all';
     let CURRENT_TAB = 'summary', CURRENT_USER = null, LAST_DELETE_TS = 0;
 
-    let UMPIRE_SCOPE = 'month'; // 'month' | 'overall' | 'range'
-    let UMPIRE_MONTH = '';
-    let UMPIRE_FROM = '';
-    let UMPIRE_TO = '';
-
-    let COLLECTOR_SCOPE = 'month'; // 'month' | 'overall' | 'range'
-    let COLLECTOR_MONTH = '';
-    let COLLECTOR_FROM = '';
-    let COLLECTOR_TO = '';
+    let UMPIRE_SCOPE = 'month', UMPIRE_MONTH = '', UMPIRE_FROM = '', UMPIRE_TO = '';
+    let COLLECTOR_SCOPE = 'month', COLLECTOR_MONTH = '', COLLECTOR_FROM = '', COLLECTOR_TO = '';
 
     const MODAL_STACK = [];
-    let HISTORY_DEPTH = 0;
-    let HANDLING_POPSTATE = false;
-    let APP_EXITED = false;
-    let EXIT_CONFIRMED_PENDING = false;
+    let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
-    /* Global circling loader controls */
     let LOADER_COUNT = 0;
     function showLoader(text = 'Syncing data...') {
       LOADER_COUNT += 1;
-      const el = document.getElementById('loading-overlay');
-      const txt = document.getElementById('loading-text');
+      const el = document.getElementById('loading-overlay'), txt = document.getElementById('loading-text');
       if (txt) txt.textContent = text;
       if (el) el.classList.add('show');
     }
@@ -931,6 +999,195 @@
         const el = document.getElementById('loading-overlay');
         if (el) el.classList.remove('show');
       }
+    }
+
+    function getLocalInventory() {
+      try {
+        const raw = localStorage.getItem(INVENTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [
+        { id: 'INV-001', name: 'No. of Balls', category: 'Balls', quantity: 24, minQty: 10, unit: 'pcs', location: 'Pavilion Locker', owner: 'Raj', notes: 'Match leather & tennis balls', updatedAt: new Date().toISOString().split('T')[0] },
+        { id: 'INV-002', name: 'Stumps Set', category: 'Equipment', quantity: 4, minQty: 2, unit: 'sets', location: 'Ground Shed', owner: 'Rahul', notes: 'With bails', updatedAt: new Date().toISOString().split('T')[0] },
+        { id: 'INV-003', name: 'Boundary Cones', category: 'Pitch & Ground', quantity: 30, minQty: 15, unit: 'pcs', location: 'Ground Shed', owner: 'Unassigned', notes: '', updatedAt: new Date().toISOString().split('T')[0] }
+      ];
+    }
+    function saveLocalInventory(list) {
+      try { localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+    function getInventoryItems() {
+      if (Array.isArray(APP_DATA.inventory) && APP_DATA.inventory.length > 0) {
+        return APP_DATA.inventory.map((item, i) => ({
+          id: String(item.id || item['Item ID'] || `INV-${String(i + 1).padStart(3, '0')}`).trim(),
+          name: String(item.name || item['Item Name'] || 'Item').trim(),
+          category: String(item.category || item['Category'] || 'Equipment').trim(),
+          quantity: parseCurrencyNum(item.quantity ?? item['Quantity']),
+          minQty: parseCurrencyNum(item.minQty ?? item['Min Qty'] ?? 5),
+          unit: String(item.unit || item['Unit'] || 'pcs').trim(),
+          location: String(item.location || item['Location'] || '').trim(),
+          owner: normalizeOwner(item.owner || item['Managed By'] || 'Unassigned'),
+          notes: String(item.notes || item['Notes'] || '').trim(),
+          updatedAt: String(item.updatedAt || item['Updated At'] || '').trim()
+        }));
+      }
+      return getLocalInventory();
+    }
+
+    function setInventoryFilter(filter, btn) {
+      INVENTORY_FILTER = filter;
+      document.querySelectorAll('#inventory-status-filters .q-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderInventory();
+    }
+
+    function handleFabClick() {
+      if (isViewOnly()) return;
+      if (CURRENT_TAB === 'inventory') openInventoryModal();
+      else if (CURRENT_TAB === 'expenses') toggleModal('exp-modal', true);
+      else toggleModal('match-modal', true);
+    }
+
+    function openInventoryModal(itemId) {
+      if (isViewOnly()) return;
+      const items = getInventoryItems();
+      const found = itemId ? items.find(x => x.id === itemId) : null;
+      document.getElementById('inv-id').value = found ? found.id : '';
+      document.getElementById('inv-modal-title').textContent = found ? 'Edit Inventory Item' : 'Add Inventory Item';
+      document.getElementById('inv-modal-subtitle').textContent = found ? `${found.id} · Update stock & details` : 'Track balls, stumps, cones & supplies';
+      document.getElementById('inv-name').value = found ? found.name : '';
+      document.getElementById('inv-cat').value = found ? found.category : 'Balls';
+      document.getElementById('inv-unit').value = found ? found.unit : 'pcs';
+      document.getElementById('inv-qty').value = found ? found.quantity : 0;
+      document.getElementById('inv-min').value = found ? found.minQty : 5;
+      document.getElementById('inv-loc').value = found ? found.location : '';
+      document.getElementById('inv-owner').value = found ? found.owner : 'Raj';
+      document.getElementById('inv-notes').value = found ? found.notes : '';
+      document.getElementById('del-inv-btn').style.display = found ? 'block' : 'none';
+      toggleModal('inventory-modal', true);
+    }
+
+    async function submitInventoryItem(e) {
+      e.preventDefault();
+      if (isViewOnly()) return;
+      const existingId = document.getElementById('inv-id').value.trim();
+      const payload = {
+        id: existingId || ('INV-' + String(Date.now()).slice(-5)),
+        name: document.getElementById('inv-name').value.trim(),
+        category: document.getElementById('inv-cat').value,
+        unit: document.getElementById('inv-unit').value.trim() || 'pcs',
+        quantity: Math.max(0, parseCurrencyNum(document.getElementById('inv-qty').value)),
+        minQty: Math.max(0, parseCurrencyNum(document.getElementById('inv-min').value)),
+        location: document.getElementById('inv-loc').value.trim(),
+        owner: normalizeOwner(document.getElementById('inv-owner').value),
+        notes: document.getElementById('inv-notes').value.trim(),
+        updatedAt: new Date().toISOString().split('T')[0]
+      };
+
+      const list = getInventoryItems().slice();
+      const idx = list.findIndex(x => x.id === payload.id);
+      if (idx >= 0) list[idx] = payload;
+      else list.unshift(payload);
+
+      APP_DATA.inventory = list;
+      saveLocalInventory(list);
+      renderInventory();
+      closeModalByBack('inventory-modal');
+
+      const action = existingId ? 'updateInventoryItem' : 'addInventoryItem';
+      apiPost({ action, payload }).then(res => {
+        if (res && res.ok) {
+          recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.quantity} ${payload.unit})`);
+        }
+      }).catch(() => {});
+    }
+
+    async function adjustInventoryQty(itemId, delta) {
+      if (isViewOnly()) return;
+      const list = getInventoryItems().slice();
+      const idx = list.findIndex(x => x.id === itemId);
+      if (idx < 0) return;
+      list[idx].quantity = Math.max(0, parseCurrencyNum(list[idx].quantity) + delta);
+      list[idx].updatedAt = new Date().toISOString().split('T')[0];
+      APP_DATA.inventory = list;
+      saveLocalInventory(list);
+      renderInventory();
+      apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
+    }
+
+    async function deleteInventoryItem(itemId) {
+      if (isViewOnly()) return;
+      const list = getInventoryItems().slice();
+      const target = list.find(x => x.id === itemId);
+      if (!target) return;
+      if (!await askConfirm({ title: 'Delete inventory item?', message: `Remove "${target.name}" (${target.id})?`, okText: 'Yes, Delete', danger: true })) return;
+      const next = list.filter(x => x.id !== itemId);
+      APP_DATA.inventory = next;
+      saveLocalInventory(next);
+      renderInventory();
+      closeModalByBack('inventory-modal');
+      apiPost({ action: 'deleteInventoryItem', itemId }).catch(() => {});
+    }
+
+    function renderInventory() {
+      const items = getInventoryItems();
+      const q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
+      const totalItems = items.length;
+      const totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.quantity), 0);
+      const alerts = items.filter(x => x.quantity <= 0 || x.quantity <= x.minQty).length;
+
+      const pill = document.getElementById('inv-count-pill');
+      if (pill) pill.textContent = alerts;
+
+      document.getElementById('inventory-kpis').innerHTML = `
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Items</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${totalItems}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Total Units</div><div class="kpi-val" style="font-size:16px;color:var(--accent);">${totalQty}</div></div>
+        <div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Low / Out</div><div class="kpi-val" style="font-size:16px;color:${alerts ? 'var(--warn)' : 'var(--accent)'};">${alerts}</div></div>`;
+
+      const filtered = items.filter(item => {
+        const isOut = item.quantity <= 0;
+        const isLow = !isOut && item.quantity <= item.minQty;
+        if (INVENTORY_FILTER === 'in' && (isOut || isLow)) return false;
+        if (INVENTORY_FILTER === 'low' && !isLow) return false;
+        if (INVENTORY_FILTER === 'out' && !isOut) return false;
+        if (q && !`${item.name} ${item.category} ${item.location} ${item.owner} ${item.notes}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('inventory-container').innerHTML = filtered.length ? filtered.map(item => {
+        const isOut = item.quantity <= 0;
+        const isLow = !isOut && item.quantity <= item.minQty;
+        const badgeCls = isOut ? 'outstock' : isLow ? 'lowstock' : 'instock';
+        const badgeLbl = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+        const statusCls = isOut ? 'status-unpaid' : isLow ? 'status-partial' : 'status-settled';
+
+        return `<div class="card clickable ${statusCls}" onclick="openInventoryModal('${item.id}')">
+          <div class="row-top" style="margin-bottom:4px;">
+            <div>
+              <strong>${item.name}</strong>
+              <div class="muted" style="font-size:11px;">${item.id} · ${item.category}${item.location ? ' · ' + item.location : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
+              <span class="badge ${badgeCls}">${badgeLbl}</span>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', -1)">−</button>
+                <span class="qty-val">${item.quantity}</span>
+                <button type="button" class="qty-btn" onclick="adjustInventoryQty('${item.id}', 1)">+</button>
+              </div>
+              <button type="button" class="btn-danger-sm" onclick="deleteInventoryItem('${item.id}')">Delete</button>
+            </div>
+          </div>
+          <div class="exp-meta">
+            <span class="exp-tag">Unit: ${item.unit}</span>
+            <span class="exp-tag">Min Alert: ${item.minQty}</span>
+            <span class="exp-tag">Owner: ${item.owner}</span>
+            ${item.updatedAt ? `<span class="exp-tag">Updated: ${formatShortDateWithDay(item.updatedAt)}</span>` : ''}
+          </div>
+          ${item.notes ? `<div class="muted" style="margin-top:6px;">${item.notes}</div>` : ''}
+        </div>`;
+      }).join('') : '<div class="card muted">No inventory items match this filter.</div>';
     }
 
     function syncAddMatchGroundFee() {
@@ -944,8 +1201,7 @@
     }
 
     function resetAddMatchDefaults() {
-      const statusA = document.getElementById('f-teamA-status');
-      const statusB = document.getElementById('f-teamB-status');
+      const statusA = document.getElementById('f-teamA-status'), statusB = document.getElementById('f-teamB-status');
       if (statusA) statusA.value = 'Pending';
       if (statusB) statusB.value = 'Pending';
       syncAddMatchGroundFee();
@@ -962,58 +1218,26 @@
     }
 
     function armBackSentinel() {
-      APP_EXITED = false;
-      MODAL_STACK.length = 0;
-      HISTORY_DEPTH = 1;
+      APP_EXITED = false; MODAL_STACK.length = 0; HISTORY_DEPTH = 1;
       syncHistoryState(true);
-      try {
-        history.pushState({ crickApp: true, tab: CURRENT_TAB, stack: [], depth: 2, guard: true }, '', location.pathname + location.search + '#tab-' + CURRENT_TAB);
-        HISTORY_DEPTH = 2;
-      } catch (_) {}
+      try { history.pushState({ crickApp: true, tab: CURRENT_TAB, stack: [], depth: 2, guard: true }, '', location.pathname + location.search + '#tab-' + CURRENT_TAB); HISTORY_DEPTH = 2; } catch (_) {}
     }
-
-    function pushModalHistory(modalId) {
-      const idx = MODAL_STACK.indexOf(modalId);
-      if (idx !== -1) MODAL_STACK.splice(idx, 1);
-      MODAL_STACK.push(modalId);
-      HISTORY_DEPTH += 1;
-      syncHistoryState(false);
-    }
-
-    function popModalHistory(modalId) {
-      const idx = MODAL_STACK.indexOf(modalId);
-      if (idx !== -1) MODAL_STACK.splice(idx, 1);
-    }
-
+    function pushModalHistory(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) MODAL_STACK.splice(idx, 1); MODAL_STACK.push(modalId); HISTORY_DEPTH += 1; syncHistoryState(false); }
+    function popModalHistory(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) MODAL_STACK.splice(idx, 1); }
     function closeModalByBack(modalId) {
       const idx = MODAL_STACK.indexOf(modalId);
       if (idx !== -1) {
-        MODAL_STACK.splice(idx, 1);
-        setModalVisible(modalId, false);
-        if (modalId === 'confirm-modal' && CONFIRM_RESOLVER) {
-          const fn = CONFIRM_RESOLVER;
-          CONFIRM_RESOLVER = null;
-          fn(false);
-        }
-        if (HISTORY_DEPTH > 1) {
-          HANDLING_POPSTATE = true;
-          HISTORY_DEPTH -= 1;
-          try { history.back(); } catch (_) {}
-          setTimeout(() => { HANDLING_POPSTATE = false; }, 120);
-        }
-      } else {
-        setModalVisible(modalId, false);
-      }
+        MODAL_STACK.splice(idx, 1); setModalVisible(modalId, false);
+        if (modalId === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
+        if (HISTORY_DEPTH > 1) { HANDLING_POPSTATE = true; HISTORY_DEPTH -= 1; try { history.back(); } catch (_) {} setTimeout(() => { HANDLING_POPSTATE = false; }, 120); }
+      } else setModalVisible(modalId, false);
     }
 
     async function promptExitApp() {
       if (APP_EXITED || MODAL_STACK.includes('confirm-modal')) return;
       const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true });
       if (!ok) { armBackSentinel(); return; }
-      APP_EXITED = true; EXIT_CONFIRMED_PENDING = true;
-      await logout();
-      try { if (window.Capacitor?.Plugins?.App) { await window.Capacitor.Plugins.App.exitApp(); return; } } catch (_) {}
-      try { window.close(); } catch (_) {}
+      APP_EXITED = true; EXIT_CONFIRMED_PENDING = true; await logout();
       document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#070d18;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#131c2e;border:1px solid #25344f;border-radius:16px;padding:24px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 18px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#020617;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`;
     }
 
@@ -1022,25 +1246,20 @@
       if (HANDLING_POPSTATE) { HANDLING_POPSTATE = false; return; }
       HISTORY_DEPTH = Math.max(0, HISTORY_DEPTH - 1);
       if (MODAL_STACK.length > 0) {
-        const topModal = MODAL_STACK.pop();
-        setModalVisible(topModal, false);
+        const topModal = MODAL_STACK.pop(); setModalVisible(topModal, false);
         if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); }
-        syncHistoryState(true);
-        return;
+        syncHistoryState(true); return;
       }
       if (CURRENT_TAB !== 'summary') { switchTab('summary'); armBackSentinel(); return; }
       promptExitApp();
     });
 
     function setModalVisible(id, open) {
-      const el = document.getElementById(id);
-      if (!el) return;
+      const el = document.getElementById(id); if (!el) return;
       if (open) {
-        el.style.display = 'flex';
-        requestAnimationFrame(() => el.classList.add('open'));
+        el.style.display = 'flex'; requestAnimationFrame(() => el.classList.add('open'));
         if (id === 'match-modal') {
-          syncTeamSuggestions();
-          resetAddMatchDefaults();
+          syncTeamSuggestions(); resetAddMatchDefaults();
           const today = new Date().toISOString().split('T')[0];
           if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); }
           checkDoubleBooking();
@@ -1052,9 +1271,8 @@
     }
 
     function toggleModal(id, open) {
-      if (open && isViewOnly() && (id === 'match-modal' || id === 'exp-modal')) return;
-      const el = document.getElementById(id);
-      const isOpen = el && el.classList.contains('open');
+      if (open && isViewOnly() && (id === 'match-modal' || id === 'exp-modal' || id === 'inventory-modal')) return;
+      const el = document.getElementById(id), isOpen = el && el.classList.contains('open');
       if (open && !isOpen) { setModalVisible(id, true); pushModalHistory(id); }
       else if (!open && isOpen) { closeModalByBack(id); }
     }
@@ -1076,23 +1294,18 @@
     }
 
     function newRequestId() { return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9)); }
-    function toggleLoginPassword() {
-      const input = document.getElementById('login-pass'), btn = document.getElementById('toggle-pass-btn');
-      const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁';
-    }
+    function toggleLoginPassword() { const input = document.getElementById('login-pass'), btn = document.getElementById('toggle-pass-btn'); const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁'; }
     function getToken() { return AUTH_TOKEN; }
     function isViewOnly() {
       if (!CURRENT_USER) return false;
-      const role = String(CURRENT_USER.role || '').trim().toLowerCase();
-      const username = String(CURRENT_USER.username || '').trim().toLowerCase();
+      const role = String(CURRENT_USER.role || '').trim().toLowerCase(), username = String(CURRENT_USER.username || '').trim().toLowerCase();
       return role === 'viewer' || role === 'read-only' || role === 'readonly' || username === 'raj';
     }
     function setSession(token, user) {
       if (token) AUTH_TOKEN = token;
       if (user) {
         CURRENT_USER = user;
-        const badge = document.getElementById('user-badge');
-        const label = user.name || user.username || '';
+        const badge = document.getElementById('user-badge'), label = user.name || user.username || '';
         badge.textContent = isViewOnly() ? `${label} (View Only)` : label;
         badge.style.display = label ? 'inline-block' : 'none';
         document.body.classList.toggle('view-only', isViewOnly());
@@ -1108,13 +1321,11 @@
     async function submitLogin(e) {
       e.preventDefault();
       const btn = document.getElementById('login-btn'), errEl = document.getElementById('login-error');
-      errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true;
-      showLoader('Signing in...');
+      errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true; showLoader('Signing in...');
       try {
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) });
         const data = await res.json();
-        btn.textContent = 'Sign In'; btn.disabled = false;
-        hideLoader();
+        btn.textContent = 'Sign In'; btn.disabled = false; hideLoader();
         if (!data || !data.ok) { errEl.textContent = (data && data.error) || 'Login failed.'; return; }
         setSession(data.token, data.user);
         document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = '';
@@ -1145,26 +1356,19 @@
 
     async function exportExcel() {
       const btn = document.getElementById('export-excel-btn'), prev = btn.textContent;
-      btn.textContent = 'Exporting...'; btn.disabled = true;
-      showLoader('Preparing Excel...');
+      btn.textContent = 'Exporting...'; btn.disabled = true; showLoader('Preparing Excel...');
       try {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const makeSheet = (name, headers, rows) => `<Worksheet ss:Name="${esc(name.slice(0, 31))}"><Table><Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${r.map(val => `<Cell><Data ss:Type="${typeof val === 'number' && !isNaN(val) ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet>`;
-        const matches = APP_DATA.matches || [];
-        const matchRows = matches.map(m => [m['Match ID'] || '', formatShortDateWithDay(m['Date']) || m['Date'] || '', formatShortDay(m['Date']) || m['Day'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Count']), parseCurrencyNum(m['Umpire Cost']), m['Refreshment Detail'] || '', parseCurrencyNum(m['Refreshment Amount']), normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']), parseCurrencyNum(m['Net Total']), m['Remarks'] || '']);
+        const matchRows = (APP_DATA.matches || []).map(m => [m['Match ID'] || '', formatShortDateWithDay(m['Date']) || m['Date'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Cost']), parseCurrencyNum(m['Refreshment Amount']), parseCurrencyNum(m['Net Total'])]);
         const expRows = (APP_DATA.expenses || []).map(e => [e['Expense ID'] || '', formatShortDateWithDay(e['Date']) || e['Date'] || '', normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']), normalizeOwner(e['Paid By']), e['Notes'] || '']);
-        const summaryRows = (APP_DATA.summary || []).map(s => [s['Category'] || '', s['Amount'] || '']);
-        const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
-        const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
-        const collectorRows = people.map(p => [p, collectors[p] || 0, expByPerson[p] || 0, refByPerson[p] || 0, (collectors[p] || 0) - (expByPerson[p] || 0) - (refByPerson[p] || 0)]);
-        const teamRows = getMergedTeams().map(t => [t['Team ID'] || '', t['Team Name'] || '', t._captain || '', t._contact || '', t['Active Status'] || 'Active', t._stats.matches, t._stats.lastDate ? formatShortDateWithDay(t._stats.lastDate) : '', t['Notes'] || '']);
-        const auditRows = (APP_DATA.recentAudit || []).map(a => [a['Timestamp'] || '', a['User'] || '', a['Action'] || '', a['Details'] || '']);
-        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Summary', ['Category', 'Amount'], summaryRows)}${makeSheet('Matches', ['Match ID', 'Date', 'Day', 'Time Slot', 'Team A', 'Team A Status', 'Team A Fee', 'Team B', 'Team B Status', 'Team B Fee', 'Ground Fee', 'Umpire Count', 'Umpire Cost', 'Refreshment Detail', 'Refreshment Amount', 'Refreshment Paid By', 'Net Total', 'Remarks'], matchRows)}${makeSheet('Expenses', ['Expense ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Collectors', ['Person', 'Collected', 'Daily Expenses', 'Refreshment', 'Net Held'], collectorRows)}${makeSheet('Teams', ['Team ID', 'Team Name', 'Captain Name', 'Contact Number', 'Status', 'Matches', 'Last Seen', 'Notes'], teamRows)}${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details'], auditRows)}</Workbook>`;
+        const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.quantity, i.minQty, i.unit, i.location, i.owner, i.notes]);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Quantity', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
         const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showBanner(`Downloaded ${filename}`, false); recordClientEvent('EXPORT_EXCEL', `Downloaded ${filename}`);
+        showBanner(`Downloaded ${filename}`, false);
       } catch (err) { showBanner('Export error: ' + err.message, true); }
       finally { hideLoader(); btn.textContent = prev; btn.disabled = false; }
     }
@@ -1197,11 +1401,7 @@
       if (!d) return String(val || '');
       return `${SHORT_DAYS[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
     }
-    function formatDateSlot(dateVal, slotVal) {
-      const dStr = formatShortDateWithDay(dateVal);
-      const sStr = String(slotVal || '').trim();
-      return sStr ? `${dStr} · ${sStr}` : dStr;
-    }
+    function formatDateSlot(dateVal, slotVal) { const dStr = formatShortDateWithDay(dateVal), sStr = String(slotVal || '').trim(); return sStr ? `${dStr} · ${sStr}` : dStr; }
     function toIsoDate(val) { const d = parseDateSafe(val); return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''; }
     function addDaysIso(iso, days) { const d = parseDateSafe(iso); if (!d) return iso; d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function getMonthKeyFromDate(val) { const d = parseDateSafe(val); return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; }
@@ -1212,9 +1412,7 @@
     function hideBanner() { document.getElementById('status-banner').style.display = 'none'; }
 
     function getAvailableMonthKeys() {
-      const now = new Date();
-      const currentKey = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-      const set = new Set([currentKey]);
+      const now = new Date(), currentKey = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`, set = new Set([currentKey]);
       (APP_DATA.monthwise || []).forEach(m => { if (m && m.month) set.add(m.month); });
       (APP_DATA.matches || []).forEach(m => { const k = getMonthKeyFromDate(m['Date']); if (k) set.add(k); });
       (APP_DATA.expenses || []).forEach(e => { const k = getMonthKeyFromDate(e['Date']); if (k) set.add(k); });
@@ -1222,27 +1420,11 @@
     }
 
     function filterByScope(matches, expenses, scope, monthKey, fromIso, toIso) {
-      if (scope === 'month' && monthKey) {
-        return {
-          matches: (matches || []).filter(m => getMonthKeyFromDate(m['Date']) === monthKey),
-          expenses: (expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === monthKey),
-          label: monthKey
-        };
-      }
+      if (scope === 'month' && monthKey) return { matches: (matches || []).filter(m => getMonthKeyFromDate(m['Date']) === monthKey), expenses: (expenses || []).filter(e => getMonthKeyFromDate(e['Date']) === monthKey), label: monthKey };
       if (scope === 'range' && (fromIso || toIso)) {
         return {
-          matches: (matches || []).filter(m => {
-            const iso = toIsoDate(m['Date']);
-            if (fromIso && (!iso || iso < fromIso)) return false;
-            if (toIso && (!iso || iso > toIso)) return false;
-            return true;
-          }),
-          expenses: (expenses || []).filter(e => {
-            const iso = toIsoDate(e['Date']);
-            if (fromIso && (!iso || iso < fromIso)) return false;
-            if (toIso && (!iso || iso > toIso)) return false;
-            return true;
-          }),
+          matches: (matches || []).filter(m => { const iso = toIsoDate(m['Date']); if (fromIso && (!iso || iso < fromIso)) return false; if (toIso && (!iso || iso > toIso)) return false; return true; }),
+          expenses: (expenses || []).filter(e => { const iso = toIsoDate(e['Date']); if (fromIso && (!iso || iso < fromIso)) return false; if (toIso && (!iso || iso > toIso)) return false; return true; }),
           label: `${fromIso ? formatShortDateWithDay(fromIso) : 'Start'} → ${toIso ? formatShortDateWithDay(toIso) : 'Today'}`
         };
       }
@@ -1256,8 +1438,7 @@
       renderSwipeDots(id);
     }
     function switchTab(id) {
-      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id));
-      const viewport = document.getElementById('swipe-viewport');
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(id)), viewport = document.getElementById('swipe-viewport');
       syncActiveTabUI(id);
       if (viewport) viewport.scrollTo({ left: nextIdx * viewport.clientWidth, behavior: 'smooth' });
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
@@ -1272,23 +1453,14 @@
     })();
 
     (function bindLiveGroundFee() {
-      function wire(aId, bId, feeId) {
-        const aEl = document.getElementById(aId), bEl = document.getElementById(bId), fEl = document.getElementById(feeId);
-        if (!aEl || !bEl || !fEl) return; fEl.dataset.manual = '0';
-        fEl.addEventListener('input', () => { fEl.dataset.manual = '1'; });
-        const recalc = () => { if (fEl.dataset.manual === '1') return; const sum = parseCurrencyNum(aEl.value) + parseCurrencyNum(bEl.value); if (sum > 0) fEl.value = sum; };
-        aEl.addEventListener('input', recalc); bEl.addEventListener('input', recalc);
-      }
-      wire('ed-teamA-fee', 'ed-teamB-fee', 'ed-fee');
+      const aEl = document.getElementById('ed-teamA-fee'), bEl = document.getElementById('ed-teamB-fee'), fEl = document.getElementById('ed-fee');
+      if (!aEl || !bEl || !fEl) return; fEl.dataset.manual = '0';
+      fEl.addEventListener('input', () => { fEl.dataset.manual = '1'; });
+      const recalc = () => { if (fEl.dataset.manual === '1') return; const sum = parseCurrencyNum(aEl.value) + parseCurrencyNum(bEl.value); if (sum > 0) fEl.value = sum; };
+      aEl.addEventListener('input', recalc); bEl.addEventListener('input', recalc);
     })();
 
-    function clearSummaryRange() {
-      const f = document.getElementById('sum-from');
-      const t = document.getElementById('sum-to');
-      if (f) f.value = '';
-      if (t) t.value = '';
-      renderSummary();
-    }
+    function clearSummaryRange() { document.getElementById('sum-from').value = ''; document.getElementById('sum-to').value = ''; renderSummary(); }
     function setMatchFilter(filter, btn) { MATCH_FILTER = filter; document.querySelectorAll('#tab-matches .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderMatches(); }
     function setExpenseOwnerFilter(owner, btn) { EXPENSE_OWNER_FILTER = owner; document.querySelectorAll('#expense-owner-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
     function setExpenseTypeFilter(etype, btn) { EXPENSE_TYPE_FILTER = etype; document.querySelectorAll('#expense-type-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderExpenses(); }
@@ -1313,17 +1485,18 @@
       try {
         const res = await apiGet('get', fresh ? 'fresh=1' : '');
         if (!res || res.ok === false) { if (res && res.authError) return; showBanner('Error: ' + ((res && res.error) || 'Empty response'), true); return; }
-        hideBanner(); APP_DATA = res;
+        hideBanner();
+        const localInv = getLocalInventory();
+        APP_DATA = res;
+        if (!Array.isArray(APP_DATA.inventory) || APP_DATA.inventory.length === 0) APP_DATA.inventory = localInv;
+        else saveLocalInventory(APP_DATA.inventory);
         if (res.user) setSession(getToken(), res.user);
         const now = new Date(); document.getElementById('last-synced').textContent = `Synced ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         renderAll();
         if (ACTIVE_MATCH_ID && document.getElementById('detail-modal').classList.contains('open')) renderMatchDetailModal(ACTIVE_MATCH_ID, false);
         if (ACTIVE_COLLECTOR && document.getElementById('collector-modal').classList.contains('open')) renderCollectorModalBody();
       } catch (err) { showBanner('Request failed: ' + err.message, true); }
-      finally {
-        hideLoader();
-        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = 'Sync'; }
-      }
+      finally { hideLoader(); if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = 'Sync'; } }
     }
 
     function isUnpaidStatus(status) { return ['pending', 'unpaid', 'due'].includes(String(status || '').trim().toLowerCase()); }
@@ -1334,239 +1507,97 @@
       let expectedRevenue = 0, collectedRevenue = 0, totalDues = 0;
       (matches || []).forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        const groundFee = parseCurrencyNum(m['Ground Fee']);
-        const feeA = parseCurrencyNum(m['Team A Fee']);
-        const feeB = parseCurrencyNum(m['Team B Fee']);
-        const hasSplitFees = (feeA > 0 || feeB > 0);
-        const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
-        const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
-
+        const groundFee = parseCurrencyNum(m['Ground Fee']), feeA = parseCurrencyNum(m['Team A Fee']), feeB = parseCurrencyNum(m['Team B Fee']);
+        const hasSplitFees = (feeA > 0 || feeB > 0), statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase();
         const billedA = statusA === 'n/a' ? 0 : (hasSplitFees ? feeA : (statusB === 'n/a' ? groundFee : groundFee / 2));
         const billedB = statusB === 'n/a' ? 0 : (hasSplitFees ? feeB : (statusA === 'n/a' ? 0 : groundFee / 2));
-
         expectedRevenue += hasSplitFees ? (feeA + feeB) : groundFee;
-        if (statusA === 'paid') collectedRevenue += billedA;
-        else if (isUnpaidStatus(statusA)) totalDues += billedA;
-        if (statusB === 'paid') collectedRevenue += billedB;
-        else if (isUnpaidStatus(statusB)) totalDues += billedB;
+        if (statusA === 'paid') collectedRevenue += billedA; else if (isUnpaidStatus(statusA)) totalDues += billedA;
+        if (statusB === 'paid') collectedRevenue += billedB; else if (isUnpaidStatus(statusB)) totalDues += billedB;
       });
       return { expectedRevenue, collectedRevenue, totalDues };
     }
 
     function computeExpenseTotals(matches, expenses) {
-      let dailyFixedExp = 0;
-      (expenses || []).forEach(e => { dailyFixedExp += parseCurrencyNum(e['Amount']); });
+      let dailyFixedExp = 0; (expenses || []).forEach(e => { dailyFixedExp += parseCurrencyNum(e['Amount']); });
       let umpireCost = 0, refreshmentCost = 0;
-      (matches || []).forEach(m => {
-        if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        umpireCost += parseCurrencyNum(m['Umpire Cost']);
-        refreshmentCost += parseCurrencyNum(m['Refreshment Amount']);
-      });
+      (matches || []).forEach(m => { if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return; umpireCost += parseCurrencyNum(m['Umpire Cost']); refreshmentCost += parseCurrencyNum(m['Refreshment Amount']); });
       return { dailyFixedExp, umpireCost, refreshmentCost, totalExpenses: dailyFixedExp + umpireCost + refreshmentCost };
     }
 
     function computeUmpirePayout(matches) {
-      const RATE = 400;
-      let totalUmpires = 0, totalPayout = 0, unpaidMatches = 0, unpaidUmpires = 0, unpaidPayout = 0;
+      const RATE = 400; let totalUmpires = 0, totalPayout = 0, unpaidMatches = 0, unpaidUmpires = 0, unpaidPayout = 0;
       (matches || []).forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        const count = parseCurrencyNum(m['Umpire Count']);
-        const cost = parseCurrencyNum(m['Umpire Cost']) || (count * RATE);
-        totalUmpires += count;
-        totalPayout += cost;
-        const hasUnpaid = isUnpaidStatus(m['Team A Status']) || isUnpaidStatus(m['Team B Status']);
-        if (hasUnpaid && count > 0) {
-          unpaidMatches += 1;
-          unpaidUmpires += count;
-          unpaidPayout += cost;
-        }
+        const count = parseCurrencyNum(m['Umpire Count']), cost = parseCurrencyNum(m['Umpire Cost']) || (count * RATE);
+        totalUmpires += count; totalPayout += cost;
+        if ((isUnpaidStatus(m['Team A Status']) || isUnpaidStatus(m['Team B Status'])) && count > 0) { unpaidMatches += 1; unpaidUmpires += count; unpaidPayout += cost; }
       });
       return { totalUmpires, totalPayout, unpaidMatches, unpaidUmpires, unpaidPayout, rate: RATE };
     }
 
-    /* Separate card per paid team with Monthwise default + Overall / Date Range support */
     function getCollectorBreakdown(person, scope = 'month', monthKey = '', fromIso = '', toIso = '') {
-      const target = normalizeOwner(person).toLowerCase();
-      const scoped = filterByScope(APP_DATA.matches || [], APP_DATA.expenses || [], scope, monthKey, fromIso, toIso);
-      const payments = [];
-
+      const target = normalizeOwner(person).toLowerCase(), scoped = filterByScope(APP_DATA.matches || [], APP_DATA.expenses || [], scope, monthKey, fromIso, toIso), payments = [];
       scoped.matches.forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        const groundFee = parseCurrencyNum(m['Ground Fee']);
-        const feeAVal = parseCurrencyNum(m['Team A Fee']);
-        const feeBVal = parseCurrencyNum(m['Team B Fee']);
-        const hasSplitFees = (feeAVal > 0 || feeBVal > 0);
-        const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
-        const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const groundFee = parseCurrencyNum(m['Ground Fee']), feeAVal = parseCurrencyNum(m['Team A Fee']), feeBVal = parseCurrencyNum(m['Team B Fee']), hasSplitFees = (feeAVal > 0 || feeBVal > 0);
+        const statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase();
         const feeA = hasSplitFees ? feeAVal : (statusA === 'paid' ? (statusB === 'n/a' ? groundFee : groundFee / 2) : 0);
         const feeB = hasSplitFees ? feeBVal : (statusB === 'paid' ? (statusA === 'n/a' ? 0 : groundFee / 2) : 0);
-        const fallbackBy = normalizeOwner(m['Received By']).toLowerCase();
-        const byA = normalizeOwner(m['Team A Collector']).toLowerCase();
-        const byB = normalizeOwner(m['Team B Collector']).toLowerCase();
-
-        if (statusA === 'paid' && (byA === target || (!byA && fallbackBy === target))) {
-          payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team A'] || 'Team A', side: 'Team A', amount: feeA });
-        }
-        if (statusB === 'paid' && (byB === target || (!byB && fallbackBy === target))) {
-          payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team B'] || 'Team B', side: 'Team B', amount: feeB });
-        }
+        const fallbackBy = normalizeOwner(m['Received By']).toLowerCase(), byA = normalizeOwner(m['Team A Collector']).toLowerCase(), byB = normalizeOwner(m['Team B Collector']).toLowerCase();
+        if (statusA === 'paid' && (byA === target || (!byA && fallbackBy === target))) payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team A'] || 'Team A', side: 'Team A', amount: feeA });
+        if (statusB === 'paid' && (byB === target || (!byB && fallbackBy === target))) payments.push({ matchId: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', team: m['Team B'] || 'Team B', side: 'Team B', amount: feeB });
       });
       payments.sort((a, b) => (toIsoDate(b.date) || '0000-00-00').localeCompare(toIsoDate(a.date) || '0000-00-00') || slotRank(a.slot) - slotRank(b.slot));
-
       const expenses = [];
-      scoped.expenses.forEach(e => {
-        if (normalizeOwner(e['Paid By']).toLowerCase() === target) {
-          expenses.push({
-            kind: normalizeExpenseType(e['Type'], e['Category']),
-            id: e['Expense ID'] || '',
-            date: e['Date'],
-            slot: '',
-            title: e['Category'] || 'Expense',
-            amount: parseCurrencyNum(e['Amount']),
-            notes: e['Notes'] || ''
-          });
-        }
-      });
+      scoped.expenses.forEach(e => { if (normalizeOwner(e['Paid By']).toLowerCase() === target) expenses.push({ kind: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', date: e['Date'], slot: '', title: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), notes: e['Notes'] || '' }); });
       scoped.matches.forEach(m => {
-        const refAmt = parseCurrencyNum(m['Refreshment Amount']);
-        if (refAmt <= 0) return;
+        const refAmt = parseCurrencyNum(m['Refreshment Amount']); if (refAmt <= 0) return;
         const refBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']).toLowerCase();
-        if (refBy === target) {
-          const detail = String(m['Refreshment Detail'] || '').trim();
-          expenses.push({
-            kind: 'Refreshment',
-            id: m['Match ID'] || '',
-            date: m['Date'],
-            slot: m['Time Slot'] || '',
-            title: detail ? `Refreshment · ${detail}` : 'Match Refreshment',
-            amount: refAmt,
-            notes: [m['Team A'], m['Team B']].filter(x => x && x !== 'TBD').join(' vs ')
-          });
-        }
+        if (refBy === target) { const detail = String(m['Refreshment Detail'] || '').trim(); expenses.push({ kind: 'Refreshment', id: m['Match ID'] || '', date: m['Date'], slot: m['Time Slot'] || '', title: detail ? `Refreshment · ${detail}` : 'Match Refreshment', amount: refAmt, notes: [m['Team A'], m['Team B']].filter(x => x && x !== 'TBD').join(' vs ') }); }
       });
-      expenses.sort((a, b) => (toIsoDate(b.date) || '0000-00-00').localeCompare(toIsoDate(a.date) || '0000-00-00'));
-
-      const computedCollected = payments.reduce((s, p) => s + p.amount, 0);
-      const computedDailyFixed = expenses.filter(e => e.kind !== 'Refreshment').reduce((s, e) => s + e.amount, 0);
-      const computedRef = expenses.filter(e => e.kind === 'Refreshment').reduce((s, e) => s + e.amount, 0);
-
+      const computedCollected = payments.reduce((s, p) => s + p.amount, 0), computedDailyFixed = expenses.filter(e => e.kind !== 'Refreshment').reduce((s, e) => s + e.amount, 0), computedRef = expenses.filter(e => e.kind === 'Refreshment').reduce((s, e) => s + e.amount, 0);
       const useSheetTotals = scope === 'overall' && !monthKey && !fromIso && !toIso;
-      const sheetCol = (APP_DATA.collectorTotals || {})[person];
-      const sheetExp = (APP_DATA.expenseByPerson || {})[person];
-      const sheetRef = (APP_DATA.refreshmentByPerson || {})[person];
-
-      const collectedTotal = useSheetTotals && typeof sheetCol === 'number' ? sheetCol : computedCollected;
-      const dailyFixedTotal = useSheetTotals && typeof sheetExp === 'number' ? sheetExp : computedDailyFixed;
-      const refTotal = useSheetTotals && typeof sheetRef === 'number' ? sheetRef : computedRef;
-      const netHeld = collectedTotal - dailyFixedTotal - refTotal;
-
-      return { payments, expenses, collectedTotal, dailyFixedTotal, refTotal, netHeld, label: scoped.label };
+      const collectedTotal = useSheetTotals && typeof (APP_DATA.collectorTotals || {})[person] === 'number' ? APP_DATA.collectorTotals[person] : computedCollected;
+      const dailyFixedTotal = useSheetTotals && typeof (APP_DATA.expenseByPerson || {})[person] === 'number' ? APP_DATA.expenseByPerson[person] : computedDailyFixed;
+      const refTotal = useSheetTotals && typeof (APP_DATA.refreshmentByPerson || {})[person] === 'number' ? APP_DATA.refreshmentByPerson[person] : computedRef;
+      return { payments, expenses, collectedTotal, dailyFixedTotal, refTotal, netHeld: collectedTotal - dailyFixedTotal - refTotal, label: scoped.label };
     }
 
     function openCollectorModal(person) {
-      ACTIVE_COLLECTOR = person;
-      COLLECTOR_TAB = 'payments';
-      COLLECTOR_SCOPE = 'month';
+      ACTIVE_COLLECTOR = person; COLLECTOR_TAB = 'payments'; COLLECTOR_SCOPE = 'month';
       const monthKeys = getAvailableMonthKeys();
-      COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
-      COLLECTOR_FROM = '';
-      COLLECTOR_TO = '';
+      COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || ''; COLLECTOR_FROM = ''; COLLECTOR_TO = '';
       document.getElementById('collector-modal-title').textContent = `${person} · Settlement`;
-      renderCollectorModalBody();
-      toggleModal('collector-modal', true);
+      renderCollectorModalBody(); toggleModal('collector-modal', true);
     }
-
-    function setCollectorModalTab(tab) {
-      COLLECTOR_TAB = tab;
-      renderCollectorModalBody();
-    }
-
+    function setCollectorModalTab(tab) { COLLECTOR_TAB = tab; renderCollectorModalBody(); }
     function renderCollectorModalBody() {
       if (!ACTIVE_COLLECTOR) return;
       const monthKeys = getAvailableMonthKeys();
-      if (!COLLECTOR_MONTH || !monthKeys.includes(COLLECTOR_MONTH)) {
-        COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
-      }
+      if (!COLLECTOR_MONTH || !monthKeys.includes(COLLECTOR_MONTH)) COLLECTOR_MONTH = document.getElementById('month-select')?.value || monthKeys[0] || '';
       const info = getCollectorBreakdown(ACTIVE_COLLECTOR, COLLECTOR_SCOPE, COLLECTOR_MONTH, COLLECTOR_FROM, COLLECTOR_TO);
-
-      document.getElementById('collector-modal-subtitle').textContent =
-        `${info.label} · ${info.payments.length} payment${info.payments.length === 1 ? '' : 's'} · ${info.expenses.length} expense item${info.expenses.length === 1 ? '' : 's'}`;
+      document.getElementById('collector-modal-subtitle').textContent = `${info.label} · ${info.payments.length} payment${info.payments.length === 1 ? '' : 's'} · ${info.expenses.length} expense item${info.expenses.length === 1 ? '' : 's'}`;
       document.getElementById('ctab-payments').classList.toggle('active', COLLECTOR_TAB === 'payments');
       document.getElementById('ctab-expenses').classList.toggle('active', COLLECTOR_TAB === 'expenses');
       document.getElementById('ctab-settlement').classList.toggle('active', COLLECTOR_TAB === 'settlement');
-
-      const filterBarHtml = `
-        <div class="modal-filter-bar">
-          <select onchange="COLLECTOR_SCOPE=this.value;renderCollectorModalBody();">
-            <option value="month" ${COLLECTOR_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
-            <option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
-            <option value="range" ${COLLECTOR_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
-          </select>
-          ${COLLECTOR_SCOPE === 'month' ? `
-            <select onchange="COLLECTOR_MONTH=this.value;renderCollectorModalBody();">
-              ${monthKeys.map(mk => `<option value="${mk}" ${COLLECTOR_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}
-            </select>` : ''}
-          ${COLLECTOR_SCOPE === 'range' ? `
-            <input type="date" value="${COLLECTOR_FROM}" onchange="COLLECTOR_FROM=this.value;renderCollectorModalBody();">
-            <input type="date" value="${COLLECTOR_TO}" onchange="COLLECTOR_TO=this.value;renderCollectorModalBody();">
-            <button type="button" class="btn-sm" onclick="COLLECTOR_FROM='';COLLECTOR_TO='';renderCollectorModalBody();">Clear</button>` : ''}
-        </div>`;
-
+      const filterBarHtml = `<div class="modal-filter-bar"><select onchange="COLLECTOR_SCOPE=this.value;renderCollectorModalBody();"><option value="month" ${COLLECTOR_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option><option value="overall" ${COLLECTOR_SCOPE === 'overall' ? 'selected' : ''}>Overall</option><option value="range" ${COLLECTOR_SCOPE === 'range' ? 'selected' : ''}>Date Range</option></select>${COLLECTOR_SCOPE === 'month' ? `<select onchange="COLLECTOR_MONTH=this.value;renderCollectorModalBody();">${monthKeys.map(mk => `<option value="${mk}" ${COLLECTOR_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}</select>` : ''}${COLLECTOR_SCOPE === 'range' ? `<input type="date" value="${COLLECTOR_FROM}" onchange="COLLECTOR_FROM=this.value;renderCollectorModalBody();"><input type="date" value="${COLLECTOR_TO}" onchange="COLLECTOR_TO=this.value;renderCollectorModalBody();"><button type="button" class="btn-sm" onclick="COLLECTOR_FROM='';COLLECTOR_TO='';renderCollectorModalBody();">Clear</button>` : ''}</div>`;
       const body = document.getElementById('collector-modal-body');
-      if (COLLECTOR_TAB === 'payments') {
-        body.innerHTML = filterBarHtml + `
-          <div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="kpi-label">Total Payments (${info.label})</div><div class="muted">${info.payments.length} logged</div></div>
-            <strong style="color:var(--accent);font-size:16px;">${formatINR(info.collectedTotal)}</strong>
-          </div>
-          ${info.payments.length ? info.payments.map(p => `
-            <div class="pop-item clickable" onclick="closeModalByBack('collector-modal');setTimeout(()=>openMatchDetail('${p.matchId}',false),120);">
-              <div class="row-top" style="margin-bottom:4px;"><strong>${p.team}</strong><strong style="color:var(--accent);">${formatINR(p.amount)}</strong></div>
-              <div class="muted">${formatDateSlot(p.date, p.slot)} · ${p.side} · ${p.matchId}</div>
-            </div>
-          `).join('') : '<div class="muted">No match payments found in this scope.</div>'}`;
-      } else if (COLLECTOR_TAB === 'expenses') {
-        body.innerHTML = filterBarHtml + `
-          <div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="kpi-label">Total Expenses (${info.label})</div><div class="muted">${info.expenses.length} item${info.expenses.length === 1 ? '' : 's'}</div></div>
-            <strong style="color:var(--warn);font-size:16px;">${formatINR(info.dailyFixedTotal + info.refTotal)}</strong>
-          </div>
-          ${info.expenses.length ? info.expenses.map(e => `
-            <div class="pop-item">
-              <div class="row-top" style="margin-bottom:4px;"><strong>${e.title}</strong><strong style="color:var(--warn);">${formatINR(e.amount)}</strong></div>
-              <div class="muted">${e.slot ? formatDateSlot(e.date, e.slot) : formatShortDateWithDay(e.date)} · ${e.kind}${e.id ? ' · ' + e.id : ''}</div>
-              ${e.notes ? `<div class="muted" style="margin-top:4px;">${e.notes}</div>` : ''}
-            </div>
-          `).join('') : '<div class="muted">No expenses logged in this scope.</div>'}`;
-      } else {
-        body.innerHTML = filterBarHtml + `
-          <div class="detail-row"><span class="muted">Scope</span><strong>${info.label}</strong></div>
-          <div class="detail-row"><span class="muted">Payments Count</span><strong>${info.payments.length}</strong></div>
-          <div class="detail-row"><span class="muted">Total Collected</span><strong style="color:var(--accent);">${formatINR(info.collectedTotal)}</strong></div>
-          <div class="detail-row"><span class="muted">Daily / Fixed Expenses</span><strong style="color:var(--warn);">${formatINR(info.dailyFixedTotal)}</strong></div>
-          <div class="detail-row"><span class="muted">Match Refreshments</span><strong style="color:var(--warn);">${formatINR(info.refTotal)}</strong></div>
-          <div class="detail-row"><span class="muted">Net Held</span><strong style="color:${info.netHeld >= 0 ? 'var(--accent)' : 'var(--danger)'};font-size:16px;">${formatINR(info.netHeld)}</strong></div>`;
-      }
+      if (COLLECTOR_TAB === 'payments') body.innerHTML = filterBarHtml + `<div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-label">Total Payments (${info.label})</div></div><strong style="color:var(--accent);font-size:16px;">${formatINR(info.collectedTotal)}</strong></div>` + (info.payments.length ? info.payments.map(p => `<div class="pop-item clickable" onclick="closeModalByBack('collector-modal');setTimeout(()=>openMatchDetail('${p.matchId}',false),120);"><div class="row-top" style="margin-bottom:4px;"><strong>${p.team}</strong><strong style="color:var(--accent);">${formatINR(p.amount)}</strong></div><div class="muted">${formatDateSlot(p.date, p.slot)} · ${p.side} · ${p.matchId}</div></div>`).join('') : '<div class="muted">No match payments found.</div>');
+      else if (COLLECTOR_TAB === 'expenses') body.innerHTML = filterBarHtml + `<div class="pop-item" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-label">Total Expenses (${info.label})</div></div><strong style="color:var(--warn);font-size:16px;">${formatINR(info.dailyFixedTotal + info.refTotal)}</strong></div>` + (info.expenses.length ? info.expenses.map(e => `<div class="pop-item"><div class="row-top" style="margin-bottom:4px;"><strong>${e.title}</strong><strong style="color:var(--warn);">${formatINR(e.amount)}</strong></div><div class="muted">${e.slot ? formatDateSlot(e.date, e.slot) : formatShortDateWithDay(e.date)} · ${e.kind}</div></div>`).join('') : '<div class="muted">No expenses logged.</div>');
+      else body.innerHTML = filterBarHtml + `<div class="detail-row"><span class="muted">Scope</span><strong>${info.label}</strong></div><div class="detail-row"><span class="muted">Total Collected</span><strong style="color:var(--accent);">${formatINR(info.collectedTotal)}</strong></div><div class="detail-row"><span class="muted">Daily / Fixed Expenses</span><strong style="color:var(--warn);">${formatINR(info.dailyFixedTotal)}</strong></div><div class="detail-row"><span class="muted">Match Refreshments</span><strong style="color:var(--warn);">${formatINR(info.refTotal)}</strong></div><div class="detail-row"><span class="muted">Net Held</span><strong style="color:${info.netHeld >= 0 ? 'var(--accent)' : 'var(--danger)'};font-size:16px;">${formatINR(info.netHeld)}</strong></div>`;
     }
 
     function buildKpiCardsHtml(scopeMatches, scopeExpenses, fallbackMonthObj) {
-      const stats = computeMatchRevenueStats(scopeMatches);
-      const expTotals = computeExpenseTotals(scopeMatches, scopeExpenses);
-
-      const expectedRev = fallbackMonthObj
-        ? (stats.expectedRevenue || parseCurrencyNum(fallbackMonthObj.revenue))
-        : stats.expectedRevenue;
+      const stats = computeMatchRevenueStats(scopeMatches), expTotals = computeExpenseTotals(scopeMatches, scopeExpenses);
+      const expectedRev = fallbackMonthObj ? (stats.expectedRevenue || parseCurrencyNum(fallbackMonthObj.revenue)) : stats.expectedRevenue;
       const collectedRev = stats.collectedRevenue;
-      const totalExp = fallbackMonthObj
-        ? (expTotals.totalExpenses || (parseCurrencyNum(fallbackMonthObj.expenses) + parseCurrencyNum(fallbackMonthObj.umpireCost) + parseCurrencyNum(fallbackMonthObj.refreshments)))
-        : expTotals.totalExpenses;
+      const totalExp = fallbackMonthObj ? (expTotals.totalExpenses || (parseCurrencyNum(fallbackMonthObj.expenses) + parseCurrencyNum(fallbackMonthObj.umpireCost) + parseCurrencyNum(fallbackMonthObj.refreshments))) : expTotals.totalExpenses;
       const expectedRevenueNet = expectedRev - expTotals.umpireCost - expTotals.refreshmentCost;
-      const currentNetBalance = collectedRev - totalExp;
-      const expectedNetBalance = expectedRev - totalExp;
+      const currentNetBalance = collectedRev - totalExp, expectedNetBalance = expectedRev - totalExp;
       const duesVal = Math.max(0, expectedRev - collectedRev);
       const matchesLogged = (scopeMatches || []).filter(m => String(m['Time Slot'] || '').trim().toLowerCase() !== 'open').length;
       const ump = computeUmpirePayout(scopeMatches);
-
       return `
         <div class="card" style="margin:0;"><div class="kpi-label">Total Expected Amount</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRev)}</div></div>
         <div class="card" style="margin:0;"><div class="kpi-label">Total Revenue Expected</div><div class="kpi-val" style="color:var(--info);">${formatINR(expectedRevenueNet)}</div></div>
@@ -1580,118 +1611,31 @@
     }
 
     function renderSummary() {
-      const allMatches = APP_DATA.matches || [];
-      const allExpenses = APP_DATA.expenses || [];
-      const months = APP_DATA.monthwise || [];
-      const sel = document.getElementById('month-select');
-      const prevVal = sel.value;
-
-      const monthKeys = getAvailableMonthKeys();
-      const currentMonthKey = monthKeys[0];
-
+      const allMatches = APP_DATA.matches || [], allExpenses = APP_DATA.expenses || [], months = APP_DATA.monthwise || [];
+      const sel = document.getElementById('month-select'), prevVal = sel.value, monthKeys = getAvailableMonthKeys(), currentMonthKey = monthKeys[0];
       sel.innerHTML = monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join('');
-      if (prevVal && monthKeys.includes(prevVal)) sel.value = prevVal;
-      else sel.value = currentMonthKey;
+      sel.value = (prevVal && monthKeys.includes(prevVal)) ? prevVal : currentMonthKey;
 
-      // 1) CURRENT MONTH SECTION
-      const activeMonthKey = sel.value || currentMonthKey;
-      const chosenMonthObj = months.find(m => m.month === activeMonthKey) || null;
-      const monthMatches = allMatches.filter(m => getMonthKeyFromDate(m['Date']) === activeMonthKey);
-      const monthExpenses = allExpenses.filter(e => getMonthKeyFromDate(e['Date']) === activeMonthKey);
-      document.getElementById('kpi-container-month').innerHTML = buildKpiCardsHtml(monthMatches, monthExpenses, chosenMonthObj);
+      const activeMonthKey = sel.value || currentMonthKey, chosenMonthObj = months.find(m => m.month === activeMonthKey) || null;
+      document.getElementById('kpi-container-month').innerHTML = buildKpiCardsHtml(allMatches.filter(m => getMonthKeyFromDate(m['Date']) === activeMonthKey), allExpenses.filter(e => getMonthKeyFromDate(e['Date']) === activeMonthKey), chosenMonthObj);
 
-      // 2) OVERALL / DATE RANGE SECTION
-      const fromIso = (document.getElementById('sum-from')?.value || '').trim();
-      const toIso = (document.getElementById('sum-to')?.value || '').trim();
-      const rangeLabel = document.getElementById('sum-range-label');
-
-      const rangeMatches = allMatches.filter(m => {
-        const iso = toIsoDate(m['Date']);
-        if (fromIso && (!iso || iso < fromIso)) return false;
-        if (toIso && (!iso || iso > toIso)) return false;
-        return true;
-      });
-      const rangeExpenses = allExpenses.filter(e => {
-        const iso = toIsoDate(e['Date']);
-        if (fromIso && (!iso || iso < fromIso)) return false;
-        if (toIso && (!iso || iso > toIso)) return false;
-        return true;
-      });
-
-      if (rangeLabel) {
-        if (fromIso || toIso) {
-          rangeLabel.textContent = `Showing Range: ${fromIso ? formatShortDateWithDay(fromIso) : 'Start'} → ${toIso ? formatShortDateWithDay(toIso) : 'Today'}`;
-        } else {
-          rangeLabel.textContent = 'Showing: All-time Overall';
-        }
-      }
+      const fromIso = (document.getElementById('sum-from')?.value || '').trim(), toIso = (document.getElementById('sum-to')?.value || '').trim();
+      const rangeMatches = allMatches.filter(m => { const iso = toIsoDate(m['Date']); if (fromIso && (!iso || iso < fromIso)) return false; if (toIso && (!iso || iso > toIso)) return false; return true; });
+      const rangeExpenses = allExpenses.filter(e => { const iso = toIsoDate(e['Date']); if (fromIso && (!iso || iso < fromIso)) return false; if (toIso && (!iso || iso > toIso)) return false; return true; });
+      document.getElementById('sum-range-label').textContent = (fromIso || toIso) ? `Showing Range: ${fromIso ? formatShortDateWithDay(fromIso) : 'Start'} → ${toIso ? formatShortDateWithDay(toIso) : 'Today'}` : 'Showing: All-time Overall';
       document.getElementById('kpi-container-overall').innerHTML = buildKpiCardsHtml(rangeMatches, rangeExpenses, null);
 
-      // 3) UMPIRE PAYOUT (Monthwise default + Overall / Date Range)
       if (!UMPIRE_MONTH || !monthKeys.includes(UMPIRE_MONTH)) UMPIRE_MONTH = activeMonthKey;
-      const umpireScoped = filterByScope(allMatches, allExpenses, UMPIRE_SCOPE, UMPIRE_MONTH, UMPIRE_FROM, UMPIRE_TO);
-      const ump = computeUmpirePayout(umpireScoped.matches);
+      const umpireScoped = filterByScope(allMatches, allExpenses, UMPIRE_SCOPE, UMPIRE_MONTH, UMPIRE_FROM, UMPIRE_TO), ump = computeUmpirePayout(umpireScoped.matches);
+      document.getElementById('umpire-payout-container').innerHTML = `<div class="card status-partial"><div class="row-top" style="margin-bottom:6px;"><strong>Payable at Month-End (${umpireScoped.label})</strong><span class="badge pending">Unpaid · ₹${ump.rate}/umpire</span></div><div class="modal-filter-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()"><select onchange="UMPIRE_SCOPE=this.value;renderSummary();"><option value="month" ${UMPIRE_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option><option value="overall" ${UMPIRE_SCOPE === 'overall' ? 'selected' : ''}>Overall</option><option value="range" ${UMPIRE_SCOPE === 'range' ? 'selected' : ''}>Date Range</option></select>${UMPIRE_SCOPE === 'month' ? `<select onchange="UMPIRE_MONTH=this.value;renderSummary();">${monthKeys.map(mk => `<option value="${mk}" ${UMPIRE_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}</select>` : ''}${UMPIRE_SCOPE === 'range' ? `<input type="date" value="${UMPIRE_FROM}" onchange="UMPIRE_FROM=this.value;renderSummary();"><input type="date" value="${UMPIRE_TO}" onchange="UMPIRE_TO=this.value;renderSummary();"><button type="button" class="btn-sm" onclick="UMPIRE_FROM='';UMPIRE_TO='';renderSummary();">Clear</button>` : ''}</div><div class="kpi-val" style="margin:2px 0 8px;color:var(--warn);">${formatINR(ump.totalPayout)}</div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Umpires Booked</div><strong>${ump.totalUmpires}</strong></div><div class="settlement-cell"><div class="muted">Unpaid Matches</div><strong>${ump.unpaidMatches}</strong></div><div class="settlement-cell"><div class="muted">Due-Match Payout</div><strong style="color:var(--danger);">${formatINR(ump.unpaidPayout)}</strong></div></div></div>`;
 
-      document.getElementById('umpire-payout-container').innerHTML = `
-        <div class="card status-partial">
-          <div class="row-top" style="margin-bottom:6px;">
-            <strong>Payable at Month-End (${umpireScoped.label})</strong>
-            <span class="badge pending">Unpaid · ₹${ump.rate}/umpire</span>
-          </div>
-          <div class="modal-filter-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-            <select onchange="UMPIRE_SCOPE=this.value;renderSummary();">
-              <option value="month" ${UMPIRE_SCOPE === 'month' ? 'selected' : ''}>Monthwise</option>
-              <option value="overall" ${UMPIRE_SCOPE === 'overall' ? 'selected' : ''}>Overall</option>
-              <option value="range" ${UMPIRE_SCOPE === 'range' ? 'selected' : ''}>Date Range</option>
-            </select>
-            ${UMPIRE_SCOPE === 'month' ? `
-              <select onchange="UMPIRE_MONTH=this.value;renderSummary();">
-                ${monthKeys.map(mk => `<option value="${mk}" ${UMPIRE_MONTH === mk ? 'selected' : ''}>${mk}</option>`).join('')}
-              </select>` : ''}
-            ${UMPIRE_SCOPE === 'range' ? `
-              <input type="date" value="${UMPIRE_FROM}" onchange="UMPIRE_FROM=this.value;renderSummary();">
-              <input type="date" value="${UMPIRE_TO}" onchange="UMPIRE_TO=this.value;renderSummary();">
-              <button type="button" class="btn-sm" onclick="UMPIRE_FROM='';UMPIRE_TO='';renderSummary();">Clear</button>` : ''}
-          </div>
-          <div class="kpi-val" style="margin:2px 0 8px;color:var(--warn);">${formatINR(ump.totalPayout)}</div>
-          <div class="settlement-grid">
-            <div class="settlement-cell"><div class="muted">Umpires Booked</div><strong>${ump.totalUmpires}</strong></div>
-            <div class="settlement-cell"><div class="muted">Unpaid Matches</div><strong>${ump.unpaidMatches}</strong></div>
-            <div class="settlement-cell"><div class="muted">Due-Match Payout</div><strong style="color:var(--danger);">${formatINR(ump.unpaidPayout)}</strong></div>
-          </div>
-          <div class="muted" style="margin-top:8px;">Not paid yet — scheduled for end-of-month settlement.</div>
-        </div>`;
-
-      // 4) COLLECTOR SETTLEMENT (Monthwise default preview on cards)
       const collectors = APP_DATA.collectorTotals || {}, expByPerson = APP_DATA.expenseByPerson || {}, refByPerson = APP_DATA.refreshmentByPerson || {};
       const people = Array.from(new Set([...Object.keys(collectors), ...Object.keys(expByPerson), ...Object.keys(refByPerson)])).filter(p => p && p !== 'Unassigned');
-      document.getElementById('collectors-container').innerHTML = people.length
-        ? people.map(person => {
-            const info = getCollectorBreakdown(person, 'month', activeMonthKey);
-            const col = info.collectedTotal;
-            const exp = info.dailyFixedTotal;
-            const ref = info.refTotal;
-            const spent = exp + ref;
-            const net = col - spent;
-            const expPct = col > 0 ? Math.min(100, Math.round((spent / col) * 100)) : (spent > 0 ? 100 : 0);
-            const netPct = col > 0 ? Math.max(0, 100 - expPct) : 0;
-            return `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')">
-              <div class="row-top" style="margin-bottom:2px;">
-                <strong>${person} <span class="muted" style="font-weight:500;">· ${activeMonthKey} · Details ↗</span></strong>
-                <span class="kpi-val" style="margin:0;font-size:15px;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">Net Held: ${formatINR(net)}</span>
-              </div>
-              <div class="balance-track" title="Net Held vs Expenses">
-                <div class="balance-fill-net" style="width:${netPct}%;"></div>
-                <div class="balance-fill-exp" style="width:${expPct}%;"></div>
-              </div>
-              <div class="settlement-grid">
-                <div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(col)}</strong></div>
-                <div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(exp)}</strong></div>
-                <div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(ref)}</strong></div>
-              </div>
-            </div>`;
-          }).join('')
-        : '<div class="card muted">No collected payments logged yet.</div>';
+      document.getElementById('collectors-container').innerHTML = people.length ? people.map(person => {
+        const info = getCollectorBreakdown(person, 'month', activeMonthKey), col = info.collectedTotal, exp = info.dailyFixedTotal, ref = info.refTotal, net = col - exp - ref;
+        const expPct = col > 0 ? Math.min(100, Math.round(((exp + ref) / col) * 100)) : ((exp + ref) > 0 ? 100 : 0), netPct = col > 0 ? Math.max(0, 100 - expPct) : 0;
+        return `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')"><div class="row-top" style="margin-bottom:2px;"><strong>${person} <span class="muted" style="font-weight:500;">· ${activeMonthKey} · Details ↗</span></strong><span class="kpi-val" style="margin:0;font-size:15px;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">Net Held: ${formatINR(net)}</span></div><div class="balance-track"><div class="balance-fill-net" style="width:${netPct}%;"></div><div class="balance-fill-exp" style="width:${expPct}%;"></div></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(col)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(exp)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(ref)}</strong></div></div></div>`;
+      }).join('') : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
     function renderActivity() {
@@ -1722,8 +1666,7 @@
       return Array.from(map.entries()).map(([key, t]) => ({ ...t, _captain: String(t['Captain Name'] || '').trim(), _contact: String(t['Contact Number'] || '').trim(), _stats: stats.get(key) || { matches: 0, lastDate: '' } })).sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name']));
     }
     function renderTeams() {
-      const teams = getMergedTeams();
-      const viewOnly = isViewOnly();
+      const teams = getMergedTeams(), viewOnly = isViewOnly();
       document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => `<div class="card ${viewOnly ? '' : 'clickable'}" ${viewOnly ? '' : `onclick="openEditTeam(decodeURIComponent('${encodeURIComponent(t['Team Name'])}'))"`}><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'}${viewOnly ? '' : ' · ✎'}</span></div><div class="team-meta-grid"><div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div><div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div></div><div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${t._stats.lastDate ? formatShortDateWithDay(t._stats.lastDate) : 'Roster only'}</div></div>`).join('') : '<div class="card muted">No teams found yet.</div>';
     }
     function openEditTeam(teamName) {
@@ -1736,8 +1679,7 @@
     async function submitTeamEdit(e) {
       e.preventDefault(); const teamName = document.getElementById('et-name').value.trim();
       if (!await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}"?`, okText: 'Save Changes', danger: false })) return;
-      const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Updating team...');
+      const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating team...');
       const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } });
       hideLoader(); btn.textContent = 'Save Team Details'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
@@ -1755,8 +1697,7 @@
     async function submitExpenseEdit(e) {
       e.preventDefault(); const expId = document.getElementById('ee-id').value;
       if (!await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId}?`, okText: 'Save Changes', danger: false })) return;
-      const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Saving expense...');
+      const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...');
       const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } });
       hideLoader(); btn.textContent = 'Save Expense Changes'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
@@ -1776,7 +1717,7 @@
     function renderAll() {
       syncTeamSuggestions(); renderSummary();
       document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `<div class="card"><div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div><div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div></div>`).join('');
-      renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderTeams(); renderActivity();
+      renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderInventory(); renderTeams(); renderActivity();
     }
 
     function openMatchDetail(matchId, startEditing) {
@@ -1817,8 +1758,7 @@
     async function submitMatchEdit(e) {
       e.preventDefault(); const matchId = document.getElementById('ed-match-id').value, overwrite = document.getElementById('ed-override-booking').checked;
       if (!await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: `Apply changes to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite })) return;
-      const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Updating match...');
+      const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating match...');
       const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
       const res = await apiPost({ action: 'updateMatchDetails', payload: { matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite, teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value, refreshmentDetail: document.getElementById('ed-ref-detail').value, refreshmentAmount: document.getElementById('ed-ref-amt').value, refreshmentPaidBy: document.getElementById('ed-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('ed-rem').value } });
       hideLoader(); btn.textContent = 'Save Changes'; btn.disabled = false;
@@ -1858,8 +1798,7 @@
         if (!receivedBy) { document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.'; return; }
       }
       const note = document.getElementById('pay-note').value.trim(), btn = document.getElementById('pay-submit-btn');
-      btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Updating payment...');
+      btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating payment...');
       const matchObj = findMatchById(matchId);
       if (matchObj) { matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus; if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy; }
       renderMatches(); renderDues(); renderSummary();
@@ -1893,37 +1832,19 @@
         const refPaidBy = normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Received By']);
         const byA = String(m['Team A Collector'] || '').trim(), byB = String(m['Team B Collector'] || '').trim();
         const isOpen = String(m['Time Slot'] || '').toLowerCase() === 'open';
-        const stA = String(m['Team A Status'] || '').trim().toLowerCase();
-        const stB = String(m['Team B Status'] || '').trim().toLowerCase();
-        const activeSides = [stA, stB].filter(s => s !== 'n/a');
-        const paidCount = activeSides.filter(s => s === 'paid').length;
+        const stA = String(m['Team A Status'] || '').trim().toLowerCase(), stB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const activeSides = [stA, stB].filter(s => s !== 'n/a'), paidCount = activeSides.filter(s => s === 'paid').length;
         const statusClass = isOpen ? 'status-open open-slot-card' : (activeSides.length > 0 && paidCount === activeSides.length) ? 'status-settled' : paidCount > 0 ? 'status-partial' : 'status-unpaid';
         const statusPill = isOpen ? '' : (activeSides.length > 0 && paidCount === activeSides.length) ? '<span class="badge paid">Settled</span>' : paidCount > 0 ? `<span class="badge pending">${paidCount}/${activeSides.length} Paid</span>` : '<span class="badge booked">Unpaid</span>';
 
         return `<div class="card clickable ${statusClass}" data-match-id="${matchId}">
           <div class="row-top" style="margin-bottom:4px;">
-            <div>
-              <strong>${formatDateSlot(m['Date'], m['Time Slot'])}</strong>
-              <div class="muted" style="font-size:11px;">${matchId}${viewOnly ? '' : ' · Tap to edit'}</div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              ${statusPill}
-              <button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete</button>
-            </div>
+            <div><strong>${formatDateSlot(m['Date'], m['Time Slot'])}</strong><div class="muted" style="font-size:11px;">${matchId}${viewOnly ? '' : ' · Tap to edit'}</div></div>
+            <div style="display:flex;gap:6px;align-items:center;">${statusPill}<button type="button" class="btn-danger-sm" data-delete-id="${matchId}">Delete</button></div>
           </div>
           <div class="team-grid">
-            <div class="team-box">
-              <div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div>
-              <div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>
-              ${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}
-              ${byA ? `<div class="muted" style="margin-top:4px;">Received by: ${byA}</div>` : ''}
-            </div>
-            <div class="team-box">
-              <div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div>
-              <div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>
-              ${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}
-              ${byB ? `<div class="muted" style="margin-top:4px;">Received by: ${byB}</div>` : ''}
-            </div>
+            <div class="team-box"><div class="muted">Team A${feeA ? ' · ' + formatINR(feeA) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team A'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'A', m['Team A Status'] || 'Pending')}${byA ? `<div class="muted" style="margin-top:4px;">Received by: ${byA}</div>` : ''}</div>
+            <div class="team-box"><div class="muted">Team B${feeB ? ' · ' + formatINR(feeB) : ''}</div><div style="font-weight:600;margin:3px 0;">${m['Team B'] || 'TBD'}</div>${renderTeamToggleButton(matchId, 'B', m['Team B Status'] || 'N/A')}${byB ? `<div class="muted" style="margin-top:4px;">Received by: ${byB}</div>` : ''}</div>
           </div>
           <div class="muted num">Fee: ${formatINR(m['Ground Fee'])} · Umpire: ${formatINR(m['Umpire Cost'])} · <strong style="color:var(--text);">Net: ${formatINR(m['Net Total'])}</strong></div>
           ${(refAmt > 0 || refDetail) ? `<div class="muted num" style="color:var(--warn);margin-top:4px;">Refreshment: ${formatINR(refAmt)}${refDetail ? ' (' + refDetail + ')' : ''} · Paid by: ${refPaidBy}</div>` : ''}
@@ -1945,22 +1866,11 @@
       const dues = [];
       (APP_DATA.matches || []).forEach(m => {
         if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
-        const matchId = m['Match ID'] || '', dateSlot = formatDateSlot(m['Date'], m['Time Slot']);
-        const groundFee = parseCurrencyNum(m['Ground Fee']);
-        const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
-        const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
-        const feeAVal = parseCurrencyNum(m['Team A Fee']);
-        const feeBVal = parseCurrencyNum(m['Team B Fee']);
-        const hasSplitFees = (feeAVal > 0 || feeBVal > 0);
-
-        if (isUnpaidStatus(statusA)) {
-          const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2);
-          if (feeA > 0) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA });
-        }
-        if (isUnpaidStatus(statusB)) {
-          const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2);
-          if (feeB > 0) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB });
-        }
+        const matchId = m['Match ID'] || '', dateSlot = formatDateSlot(m['Date'], m['Time Slot']), groundFee = parseCurrencyNum(m['Ground Fee']);
+        const statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const feeAVal = parseCurrencyNum(m['Team A Fee']), feeBVal = parseCurrencyNum(m['Team B Fee']), hasSplitFees = (feeAVal > 0 || feeBVal > 0);
+        if (isUnpaidStatus(statusA)) { const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2); if (feeA > 0) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA }); }
+        if (isUnpaidStatus(statusB)) { const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2); if (feeB > 0) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB }); }
       });
       const totalDue = dues.reduce((s, d) => s + d.fee, 0);
       document.getElementById('dues-count-pill').textContent = dues.length;
@@ -1993,21 +1903,40 @@
 
     function renderExpenses() {
       const viewOnly = isViewOnly();
-      const exps = (APP_DATA.expenses || []).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
-      const matchRefs = (APP_DATA.matches || []).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0);
+      const monthSel = document.getElementById('exp-month-select');
+      const monthKeys = getAvailableMonthKeys();
+      const defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all';
+      const prevMonth = monthSel ? monthSel.value : '';
+
+      if (monthSel) {
+        monthSel.innerHTML = `<option value="all">All Months</option>` + monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join('');
+        monthSel.value = (prevMonth && (prevMonth === 'all' || monthKeys.includes(prevMonth))) ? prevMonth : defaultMonth;
+      }
+      const activeMonth = monthSel ? monthSel.value : 'all';
+
+      const exps = (APP_DATA.expenses || [])
+        .filter(e => activeMonth === 'all' || getMonthKeyFromDate(e['Date']) === activeMonth)
+        .map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' }));
+
+      const matchRefs = (APP_DATA.matches || [])
+        .filter(m => activeMonth === 'all' || getMonthKeyFromDate(m['Date']) === activeMonth)
+        .map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') }))
+        .filter(r => r.amount > 0);
+
       const dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0);
       document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:15px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:15px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:10px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:15px;color:#fcd34d;">${formatINR(refTotal)}</div></div>`;
       const combined = [...exps, ...matchRefs], handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 };
       combined.forEach(item => { const o = normalizeOwner(item.paidBy); handlerMap[o] = (handlerMap[o] || 0) + item.amount; });
       document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(p => `<span class="handler-chip"><span>${p}</span><strong>${formatINR(handlerMap[p] || 0)}</strong></span>`).join('')}</div>`;
       const filtered = combined.filter(item => (EXPENSE_TYPE_FILTER === 'all' || item.expType === EXPENSE_TYPE_FILTER) && (EXPENSE_OWNER_FILTER === 'all' || normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER));
-      document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${EXPENSE_TYPE_FILTER === 'all' ? 'Filtered Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`;
+      const scopeLabel = activeMonth === 'all' ? 'All Months' : activeMonth;
+      document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${scopeLabel} · ${EXPENSE_TYPE_FILTER === 'all' ? 'Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`;
       const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); });
       document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => {
         const clickAttr = item.kind === 'refreshment' ? `onclick="openMatchDetail('${item.matchId}', false)"` : (viewOnly ? '' : `onclick="openEditExpense('${item.id}')"`);
         const dateLabel = item.slot ? formatDateSlot(item.dateRaw, item.slot) : formatShortDateWithDay(item.dateRaw);
         return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong class="num" style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${dateLabel}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`;
-      }).join('') : '<div class="card muted">No expenses for this filter.</div>';
+      }).join('') : `<div class="card muted">No expenses for ${scopeLabel} under this filter.</div>`;
     }
 
     async function submitMatch(e) {
@@ -2016,8 +1945,7 @@
       const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
       if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
       if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${formatDateSlot(document.getElementById('f-date').value, document.getElementById('f-slot').value)}?`, okText: 'Yes, Overwrite', danger: true })) return;
-      const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Saving booking...');
+      const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving booking...');
       const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim();
       const res = await apiPost({ action: 'addMatch', payload: { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value } });
       hideLoader(); btn.textContent = 'Save Booking'; btn.disabled = false;
@@ -2025,8 +1953,7 @@
       document.getElementById('match-form').reset(); resetAddMatchDefaults(); closeModalByBack('match-modal'); loadData(true);
     }
     async function submitExpense(e) {
-      e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
-      showLoader('Saving expense...');
+      e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...');
       const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } });
       hideLoader(); btn.textContent = 'Save Expense'; btn.disabled = false;
       if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
@@ -2035,7 +1962,7 @@
 
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('vacant-from').value = todayIso; document.getElementById('vacant-to').value = todayIso; document.getElementById('e-date').value = todayIso;
-    resetAddMatchDefaults(); renderVacant(); clearSession();
+    resetAddMatchDefaults(); renderInventory(); renderVacant(); clearSession();
     window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
   </script>
 </body>
