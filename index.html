@@ -62,7 +62,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(13, 21, 35, 0.86);
+      background: rgba(13, 21, 35, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -107,7 +107,7 @@
       color: var(--text);
       background: var(--card);
       touch-action: manipulation;
-      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+      transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
     }
     .btn-sm:active, .icon-btn:active, .btn:active, .btn-danger:active, .btn-danger-sm:active { transform: scale(0.97); }
     .btn-sm:hover, .icon-btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
@@ -135,7 +135,7 @@
       font-weight: 600;
     }
 
-    /* Shared-Axis Glide + Depth Stage */
+    /* Phone-launcher 1:1 horizontal pager stage */
     #tabs-container {
       position: relative;
       flex: 1;
@@ -143,33 +143,27 @@
       overscroll-behavior: none;
       touch-action: pan-y pinch-zoom;
     }
+    .pager-track {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .pager-track.animating {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .tab-panel {
       display: none;
+      flex: 0 0 100%;
       width: 100%;
+      min-width: 0;
       padding: 14px 14px 24px;
-      touch-action: pan-y pinch-zoom;
       overscroll-behavior: none;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
-    .tab-panel.active {
+    .tab-panel.active,
+    .tab-panel.pager-visible {
       display: block;
-    }
-    .tab-panel.enter-right {
-      display: block;
-      animation: glideInRight 260ms cubic-bezier(0.2, 0.85, 0.2, 1) both;
-    }
-    .tab-panel.enter-left {
-      display: block;
-      animation: glideInLeft 260ms cubic-bezier(0.2, 0.85, 0.2, 1) both;
-    }
-    @keyframes glideInRight {
-      0% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.985); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-    @keyframes glideInLeft {
-      0% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.985); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .card {
@@ -180,7 +174,7 @@
       margin-bottom: 10px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
     }
-    .card.clickable { cursor: pointer; transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+    .card.clickable { cursor: pointer; transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease; }
     .card.clickable:active { transform: scale(0.99); }
     .card.clickable:hover { background: var(--card-hover); border-color: var(--border-strong); }
     .card.status-settled { border-left: 3px solid var(--accent); }
@@ -241,7 +235,7 @@
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
-      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
     .q-chip.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.42); }
     .handler-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
@@ -262,9 +256,9 @@
     .filter-bar input, .filter-bar select { width: auto; flex: 1 1 140px; margin-bottom: 0; }
     label.muted { display: block; margin-bottom: 5px; font-size: 12px; }
 
+    /* Teams always side by side (including mobile) */
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 480px) { .team-grid { grid-template-columns: 1fr; gap: 0; } }
-    .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; }
+    .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px; margin-bottom: 8px; min-width: 0; }
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .team-meta-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
     .calc-box { min-height: 44px; display: flex; align-items: center; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); font-weight: 700; color: var(--accent); margin-bottom: 10px; font-size: 15px; }
@@ -302,11 +296,11 @@
       cursor: pointer;
       box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28), 0 8px 20px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
-      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .fab:active { transform: scale(0.93); }
 
-    /* Aesthetic floating dock with sliding active pill */
+    /* Floating dock with sliding active pill */
     .bottom-nav-wrap {
       position: fixed;
       left: 0;
@@ -329,7 +323,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      background: rgba(13, 21, 35, 0.90);
+      background: rgba(13, 21, 35, 0.92);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       border: 1px solid var(--border-strong);
@@ -351,7 +345,7 @@
       border: 1px solid rgba(16, 185, 129, 0.38);
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.2, 0.85, 0.2, 1), width 280ms cubic-bezier(0.2, 0.85, 0.2, 1);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, width;
     }
     .nav-indicator.tracking {
@@ -379,7 +373,7 @@
       gap: 2px;
       white-space: nowrap;
       touch-action: manipulation;
-      transition: color 180ms ease, transform 140ms ease;
+      transition: color 150ms ease, transform 120ms ease;
     }
     .bnav-btn:active { transform: scale(0.95); }
     .bnav-btn.active { color: #6ee7b7; }
@@ -397,8 +391,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .tab-panel, .nav-indicator, .bnav-btn, .card, .btn-sm, .fab {
-        animation: none !important;
+      .pager-track, .nav-indicator, .bnav-btn, .card, .btn-sm, .fab {
         transition: none !important;
       }
     }
@@ -505,114 +498,116 @@
     <div id="status-banner"></div>
 
     <main id="tabs-container">
-      <!-- SUMMARY -->
-      <section id="tab-summary" class="tab-panel active">
-        <div class="filter-bar"><select id="month-select" onchange="renderSummary()"></select></div>
-        <div id="kpi-container-month" class="kpi-grid"></div>
-        <div class="section-label">Date Range / Overall</div>
-        <div class="filter-bar">
-          <input type="date" id="sum-from" onchange="renderSummary()" />
-          <input type="date" id="sum-to" onchange="renderSummary()" />
-          <button type="button" class="btn-sm" onclick="clearSummaryRange()">Clear</button>
-        </div>
-        <div id="sum-range-label" class="muted" style="margin-bottom:8px;"></div>
-        <div id="kpi-container-overall" class="kpi-grid"></div>
-        <div class="section-label">Umpire Payout</div>
-        <div id="umpire-payout-container"></div>
-        <div class="section-label">Collector Settlements</div>
-        <div id="collectors-container"></div>
-        <div class="section-label">Slot Performance</div>
-        <div id="slots-container"></div>
-      </section>
+      <div class="pager-track" id="pager-track">
+        <!-- SUMMARY -->
+        <section id="tab-summary" class="tab-panel active">
+          <div class="filter-bar"><select id="month-select" onchange="renderSummary()"></select></div>
+          <div id="kpi-container-month" class="kpi-grid"></div>
+          <div class="section-label">Date Range / Overall</div>
+          <div class="filter-bar">
+            <input type="date" id="sum-from" onchange="renderSummary()" />
+            <input type="date" id="sum-to" onchange="renderSummary()" />
+            <button type="button" class="btn-sm" onclick="clearSummaryRange()">Clear</button>
+          </div>
+          <div id="sum-range-label" class="muted" style="margin-bottom:8px;"></div>
+          <div id="kpi-container-overall" class="kpi-grid"></div>
+          <div class="section-label">Umpire Payout</div>
+          <div id="umpire-payout-container"></div>
+          <div class="section-label">Collector Settlements</div>
+          <div id="collectors-container"></div>
+          <div class="section-label">Slot Performance</div>
+          <div id="slots-container"></div>
+        </section>
 
-      <!-- MATCHES -->
-      <section id="tab-matches" class="tab-panel">
-        <div class="filter-bar">
-          <input type="search" id="match-search" placeholder="Search team or ID..." oninput="renderMatches()" />
-          <input type="date" id="filter-from" onchange="renderMatches()" />
-          <input type="date" id="filter-to" onchange="renderMatches()" />
-          <button type="button" class="btn-sm" onclick="clearDateFilter()">Clear</button>
-        </div>
-        <div class="chip-row">
-          <button type="button" class="q-chip active" onclick="setMatchFilter('all', this)">All</button>
-          <button type="button" class="q-chip" onclick="setMatchFilter('unpaid', this)">Unpaid / Due</button>
-          <button type="button" class="q-chip" onclick="setMatchFilter('refreshment', this)">Refreshment</button>
-        </div>
-        <div id="matches-container"></div>
-      </section>
+        <!-- MATCHES -->
+        <section id="tab-matches" class="tab-panel">
+          <div class="filter-bar">
+            <input type="search" id="match-search" placeholder="Search team or ID..." oninput="renderMatches()" />
+            <input type="date" id="filter-from" onchange="renderMatches()" />
+            <input type="date" id="filter-to" onchange="renderMatches()" />
+            <button type="button" class="btn-sm" onclick="clearDateFilter()">Clear</button>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="q-chip active" onclick="setMatchFilter('all', this)">All</button>
+            <button type="button" class="q-chip" onclick="setMatchFilter('unpaid', this)">Unpaid / Due</button>
+            <button type="button" class="q-chip" onclick="setMatchFilter('refreshment', this)">Refreshment</button>
+          </div>
+          <div id="matches-container"></div>
+        </section>
 
-      <!-- DUES -->
-      <section id="tab-dues" class="tab-panel">
-        <div id="dues-summary" class="kpi-grid" style="margin-bottom:10px;"></div>
-        <div id="dues-container"></div>
-      </section>
+        <!-- DUES -->
+        <section id="tab-dues" class="tab-panel">
+          <div id="dues-summary" class="kpi-grid" style="margin-bottom:10px;"></div>
+          <div id="dues-container"></div>
+        </section>
 
-      <!-- VACANT SLOTS -->
-      <section id="tab-vacant" class="tab-panel">
-        <div class="filter-bar">
-          <input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" />
-          <input type="date" id="vacant-to" onchange="renderVacant()" />
-        </div>
-        <div class="chip-row">
-          <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today</button>
-          <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">7 Days</button>
-          <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">14 Days</button>
-          <button type="button" class="q-chip" onclick="setVacantRangeDays(29)">30 Days</button>
-        </div>
-        <div id="vacant-summary" class="card row-top"></div>
-        <div id="vacant-container"></div>
-      </section>
+        <!-- VACANT SLOTS -->
+        <section id="tab-vacant" class="tab-panel">
+          <div class="filter-bar">
+            <input type="date" id="vacant-from" onchange="syncVacantRange();renderVacant();" />
+            <input type="date" id="vacant-to" onchange="renderVacant()" />
+          </div>
+          <div class="chip-row">
+            <button type="button" class="q-chip" onclick="setVacantRangeDays(0)">Today</button>
+            <button type="button" class="q-chip" onclick="setVacantRangeDays(6)">7 Days</button>
+            <button type="button" class="q-chip" onclick="setVacantRangeDays(13)">14 Days</button>
+            <button type="button" class="q-chip" onclick="setVacantRangeDays(29)">30 Days</button>
+          </div>
+          <div id="vacant-summary" class="card row-top"></div>
+          <div id="vacant-container"></div>
+        </section>
 
-      <!-- EXPENSES -->
-      <section id="tab-expenses" class="tab-panel">
-        <div class="filter-bar"><select id="exp-month-select" onchange="renderExpenses()"></select></div>
-        <div id="expense-type-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
-        <div id="expense-handlers-container"></div>
-        <div class="chip-row" id="expense-type-filters">
-          <button type="button" class="q-chip active" onclick="setExpenseTypeFilter('all', this)">All Types</button>
-          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Daily', this)">Daily</button>
-          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Fixed', this)">Fixed</button>
-          <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Refreshment', this)">Refreshment</button>
-        </div>
-        <div class="chip-row" id="expense-owner-filters">
-          <button type="button" class="q-chip active" onclick="setExpenseOwnerFilter('all', this)">All Handlers</button>
-          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
-          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
-          <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
-        </div>
-        <div id="expenses-total" class="card row-top"></div>
-        <div id="expenses-container"></div>
-      </section>
+        <!-- EXPENSES -->
+        <section id="tab-expenses" class="tab-panel">
+          <div class="filter-bar"><select id="exp-month-select" onchange="renderExpenses()"></select></div>
+          <div id="expense-type-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
+          <div id="expense-handlers-container"></div>
+          <div class="chip-row" id="expense-type-filters">
+            <button type="button" class="q-chip active" onclick="setExpenseTypeFilter('all', this)">All Types</button>
+            <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Daily', this)">Daily</button>
+            <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Fixed', this)">Fixed</button>
+            <button type="button" class="q-chip" onclick="setExpenseTypeFilter('Refreshment', this)">Refreshment</button>
+          </div>
+          <div class="chip-row" id="expense-owner-filters">
+            <button type="button" class="q-chip active" onclick="setExpenseOwnerFilter('all', this)">All Handlers</button>
+            <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Raj', this)">Raj</button>
+            <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Rahul', this)">Rahul</button>
+            <button type="button" class="q-chip" onclick="setExpenseOwnerFilter('Unassigned', this)">Unassigned</button>
+          </div>
+          <div id="expenses-total" class="card row-top"></div>
+          <div id="expenses-container"></div>
+        </section>
 
-      <!-- INVENTORY -->
-      <section id="tab-inventory" class="tab-panel">
-        <div class="filter-bar">
-          <input type="search" id="inventory-search" placeholder="Search balls, cones, owner..." oninput="renderInventory()" />
-          <button type="button" class="btn-sm" onclick="openInventoryModal()">+ Item</button>
-        </div>
-        <div id="inventory-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
-        <div class="chip-row" id="inventory-status-filters">
-          <button type="button" class="q-chip active" onclick="setInventoryFilter('all', this)">All</button>
-          <button type="button" class="q-chip" onclick="setInventoryFilter('in', this)">In Stock</button>
-          <button type="button" class="q-chip" onclick="setInventoryFilter('low', this)">Low Stock</button>
-          <button type="button" class="q-chip" onclick="setInventoryFilter('out', this)">Out of Stock</button>
-        </div>
-        <div id="inventory-container"></div>
-      </section>
+        <!-- INVENTORY -->
+        <section id="tab-inventory" class="tab-panel">
+          <div class="filter-bar">
+            <input type="search" id="inventory-search" placeholder="Search balls, cones, owner..." oninput="renderInventory()" />
+            <button type="button" class="btn-sm" onclick="openInventoryModal()">+ Item</button>
+          </div>
+          <div id="inventory-kpis" class="kpi-grid-3" style="margin-bottom:10px;"></div>
+          <div class="chip-row" id="inventory-status-filters">
+            <button type="button" class="q-chip active" onclick="setInventoryFilter('all', this)">All</button>
+            <button type="button" class="q-chip" onclick="setInventoryFilter('in', this)">In Stock</button>
+            <button type="button" class="q-chip" onclick="setInventoryFilter('low', this)">Low Stock</button>
+            <button type="button" class="q-chip" onclick="setInventoryFilter('out', this)">Out of Stock</button>
+          </div>
+          <div id="inventory-container"></div>
+        </section>
 
-      <!-- TEAMS -->
-      <section id="tab-teams" class="tab-panel"><div id="teams-container"></div></section>
+        <!-- TEAMS -->
+        <section id="tab-teams" class="tab-panel"><div id="teams-container"></div></section>
 
-      <!-- ACTIVITY -->
-      <section id="tab-activity" class="tab-panel">
-        <div class="filter-bar">
-          <input type="search" id="activity-search" placeholder="Search logs..." oninput="renderActivity()" />
-          <select id="activity-user-filter" onchange="renderActivity()"><option value="all">All Users</option></select>
-          <select id="activity-action-filter" onchange="renderActivity()"><option value="all">All Actions</option></select>
-        </div>
-        <div id="activity-count-label" class="muted" style="margin-bottom:8px;"></div>
-        <div id="activity-container"></div>
-      </section>
+        <!-- ACTIVITY -->
+        <section id="tab-activity" class="tab-panel">
+          <div class="filter-bar">
+            <input type="search" id="activity-search" placeholder="Search logs..." oninput="renderActivity()" />
+            <select id="activity-user-filter" onchange="renderActivity()"><option value="all">All Users</option></select>
+            <select id="activity-action-filter" onchange="renderActivity()"><option value="all">All Actions</option></select>
+          </div>
+          <div id="activity-count-label" class="muted" style="margin-bottom:8px;"></div>
+          <div id="activity-container"></div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -855,6 +850,48 @@
       nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
     }
 
+    function preparePagerPair(prevId, nextId, dir) {
+      const track = document.getElementById('pager-track');
+      const prevPanel = document.getElementById('tab-' + prevId);
+      const nextPanel = document.getElementById('tab-' + nextId);
+      if (!track || !prevPanel || !nextPanel) return null;
+
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.remove('active', 'pager-visible');
+        p.removeAttribute('data-pager-role');
+      });
+
+      prevPanel.classList.add('pager-visible');
+      nextPanel.classList.add('pager-visible');
+
+      if (dir > 0) {
+        prevPanel.style.order = '1';
+        nextPanel.style.order = '2';
+        track.classList.remove('animating');
+        track.style.transform = 'translate3d(0, 0, 0)';
+        return { track, prevPanel, nextPanel, targetPct: -100 };
+      } else {
+        nextPanel.style.order = '1';
+        prevPanel.style.order = '2';
+        track.classList.remove('animating');
+        track.style.transform = 'translate3d(-100%, 0, 0)';
+        return { track, prevPanel, nextPanel, targetPct: 0 };
+      }
+    }
+
+    function finalizePagerTo(tabId) {
+      const track = document.getElementById('pager-track');
+      if (track) {
+        track.classList.remove('animating');
+        track.style.transform = 'translate3d(0, 0, 0)';
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.remove('pager-visible');
+        p.style.order = '';
+        p.classList.toggle('active', p.id === 'tab-' + tabId);
+      });
+    }
+
     function switchTab(id, animOpts) {
       if (!TAB_TITLES[id]) id = 'summary';
       const prevTab = CURRENT_TAB;
@@ -872,15 +909,16 @@
         b.classList.toggle('active', b.getAttribute('data-tab') === id);
       });
 
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.remove('active', 'enter-left', 'enter-right');
-        p.style.transform = '';
-      });
-
-      const nextPanel = document.getElementById('tab-' + id);
-      if (nextPanel) {
-        nextPanel.classList.add('active', dir > 0 ? 'enter-right' : 'enter-left');
-        setTimeout(() => nextPanel.classList.remove('enter-right', 'enter-left'), 280);
+      const pair = preparePagerPair(prevTab, id, dir);
+      if (pair) {
+        void pair.track.offsetWidth;
+        pair.track.classList.add('animating');
+        pair.track.style.transform = `translate3d(${pair.targetPct}%, 0, 0)`;
+        setTimeout(() => {
+          if (CURRENT_TAB === id) finalizePagerTo(id);
+        }, 290);
+      } else {
+        finalizePagerTo(id);
       }
 
       syncDockIndicator();
@@ -888,31 +926,25 @@
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
-    // Clean, non-blocking swipe gesture with dock pill tracking
-    (function enableSmoothTabSwipe() {
+    // 1:1 Launcher-style horizontal swipe pager
+    (function enableLauncherTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
 
       let startX = 0, startY = 0, startTime = 0, lastDx = 0;
-      let tracking = false, axisLocked = null;
-      let activePanel = null, neighborDir = 0;
+      let tracking = false, axisLocked = null, neighborId = null, neighborDir = 0;
 
       const isBlockedTarget = (el) =>
         !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
 
-      function resetGesture() {
+      function resetPager() {
         tracking = false;
         axisLocked = null;
+        neighborId = null;
         neighborDir = 0;
         const ind = document.getElementById('nav-indicator');
         if (ind) ind.classList.remove('tracking');
-        if (activePanel) {
-          activePanel.style.transition = 'transform 200ms cubic-bezier(0.2, 0.85, 0.2, 1)';
-          activePanel.style.transform = '';
-          const p = activePanel;
-          setTimeout(() => { p.style.transition = ''; }, 210);
-          activePanel = null;
-        }
+        finalizePagerTo(CURRENT_TAB);
       }
 
       host.addEventListener('touchstart', (e) => {
@@ -924,18 +956,18 @@
         lastDx = 0;
         tracking = true;
         axisLocked = null;
+        neighborId = null;
         neighborDir = 0;
-        activePanel = document.getElementById('tab-' + CURRENT_TAB);
       }, { passive: true });
 
       host.addEventListener('touchmove', (e) => {
-        if (!tracking || !activePanel || !e.touches || e.touches.length !== 1) return;
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
         const dx = e.touches[0].clientX - startX;
         const dy = e.touches[0].clientY - startY;
 
         if (!axisLocked) {
           if (Math.hypot(dx, dy) < 12) return;
-          axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.45 && Math.abs(dy) < 28) ? 'x' : 'y';
+          axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.4 && Math.abs(dy) < 30) ? 'x' : 'y';
         }
         if (axisLocked !== 'x') return;
 
@@ -944,22 +976,32 @@
         const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
         const wantDir = dx < 0 ? 1 : -1;
         const nextIdx = curIdx + wantDir;
+        const track = document.getElementById('pager-track');
+        if (!track) return;
 
-        activePanel.style.transition = 'none';
         if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) {
-          neighborDir = 0;
-          activePanel.style.transform = `translate3d(${dx * 0.16}px, 0, 0)`;
+          track.classList.remove('animating');
+          track.style.transform = `translate3d(${dx * 0.18}px, 0, 0)`;
           return;
         }
 
-        neighborDir = wantDir;
-        const clamped = Math.max(-width * 0.45, Math.min(width * 0.45, dx));
-        activePanel.style.transform = `translate3d(${clamped * 0.35}px, 0, 0)`;
+        const candidateId = TAB_ORDER[nextIdx];
+        if (neighborId !== candidateId || neighborDir !== wantDir) {
+          neighborId = candidateId;
+          neighborDir = wantDir;
+          preparePagerPair(CURRENT_TAB, candidateId, wantDir);
+        }
+
+        track.classList.remove('animating');
+        const clamped = Math.max(-width, Math.min(width, dx));
+        const basePct = wantDir > 0 ? 0 : -100;
+        const deltaPct = (clamped / width) * 100;
+        track.style.transform = `translate3d(${basePct + deltaPct}%, 0, 0)`;
 
         const curRect = getNavBtnRect(CURRENT_TAB);
-        const nextRect = getNavBtnRect(TAB_ORDER[nextIdx]);
+        const nextRect = getNavBtnRect(candidateId);
         if (curRect && nextRect) {
-          const t = Math.min(1, Math.abs(dx) / (width * 0.32));
+          const t = Math.min(1, Math.abs(clamped) / width);
           setDockIndicatorAt(
             curRect.left + (nextRect.left - curRect.left) * t,
             curRect.width + (nextRect.width - curRect.width) * t,
@@ -973,26 +1015,57 @@
         const lockedX = axisLocked === 'x';
         const dx = lastDx;
         const dir = neighborDir;
+        const nextId = neighborId;
         const dt = Math.max(1, performance.now() - startTime);
         const velocity = Math.abs(dx) / dt;
         const width = host.clientWidth || window.innerWidth || 360;
 
-        resetGesture();
-        if (!lockedX || !dir) { syncDockIndicator(); return; }
+        const ind = document.getElementById('nav-indicator');
+        if (ind) ind.classList.remove('tracking');
 
-        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const nextIdx = curIdx + dir;
-        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) { syncDockIndicator(); return; }
-
-        if (Math.abs(dx) > width * 0.18 || (Math.abs(dx) > 36 && velocity > 0.32)) {
-          switchTab(TAB_ORDER[nextIdx], { direction: dir });
-        } else {
+        if (!lockedX || !nextId || !dir) {
+          resetPager();
           syncDockIndicator();
+          return;
         }
+
+        const committed = Math.abs(dx) > width * 0.22 || (Math.abs(dx) > 40 && velocity > 0.35);
+        const track = document.getElementById('pager-track');
+        if (committed) {
+          CURRENT_TAB = nextId;
+          document.getElementById('page-title').textContent = TAB_TITLES[nextId];
+          document.querySelectorAll('.bnav-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-tab') === nextId);
+          });
+          if (track) {
+            track.classList.add('animating');
+            track.style.transform = `translate3d(${dir > 0 ? -100 : 0}%, 0, 0)`;
+          }
+          syncDockIndicator();
+          if (window.scrollY > 4) window.scrollTo(0, 0);
+          if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
+          setTimeout(() => {
+            if (CURRENT_TAB === nextId) finalizePagerTo(nextId);
+          }, 290);
+        } else {
+          if (track) {
+            track.classList.add('animating');
+            track.style.transform = `translate3d(${dir > 0 ? 0 : -100}%, 0, 0)`;
+          }
+          syncDockIndicator();
+          setTimeout(() => {
+            if (!tracking) finalizePagerTo(CURRENT_TAB);
+          }, 290);
+        }
+
+        tracking = false;
+        axisLocked = null;
+        neighborId = null;
+        neighborDir = 0;
       };
 
       host.addEventListener('touchend', onEnd, { passive: true });
-      host.addEventListener('touchcancel', () => { resetGesture(); syncDockIndicator(); }, { passive: true });
+      host.addEventListener('touchcancel', () => { resetPager(); syncDockIndicator(); }, { passive: true });
     })();
 
     window.addEventListener('resize', syncDockIndicator, { passive: true });
