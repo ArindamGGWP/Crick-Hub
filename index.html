@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090e17" />
+  <meta name="theme-color" content="#070c14" />
   <title>Crick Hub</title>
   <style>
     :root {
-      --bg: #090e17;
-      --surface: #0d1523;
-      --card: #121c2d;
-      --card-hover: #17243a;
+      --bg: #070c14;
+      --surface: #0c1422;
+      --card: #111b2d;
+      --card-hover: #16233a;
       --border: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #f1f5f9;
-      --muted: #8fa1b8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #10b981;
       --accent-ink: #04130d;
       --accent-soft: rgba(16, 185, 129, 0.16);
@@ -23,6 +23,7 @@
       --warn: #fbbf24;
       --warn-soft: rgba(245, 158, 11, 0.14);
       --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
       --radius: 16px;
       --radius-sm: 11px;
       --nav-height: 64px;
@@ -40,7 +41,10 @@
     }
 
     body {
-      background: radial-gradient(1200px 500px at 50% -120px, rgba(16, 185, 129, 0.10), transparent 60%), var(--bg);
+      background:
+        radial-gradient(1100px 460px at 50% -110px, rgba(16, 185, 129, 0.14), transparent 62%),
+        radial-gradient(700px 340px at 90% 10%, rgba(56, 189, 248, 0.07), transparent 60%),
+        var(--bg);
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -52,7 +56,7 @@
       overflow-x: clip;
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 88px);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 92px);
       max-width: 1080px;
       margin: 0 auto;
       overscroll-behavior-y: none;
@@ -64,9 +68,9 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(13, 21, 35, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(12, 20, 34, 0.86);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
       display: flex;
@@ -75,9 +79,15 @@
       gap: 8px;
       transform: translateZ(0);
     }
-    .brand-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 17px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
     .brand-text { min-width: 0; }
-    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.15; }
+    .brand-title { font-size: 16.5px; font-weight: 750; letter-spacing: -0.02em; margin: 0; line-height: 1.15; }
     .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .badge {
@@ -85,8 +95,8 @@
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
+      font-weight: 650;
+      padding: 4px 8.5px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -98,13 +108,14 @@
     .badge.pending, .badge.partial, .badge.lowstock { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.32); }
     .badge.booked, .badge.inactive, .badge.outstock { background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.32); }
     .badge.na { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
+    .badge.info { background: var(--info-soft); color: var(--info); border-color: rgba(56, 189, 248, 0.32); }
     .toggle-btn { cursor: pointer; margin-top: 7px; min-height: 34px; }
 
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-sm, .icon-btn, .btn, .btn-danger, .btn-danger-sm {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
       color: var(--text);
       background: var(--card);
@@ -113,16 +124,17 @@
     }
     .btn-sm:active, .icon-btn:active, .btn:active, .btn-danger:active, .btn-danger-sm:active { transform: scale(0.97); }
     .btn-sm:hover, .icon-btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
-    .btn-sm { min-height: 36px; padding: 7px 10px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-sm { min-height: 36px; padding: 7px 10px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .icon-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
-    .btn { width: 100%; min-height: 44px; padding: 11px 14px; background: var(--accent); color: var(--accent-ink); border-color: transparent; font-size: 14px; font-weight: 700; }
-    .btn:hover { filter: brightness(1.05); }
+    .btn { width: 100%; min-height: 44px; padding: 11px 14px; background: linear-gradient(180deg, #10b981, #059669); color: var(--accent-ink); border-color: transparent; font-size: 14px; font-weight: 750; }
+    .btn:hover { filter: brightness(1.06); }
     .btn-danger { width: 100%; min-height: 44px; padding: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.34); font-size: 14px; }
     .btn-danger-sm { min-height: 32px; padding: 5px 9px; font-size: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.3); }
     .btn:disabled, .btn-sm:disabled, .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    @media (max-width: 440px) {
+    @media (max-width: 460px) {
       #user-badge { display: none !important; }
+      .brand-mark { display: none; }
       .btn-sm { padding: 7px 8px; font-size: 11.5px; }
     }
 
@@ -137,7 +149,7 @@
       font-weight: 600;
     }
 
-    /* Phone-launcher 1:1 horizontal pager stage */
+    /* Pager */
     #tabs-container {
       position: relative;
       flex: 1;
@@ -152,29 +164,17 @@
       will-change: transform;
       transform: translate3d(0, 0, 0);
     }
-    .pager-track.animating {
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .tab-panel {
-      display: none;
-      flex: 0 0 100%;
-      width: 100%;
-      min-width: 0;
-      padding: 14px 14px 24px;
-      overscroll-behavior: none;
-    }
-    .tab-panel.active,
-    .tab-panel.pager-visible {
-      display: block;
-    }
+    .pager-track.animating { transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-panel { display: none; flex: 0 0 100%; width: 100%; min-width: 0; padding: 14px 14px 24px; overscroll-behavior: none; }
+    .tab-panel.active, .tab-panel.pager-visible { display: block; }
 
     .card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 48%), var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 14px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
     .card.clickable { cursor: pointer; transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease; }
     .card.clickable:active { transform: scale(0.99); }
@@ -189,9 +189,9 @@
     .num { font-variant-numeric: tabular-nums; }
     .section-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 750;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--muted);
       margin: 18px 0 8px;
     }
@@ -199,8 +199,8 @@
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 17px; font-weight: 700; margin-top: 4px; color: var(--accent); font-variant-numeric: tabular-nums; word-break: break-word; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 550; }
+    .kpi-val { font-size: 17.5px; font-weight: 750; margin-top: 4px; color: var(--accent); font-variant-numeric: tabular-nums; word-break: break-word; }
 
     .settlement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
     @media (max-width: 400px) { .settlement-grid { grid-template-columns: 1fr; } }
@@ -230,14 +230,13 @@
       padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(18, 28, 45, 0.8);
+      background: rgba(17, 27, 45, 0.85);
       color: var(--muted);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
     .q-chip.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.42); }
     .handler-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
@@ -254,11 +253,10 @@
       margin-bottom: 10px;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
     .filter-bar input, .filter-bar select { width: auto; flex: 1 1 140px; margin-bottom: 0; }
     label.muted { display: block; margin-bottom: 5px; font-size: 12px; }
 
-    /* Teams always side by side (including mobile) */
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px; margin-bottom: 8px; min-width: 0; }
     .team-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -268,6 +266,21 @@
     .exp-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     .exp-tag.fixed { color: var(--info); border-color: rgba(56, 189, 248, 0.3); }
     .exp-tag.ref { color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
+
+    .audit-diff {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .detail-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
     .warn-box { display: none; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.42); color: var(--warn); font-size: 12.5px; margin-bottom: 10px; }
     .check-inline { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text); margin-bottom: 10px; min-height: 36px; }
@@ -281,28 +294,25 @@
     .vacant-day-group { margin-bottom: 14px; }
     .vacant-day-header { margin-bottom: 6px; color: var(--info); font-size: 12.5px; font-weight: 700; }
 
-    /* FAB */
     .fab {
       position: fixed;
       right: 16px;
-      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 14px);
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
       z-index: 35;
       width: 54px;
       height: 54px;
       border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: linear-gradient(145deg, #10b981, #059669);
       color: var(--accent-ink);
       font-size: 28px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28), 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.30), 0 8px 20px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .fab:active { transform: scale(0.93); }
 
-    /* Floating dock with sliding active pill */
     .bottom-nav-wrap {
       position: fixed;
       left: 0;
@@ -325,14 +335,14 @@
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      background: rgba(13, 21, 35, 0.92);
+      background: rgba(12, 20, 34, 0.92);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       border: 1px solid var(--border-strong);
       border-radius: 22px;
       padding: 5px;
       gap: 2px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .bottom-nav::-webkit-scrollbar { display: none; }
 
@@ -345,14 +355,12 @@
       border-radius: 17px;
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.25), rgba(16, 185, 129, 0.12));
       border: 1px solid rgba(16, 185, 129, 0.38);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.16);
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, width;
     }
-    .nav-indicator.tracking {
-      transition: none !important;
-    }
+    .nav-indicator.tracking { transition: none !important; }
 
     .bnav-btn {
       position: relative;
@@ -366,7 +374,7 @@
       border-radius: 17px;
       padding: 6px 10px;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
       display: inline-flex;
       flex-direction: column;
@@ -375,9 +383,7 @@
       gap: 2px;
       white-space: nowrap;
       touch-action: manipulation;
-      transition: color 150ms ease, transform 120ms ease;
     }
-    .bnav-btn:active { transform: scale(0.95); }
     .bnav-btn.active { color: #6ee7b7; }
     .bnav-icon { font-size: 15px; line-height: 1; }
     .bnav-label-row { display: inline-flex; align-items: center; gap: 4px; }
@@ -390,12 +396,6 @@
       font-size: 10px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .pager-track, .nav-indicator, .bnav-btn, .card, .btn-sm, .fab {
-        transition: none !important;
-      }
     }
 
     /* Modals */
@@ -424,19 +424,8 @@
       border-radius: 20px 20px 0 0;
       padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
     }
-    .modal-box::before {
-      content: "";
-      display: block;
-      width: 40px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--border-strong);
-      margin: 0 auto 12px;
-    }
-    @media (min-width: 640px) {
-      .modal-box { border-radius: 18px; padding: 18px; }
-      .modal-box::before { display: none; }
-    }
+    .modal-box::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 12px; }
+    @media (min-width: 640px) { .modal-box { border-radius: 18px; padding: 18px; } .modal-box::before { display: none; } }
 
     .modal-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .modal-tab-btn { flex: 1; min-height: 38px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; font-size: 12px; cursor: pointer; }
@@ -469,9 +458,14 @@
 
   <div id="login-screen">
     <form class="login-card" onsubmit="submitLogin(event)">
-      <h2 style="margin:0 0 4px;">Crick Hub Sign In</h2>
-      <div class="muted" style="margin-bottom:14px;">Enter your team credentials</div>
-      <label class="muted">Username</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <div class="brand-mark">🏏</div>
+        <div>
+          <h2 style="margin:0;font-size:19px;">Crick Hub Sign In</h2>
+          <div class="muted">Ground ops, settlements &amp; audit trail</div>
+        </div>
+      </div>
+      <label class="muted" style="margin-top:12px;">Username</label>
       <input type="text" id="login-user" autocomplete="username" autocapitalize="none" required />
       <label class="muted">Password</label>
       <div class="pass-wrap">
@@ -486,6 +480,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-row">
+        <div class="brand-mark">🏏</div>
         <div class="brand-text">
           <h1 id="page-title" class="brand-title">Summary</h1>
           <div id="last-synced" class="brand-sub">Not synced yet</div>
@@ -604,9 +599,11 @@
         <!-- ACTIVITY -->
         <section id="tab-activity" class="tab-panel">
           <div class="filter-bar">
-            <input type="search" id="activity-search" placeholder="Search logs..." oninput="renderActivity()" />
+            <input type="search" id="activity-search" placeholder="Search logs, diffs, IDs..." oninput="renderActivity()" />
             <select id="activity-user-filter" onchange="renderActivity()"><option value="all">All Users</option></select>
             <select id="activity-action-filter" onchange="renderActivity()"><option value="all">All Actions</option></select>
+            <button type="button" class="btn-sm" onclick="exportAuditCsv()">CSV</button>
+            <button type="button" class="btn-danger-sm" onclick="clearLocalAuditLogs()">Clear Local</button>
           </div>
           <div id="activity-count-label" class="muted" style="margin-bottom:8px;"></div>
           <div id="activity-container"></div>
@@ -809,6 +806,7 @@
     const LEGACY_TOKEN_KEY = 'crick_hub_token';
     const LEGACY_USER_KEY = 'crick_hub_user';
     const INVENTORY_STORAGE_KEY = 'crick_hub_inventory_v1';
+    const AUDIT_STORAGE_KEY = 'crick_hub_audit_v1';
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2').catch(() => {});
 
     const TAB_ORDER = ['summary', 'matches', 'dues', 'vacant', 'expenses', 'inventory', 'teams', 'activity'];
@@ -830,13 +828,102 @@
     const MODAL_STACK = [];
     let HISTORY_DEPTH = 0, HANDLING_POPSTATE = false, APP_EXITED = false, EXIT_CONFIRMED_PENDING = false;
 
+    /* Detailed Timestamped Audit Trail */
+    function formatExactTimestamp(d = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const tzMin = -d.getTimezoneOffset();
+      const sign = tzMin >= 0 ? '+' : '-';
+      const tzH = pad(Math.floor(Math.abs(tzMin) / 60));
+      const tzM = pad(Math.abs(tzMin) % 60);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')} (${sign}${tzH}:${tzM})`;
+    }
+    function getActorLabel() {
+      if (!CURRENT_USER) return 'Guest';
+      const name = CURRENT_USER.name || CURRENT_USER.username || 'User';
+      const role = CURRENT_USER.role ? ` · ${CURRENT_USER.role}` : '';
+      return `${name}${role}`;
+    }
+    function diffObjects(before = {}, after = {}, labels = {}) {
+      const keys = Array.from(new Set([...Object.keys(before || {}), ...Object.keys(after || {})]));
+      const lines = [];
+      keys.forEach((k) => {
+        const a = before[k] === undefined || before[k] === null ? '' : String(before[k]).trim();
+        const b = after[k] === undefined || after[k] === null ? '' : String(after[k]).trim();
+        if (a !== b) lines.push(`${labels[k] || k}: "${a || '—'}" → "${b || '—'}"`);
+      });
+      return lines.join('\n');
+    }
+    function getLocalAuditLogs() {
+      try {
+        const raw = localStorage.getItem(AUDIT_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+    function saveLocalAuditLogs(list) {
+      try { localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(list.slice(0, 600))); } catch (_) {}
+    }
+    function clearLocalAuditLogs() {
+      saveLocalAuditLogs([]);
+      renderActivity();
+      showBanner('Cleared local browser audit cache (server logs untouched).', false);
+    }
+    function appendDetailedAudit(action, summary, diffText = '', meta = {}) {
+      const ts = formatExactTimestamp(new Date());
+      const entry = {
+        id: 'AUD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        Timestamp: ts,
+        User: getActorLabel(),
+        Action: String(action || 'EVENT').toUpperCase(),
+        Details: String(summary || ''),
+        Diff: String(diffText || ''),
+        Meta: meta
+      };
+      const local = getLocalAuditLogs();
+      local.unshift(entry);
+      saveLocalAuditLogs(local);
+      if (CURRENT_TAB === 'activity') renderActivity();
+      if (getToken()) {
+        const fullDetails = diffText ? `${summary}\n${diffText}` : summary;
+        apiPost({ action: 'logClientEvent', eventAction: entry.Action, details: fullDetails, timestamp: ts, meta }).catch(() => {});
+      }
+    }
+    function getMergedAuditLogs() {
+      const server = Array.isArray(APP_DATA.recentAudit) ? APP_DATA.recentAudit : [];
+      const local = getLocalAuditLogs();
+      const seen = new Set();
+      const out = [];
+      const pushNorm = (raw, source) => {
+        const ts = String(raw['Timestamp'] || raw.timestamp || '').trim();
+        const user = String(raw['User'] || raw.user || 'System').trim();
+        const action = String(raw['Action'] || raw.action || 'EVENT').trim();
+        const details = String(raw['Details'] || raw.details || '').trim();
+        const diff = String(raw['Diff'] || raw.diff || '').trim();
+        const key = `${ts.slice(0, 19)}|${action}|${details.slice(0, 80)}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ id: raw.id || key, Timestamp: ts, User: user, Action: action, Details: details, Diff: diff, Source: source });
+      };
+      local.forEach(x => pushNorm(x, 'local'));
+      server.forEach(x => pushNorm(x, 'sheet'));
+      return out.sort((a, b) => String(b.Timestamp).localeCompare(String(a.Timestamp)));
+    }
+    function exportAuditCsv() {
+      const logs = getMergedAuditLogs();
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = ['Timestamp,User,Action,Details,Diff,Source', ...logs.map(l => [l.Timestamp, l.User, l.Action, l.Details, l.Diff, l.Source].map(esc).join(','))].join('\n');
+      const filename = `Crick_Hub_Audit_Logs_${new Date().toISOString().split('T')[0]}.csv`;
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      appendDetailedAudit('AUDIT_EXPORT', `Exported ${logs.length} audit entries to ${filename}`);
+    }
+
     function getNavBtnRect(tabId) {
       const nav = document.getElementById('bottom-nav');
       const btn = nav ? nav.querySelector(`.bnav-btn[data-tab="${tabId}"]`) : null;
-      if (!btn) return null;
-      return { left: btn.offsetLeft, width: btn.offsetWidth };
+      return btn ? { left: btn.offsetLeft, width: btn.offsetWidth } : null;
     }
-
     function setDockIndicatorAt(left, width, tracking = false) {
       const ind = document.getElementById('nav-indicator');
       if (!ind) return;
@@ -844,252 +931,96 @@
       ind.style.width = width + 'px';
       ind.style.transform = `translate3d(${left}px, 0, 0)`;
     }
-
     function syncDockIndicator() {
       const nav = document.getElementById('bottom-nav');
       const rect = getNavBtnRect(CURRENT_TAB);
       if (!nav || !rect) return;
       setDockIndicatorAt(rect.left, rect.width, false);
-      const targetScroll = rect.left - (nav.clientWidth - rect.width) / 2;
-      nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+      nav.scrollTo({ left: Math.max(0, rect.left - (nav.clientWidth - rect.width) / 2), behavior: 'smooth' });
     }
-
     function preparePagerPair(prevId, nextId, dir) {
-      const track = document.getElementById('pager-track');
-      const prevPanel = document.getElementById('tab-' + prevId);
-      const nextPanel = document.getElementById('tab-' + nextId);
+      const track = document.getElementById('pager-track'), prevPanel = document.getElementById('tab-' + prevId), nextPanel = document.getElementById('tab-' + nextId);
       if (!track || !prevPanel || !nextPanel) return null;
-
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.remove('active', 'pager-visible');
-        p.removeAttribute('data-pager-role');
-      });
-
-      prevPanel.classList.add('pager-visible');
-      nextPanel.classList.add('pager-visible');
-
-      if (dir > 0) {
-        prevPanel.style.order = '1';
-        nextPanel.style.order = '2';
-        track.classList.remove('animating');
-        track.style.transform = 'translate3d(0, 0, 0)';
-        return { track, prevPanel, nextPanel, targetPct: -100 };
-      } else {
-        nextPanel.style.order = '1';
-        prevPanel.style.order = '2';
-        track.classList.remove('animating');
-        track.style.transform = 'translate3d(-100%, 0, 0)';
-        return { track, prevPanel, nextPanel, targetPct: 0 };
-      }
+      document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active', 'pager-visible'); });
+      prevPanel.classList.add('pager-visible'); nextPanel.classList.add('pager-visible');
+      if (dir > 0) { prevPanel.style.order = '1'; nextPanel.style.order = '2'; track.classList.remove('animating'); track.style.transform = 'translate3d(0, 0, 0)'; return { track, targetPct: -100 }; }
+      nextPanel.style.order = '1'; prevPanel.style.order = '2'; track.classList.remove('animating'); track.style.transform = 'translate3d(-100%, 0, 0)'; return { track, targetPct: 0 };
     }
-
     function finalizePagerTo(tabId) {
       const track = document.getElementById('pager-track');
-      if (track) {
-        track.classList.remove('animating');
-        track.style.transform = 'translate3d(0, 0, 0)';
-      }
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.remove('pager-visible');
-        p.style.order = '';
-        p.classList.toggle('active', p.id === 'tab-' + tabId);
-      });
+      if (track) { track.classList.remove('animating'); track.style.transform = 'translate3d(0, 0, 0)'; }
+      document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('pager-visible'); p.style.order = ''; p.classList.toggle('active', p.id === 'tab-' + tabId); });
     }
-
     function switchTab(id, animOpts) {
       if (!TAB_TITLES[id]) id = 'summary';
       const prevTab = CURRENT_TAB;
       if (prevTab === id) { syncDockIndicator(); return; }
-
-      const prevIdx = TAB_ORDER.indexOf(prevTab);
-      const nextIdx = TAB_ORDER.indexOf(id);
-      const dir = (animOpts && typeof animOpts.direction === 'number')
-        ? animOpts.direction
-        : (nextIdx >= prevIdx ? 1 : -1);
-
+      const dir = (animOpts && typeof animOpts.direction === 'number') ? animOpts.direction : (TAB_ORDER.indexOf(id) >= TAB_ORDER.indexOf(prevTab) ? 1 : -1);
       CURRENT_TAB = id;
       document.getElementById('page-title').textContent = TAB_TITLES[id];
-      document.querySelectorAll('.bnav-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-tab') === id);
-      });
-
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === id));
       const pair = preparePagerPair(prevTab, id, dir);
-      if (pair) {
-        void pair.track.offsetWidth;
-        pair.track.classList.add('animating');
-        pair.track.style.transform = `translate3d(${pair.targetPct}%, 0, 0)`;
-        setTimeout(() => {
-          if (CURRENT_TAB === id) finalizePagerTo(id);
-        }, 290);
-      } else {
-        finalizePagerTo(id);
-      }
-
+      if (pair) { void pair.track.offsetWidth; pair.track.classList.add('animating'); pair.track.style.transform = `translate3d(${pair.targetPct}%, 0, 0)`; setTimeout(() => { if (CURRENT_TAB === id) finalizePagerTo(id); }, 290); }
+      else finalizePagerTo(id);
       syncDockIndicator();
-      const shell = document.querySelector('.app-shell');
-      if (shell && shell.scrollTop > 4) shell.scrollTop = 0;
+      const shell = document.querySelector('.app-shell'); if (shell && shell.scrollTop > 4) shell.scrollTop = 0;
       if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
     }
 
-    // 1:1 Launcher-style horizontal swipe pager
     (function enableLauncherTabSwipe() {
       const host = document.getElementById('tabs-container');
       if (!host) return;
-
-      let startX = 0, startY = 0, startTime = 0, lastDx = 0;
-      let tracking = false, axisLocked = null, neighborId = null, neighborDir = 0;
-
-      const isBlockedTarget = (el) =>
-        !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
-
-      function resetPager() {
-        tracking = false;
-        axisLocked = null;
-        neighborId = null;
-        neighborDir = 0;
-        const ind = document.getElementById('nav-indicator');
-        if (ind) ind.classList.remove('tracking');
-        finalizePagerTo(CURRENT_TAB);
-      }
-
-      host.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0) return;
-        if (isBlockedTarget(e.target)) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        startTime = performance.now();
-        lastDx = 0;
-        tracking = true;
-        axisLocked = null;
-        neighborId = null;
-        neighborDir = 0;
-      }, { passive: true });
-
+      let startX = 0, startY = 0, startTime = 0, lastDx = 0, tracking = false, axisLocked = null, neighborId = null, neighborDir = 0;
+      const isBlockedTarget = (el) => !el || Boolean(el.closest('.modal.open, .modal, input, select, textarea, .chip-row, .bottom-nav, .qty-stepper'));
+      function resetPager() { tracking = false; axisLocked = null; neighborId = null; neighborDir = 0; const ind = document.getElementById('nav-indicator'); if (ind) ind.classList.remove('tracking'); finalizePagerTo(CURRENT_TAB); }
+      host.addEventListener('touchstart', (e) => { if (!e.touches || e.touches.length !== 1 || MODAL_STACK.length > 0 || isBlockedTarget(e.target)) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTime = performance.now(); lastDx = 0; tracking = true; axisLocked = null; neighborId = null; neighborDir = 0; }, { passive: true });
       host.addEventListener('touchmove', (e) => {
         if (!tracking || !e.touches || e.touches.length !== 1) return;
-        const dx = e.touches[0].clientX - startX;
-        const dy = e.touches[0].clientY - startY;
-
-        if (!axisLocked) {
-          if (Math.hypot(dx, dy) < 12) return;
-          axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.4 && Math.abs(dy) < 30) ? 'x' : 'y';
-        }
+        const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+        if (!axisLocked) { if (Math.hypot(dx, dy) < 12) return; axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.4 && Math.abs(dy) < 30) ? 'x' : 'y'; }
         if (axisLocked !== 'x') return;
-
         lastDx = dx;
-        const width = host.clientWidth || window.innerWidth || 360;
-        const curIdx = TAB_ORDER.indexOf(CURRENT_TAB);
-        const wantDir = dx < 0 ? 1 : -1;
-        const nextIdx = curIdx + wantDir;
-        const track = document.getElementById('pager-track');
+        const width = host.clientWidth || window.innerWidth || 360, curIdx = TAB_ORDER.indexOf(CURRENT_TAB), wantDir = dx < 0 ? 1 : -1, nextIdx = curIdx + wantDir, track = document.getElementById('pager-track');
         if (!track) return;
-
-        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) {
-          track.classList.remove('animating');
-          track.style.transform = `translate3d(${dx * 0.18}px, 0, 0)`;
-          return;
-        }
-
+        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) { track.classList.remove('animating'); track.style.transform = `translate3d(${dx * 0.18}px, 0, 0)`; return; }
         const candidateId = TAB_ORDER[nextIdx];
-        if (neighborId !== candidateId || neighborDir !== wantDir) {
-          neighborId = candidateId;
-          neighborDir = wantDir;
-          preparePagerPair(CURRENT_TAB, candidateId, wantDir);
-        }
-
+        if (neighborId !== candidateId || neighborDir !== wantDir) { neighborId = candidateId; neighborDir = wantDir; preparePagerPair(CURRENT_TAB, candidateId, wantDir); }
         track.classList.remove('animating');
         const clamped = Math.max(-width, Math.min(width, dx));
-        const basePct = wantDir > 0 ? 0 : -100;
-        const deltaPct = (clamped / width) * 100;
-        track.style.transform = `translate3d(${basePct + deltaPct}%, 0, 0)`;
-
-        const curRect = getNavBtnRect(CURRENT_TAB);
-        const nextRect = getNavBtnRect(candidateId);
-        if (curRect && nextRect) {
-          const t = Math.min(1, Math.abs(clamped) / width);
-          setDockIndicatorAt(
-            curRect.left + (nextRect.left - curRect.left) * t,
-            curRect.width + (nextRect.width - curRect.width) * t,
-            true
-          );
-        }
+        track.style.transform = `translate3d(${(wantDir > 0 ? 0 : -100) + (clamped / width) * 100}%, 0, 0)`;
+        const curRect = getNavBtnRect(CURRENT_TAB), nextRect = getNavBtnRect(candidateId);
+        if (curRect && nextRect) { const t = Math.min(1, Math.abs(clamped) / width); setDockIndicatorAt(curRect.left + (nextRect.left - curRect.left) * t, curRect.width + (nextRect.width - curRect.width) * t, true); }
       }, { passive: true });
-
       const onEnd = () => {
         if (!tracking) return;
-        const lockedX = axisLocked === 'x';
-        const dx = lastDx;
-        const dir = neighborDir;
-        const nextId = neighborId;
-        const dt = Math.max(1, performance.now() - startTime);
-        const velocity = Math.abs(dx) / dt;
-        const width = host.clientWidth || window.innerWidth || 360;
-
-        const ind = document.getElementById('nav-indicator');
-        if (ind) ind.classList.remove('tracking');
-
-        if (!lockedX || !nextId || !dir) {
-          resetPager();
-          syncDockIndicator();
-          return;
-        }
-
-        const committed = Math.abs(dx) > width * 0.22 || (Math.abs(dx) > 40 && velocity > 0.35);
-        const track = document.getElementById('pager-track');
+        const lockedX = axisLocked === 'x', dx = lastDx, dir = neighborDir, nextId = neighborId, velocity = Math.abs(dx) / Math.max(1, performance.now() - startTime), width = host.clientWidth || window.innerWidth || 360;
+        const ind = document.getElementById('nav-indicator'); if (ind) ind.classList.remove('tracking');
+        if (!lockedX || !nextId || !dir) { resetPager(); syncDockIndicator(); return; }
+        const committed = Math.abs(dx) > width * 0.22 || (Math.abs(dx) > 40 && velocity > 0.35), track = document.getElementById('pager-track');
         if (committed) {
-          CURRENT_TAB = nextId;
-          document.getElementById('page-title').textContent = TAB_TITLES[nextId];
-          document.querySelectorAll('.bnav-btn').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-tab') === nextId);
-          });
-          if (track) {
-            track.classList.add('animating');
-            track.style.transform = `translate3d(${dir > 0 ? -100 : 0}%, 0, 0)`;
-          }
+          CURRENT_TAB = nextId; document.getElementById('page-title').textContent = TAB_TITLES[nextId];
+          document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === nextId));
+          if (track) { track.classList.add('animating'); track.style.transform = `translate3d(${dir > 0 ? -100 : 0}%, 0, 0)`; }
           syncDockIndicator();
-          const shell = document.querySelector('.app-shell');
-          if (shell && shell.scrollTop > 4) shell.scrollTop = 0;
+          const shell = document.querySelector('.app-shell'); if (shell && shell.scrollTop > 4) shell.scrollTop = 0;
           if (MODAL_STACK.length === 0 && !APP_EXITED) syncHistoryState(true);
-          setTimeout(() => {
-            if (CURRENT_TAB === nextId) finalizePagerTo(nextId);
-          }, 290);
+          setTimeout(() => { if (CURRENT_TAB === nextId) finalizePagerTo(nextId); }, 290);
         } else {
-          if (track) {
-            track.classList.add('animating');
-            track.style.transform = `translate3d(${dir > 0 ? 0 : -100}%, 0, 0)`;
-          }
+          if (track) { track.classList.add('animating'); track.style.transform = `translate3d(${dir > 0 ? 0 : -100}%, 0, 0)`; }
           syncDockIndicator();
-          setTimeout(() => {
-            if (!tracking) finalizePagerTo(CURRENT_TAB);
-          }, 290);
+          setTimeout(() => { if (!tracking) finalizePagerTo(CURRENT_TAB); }, 290);
         }
-
-        tracking = false;
-        axisLocked = null;
-        neighborId = null;
-        neighborDir = 0;
+        tracking = false; axisLocked = null; neighborId = null; neighborDir = 0;
       };
-
       host.addEventListener('touchend', onEnd, { passive: true });
       host.addEventListener('touchcancel', () => { resetPager(); syncDockIndicator(); }, { passive: true });
     })();
 
-    // Top-edge downward-drag guard for pull-to-refresh
     (function blockPullToRefresh() {
-      const scroller = document.querySelector('.app-shell');
-      if (!scroller) return;
+      const scroller = document.querySelector('.app-shell'); if (!scroller) return;
       let startY = 0;
-
-      scroller.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
-      }, { passive: true });
-
-      scroller.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (e.target.closest('.modal.open, input, select, textarea')) return;
-        const dy = e.touches[0].clientY - startY;
-        if (scroller.scrollTop <= 0 && dy > 0) e.preventDefault();
-      }, { passive: false });
+      scroller.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY; }, { passive: true });
+      scroller.addEventListener('touchmove', (e) => { if (!e.touches || e.touches.length !== 1 || e.target.closest('.modal.open, input, select, textarea')) return; if (scroller.scrollTop <= 0 && e.touches[0].clientY - startY > 0) e.preventDefault(); }, { passive: false });
     })();
 
     window.addEventListener('resize', syncDockIndicator, { passive: true });
@@ -1118,7 +1049,7 @@
       }
       return getLocalInventory();
     }
-    function syncInvBalancePreview() { const inward = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward')?.value)), consumed = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed')?.value)), bal = Math.max(0, inward - consumed); const hidden = document.getElementById('inv-qty'), disp = document.getElementById('inv-balance-display'); if (hidden) hidden.value = String(bal); if (disp) disp.textContent = String(bal); }
+    function syncInvBalancePreview() { const inward = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward')?.value)), consumed = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed')?.value)), bal = Math.max(0, inward - consumed); document.getElementById('inv-qty').value = String(bal); document.getElementById('inv-balance-display').textContent = String(bal); }
     function setInventoryFilter(filter, btn) { INVENTORY_FILTER = filter; document.querySelectorAll('#inventory-status-filters .q-chip').forEach(c => c.classList.remove('active')); if (btn) btn.classList.add('active'); renderInventory(); }
     function handleFabClick() { if (isViewOnly()) return; if (CURRENT_TAB === 'inventory') openInventoryModal(); else if (CURRENT_TAB === 'expenses') toggleModal('exp-modal', true); else toggleModal('match-modal', true); }
     function openInventoryModal(itemId) {
@@ -1134,20 +1065,27 @@
       e.preventDefault(); if (isViewOnly()) return;
       const existingId = document.getElementById('inv-id').value.trim(), inwardQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-inward').value)), consumedQty = Math.max(0, parseCurrencyNum(document.getElementById('inv-consumed').value)), balanceQty = Math.max(0, inwardQty - consumedQty);
       const payload = { id: existingId || ('INV-' + String(Date.now()).slice(-5)), name: document.getElementById('inv-name').value.trim(), category: document.getElementById('inv-cat').value, unit: document.getElementById('inv-unit').value.trim() || 'pcs', inwardQty, consumedQty, balanceQty, quantity: balanceQty, minQty: Math.max(0, parseCurrencyNum(document.getElementById('inv-min').value)), location: document.getElementById('inv-loc').value.trim(), owner: normalizeOwner(document.getElementById('inv-owner').value), notes: document.getElementById('inv-notes').value.trim(), updatedAt: new Date().toISOString().split('T')[0] };
-      const list = getInventoryItems().slice(), idx = list.findIndex(x => x.id === payload.id); if (idx >= 0) list[idx] = payload; else list.unshift(payload);
+      const list = getInventoryItems().slice(), idx = list.findIndex(x => x.id === payload.id), prevItem = idx >= 0 ? list[idx] : null;
+      if (idx >= 0) list[idx] = payload; else list.unshift(payload);
       APP_DATA.inventory = list; saveLocalInventory(list); renderInventory(); closeModalByBack('inventory-modal');
-      apiPost({ action: existingId ? 'updateInventoryItem' : 'addInventoryItem', payload }).then(res => { if (res && res.ok) recordClientEvent(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.balanceQty} ${payload.unit})`); }).catch(() => {});
+      appendDetailedAudit(existingId ? 'INVENTORY_UPDATE' : 'INVENTORY_ADD', `${payload.name} (${payload.id}) · Bal ${payload.balanceQty} ${payload.unit}`, prevItem ? diffObjects(prevItem, payload) : `Inward=${inwardQty}, Consumed=${consumedQty}, Min=${payload.minQty}, Owner=${payload.owner}`);
+      apiPost({ action: existingId ? 'updateInventoryItem' : 'addInventoryItem', payload }).catch(() => {});
     }
     async function adjustInventoryQty(itemId, delta) {
       if (isViewOnly()) return; const list = getInventoryItems().slice(), idx = list.findIndex(x => x.id === itemId); if (idx < 0) return;
+      const before = { ...list[idx] };
       if (delta < 0) list[idx].consumedQty = Math.min(list[idx].inwardQty, parseCurrencyNum(list[idx].consumedQty) + Math.abs(delta)); else list[idx].inwardQty = parseCurrencyNum(list[idx].inwardQty) + delta;
       list[idx].balanceQty = Math.max(0, list[idx].inwardQty - list[idx].consumedQty); list[idx].quantity = list[idx].balanceQty; list[idx].updatedAt = new Date().toISOString().split('T')[0];
-      APP_DATA.inventory = list; saveLocalInventory(list); renderInventory(); apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
+      APP_DATA.inventory = list; saveLocalInventory(list); renderInventory();
+      appendDetailedAudit('INVENTORY_STEP', `${list[idx].name} (${itemId}) ${delta > 0 ? '+1 Inward' : '-1 Consumed'}`, diffObjects(before, list[idx]));
+      apiPost({ action: 'updateInventoryItem', payload: list[idx] }).catch(() => {});
     }
     async function deleteInventoryItem(itemId) {
       if (isViewOnly()) return; const list = getInventoryItems().slice(), target = list.find(x => x.id === itemId); if (!target) return;
       if (!await askConfirm({ title: 'Delete inventory item?', message: `Remove "${target.name}" (${target.id})?`, okText: 'Yes, Delete', danger: true })) return;
-      const next = list.filter(x => x.id !== itemId); APP_DATA.inventory = next; saveLocalInventory(next); renderInventory(); closeModalByBack('inventory-modal'); apiPost({ action: 'deleteInventoryItem', itemId }).catch(() => {});
+      const next = list.filter(x => x.id !== itemId); APP_DATA.inventory = next; saveLocalInventory(next); renderInventory(); closeModalByBack('inventory-modal');
+      appendDetailedAudit('INVENTORY_DELETE', `Removed ${target.name} (${target.id}) · Bal ${target.balanceQty} ${target.unit}`);
+      apiPost({ action: 'deleteInventoryItem', itemId }).catch(() => {});
     }
     function renderInventory() {
       const items = getInventoryItems(), q = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase(), totalItems = items.length, totalQty = items.reduce((s, x) => s + parseCurrencyNum(x.balanceQty), 0), alerts = items.filter(x => x.balanceQty <= 0 || x.balanceQty <= x.minQty).length;
@@ -1160,14 +1098,14 @@
       }).join('') : '<div class="card muted">No inventory items match this filter.</div>';
     }
 
-    function syncAddMatchGroundFee() { const total = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value) + parseCurrencyNum(document.getElementById('f-teamB-fee')?.value); const hiddenInput = document.getElementById('f-fee'), displayBox = document.getElementById('f-fee-display'); if (hiddenInput) hiddenInput.value = String(total); if (displayBox) displayBox.textContent = formatINR(total); }
+    function syncAddMatchGroundFee() { const total = parseCurrencyNum(document.getElementById('f-teamA-fee')?.value) + parseCurrencyNum(document.getElementById('f-teamB-fee')?.value); document.getElementById('f-fee').value = String(total); document.getElementById('f-fee-display').textContent = formatINR(total); }
     function resetAddMatchDefaults() { const statusA = document.getElementById('f-teamA-status'), statusB = document.getElementById('f-teamB-status'); if (statusA) statusA.value = 'Pending'; if (statusB) statusB.value = 'Pending'; syncAddMatchGroundFee(); }
     function syncHistoryState(replace = false) { if (APP_EXITED) return; const state = { crickApp: true, tab: CURRENT_TAB, stack: MODAL_STACK.slice(), depth: HISTORY_DEPTH }; const hash = MODAL_STACK.length ? '#modal-' + MODAL_STACK[MODAL_STACK.length - 1] : '#tab-' + CURRENT_TAB; try { if (replace) history.replaceState(state, '', location.pathname + location.search + hash); else history.pushState(state, '', location.pathname + location.search + hash); } catch (_) {} }
     function armBackSentinel() { APP_EXITED = false; MODAL_STACK.length = 0; HISTORY_DEPTH = 1; syncHistoryState(true); try { history.pushState({ crickApp: true, tab: CURRENT_TAB, stack: [], depth: 2, guard: true }, '', location.pathname + location.search + '#tab-' + CURRENT_TAB); HISTORY_DEPTH = 2; } catch (_) {} }
     function pushModalHistory(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) MODAL_STACK.splice(idx, 1); MODAL_STACK.push(modalId); HISTORY_DEPTH += 1; syncHistoryState(false); }
     function popModalHistory(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) MODAL_STACK.splice(idx, 1); }
     function closeModalByBack(modalId) { const idx = MODAL_STACK.indexOf(modalId); if (idx !== -1) { MODAL_STACK.splice(idx, 1); setModalVisible(modalId, false); if (modalId === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); } if (HISTORY_DEPTH > 1) { HANDLING_POPSTATE = true; HISTORY_DEPTH -= 1; try { history.back(); } catch (_) {} setTimeout(() => { HANDLING_POPSTATE = false; }, 100); } } else setModalVisible(modalId, false); }
-    async function promptExitApp() { if (APP_EXITED || MODAL_STACK.includes('confirm-modal')) return; const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true }); if (!ok) { armBackSentinel(); return; } APP_EXITED = true; EXIT_CONFIRMED_PENDING = true; await logout(); document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#090e17;color:#f1f5f9;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#0e1624;border:1px solid #22314a;border-radius:14px;padding:22px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#8fa1b8;font-size:13px;margin:0 0 16px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;min-height:44px;padding:11px;border:none;border-radius:10px;background:#10b981;color:#04130d;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`; }
+    async function promptExitApp() { if (APP_EXITED || MODAL_STACK.includes('confirm-modal')) return; const ok = await askConfirm({ title: 'Exit Crick Hub?', message: 'Are you sure you want to exit the app?', okText: 'Yes, Exit', danger: true }); if (!ok) { armBackSentinel(); return; } APP_EXITED = true; EXIT_CONFIRMED_PENDING = true; await logout(); document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#070c14;color:#f8fafc;font-family:sans-serif;text-align:center;"><div style="max-width:340px;background:#0c1422;border:1px solid rgba(148,163,184,0.28);border-radius:14px;padding:22px;"><h2 style="margin:0 0 8px;">App Closed</h2><p style="color:#94a3b8;font-size:13px;margin:0 0 16px;">You have exited Crick Hub.</p><button onclick="location.href=location.pathname+location.search" style="width:100%;min-height:44px;padding:11px;border:none;border-radius:10px;background:#10b981;color:#04130d;font-weight:700;cursor:pointer;">Reopen Crick Hub</button></div></div>`; }
     window.addEventListener('popstate', () => { if (APP_EXITED || EXIT_CONFIRMED_PENDING) return; if (HANDLING_POPSTATE) { HANDLING_POPSTATE = false; return; } HISTORY_DEPTH = Math.max(0, HISTORY_DEPTH - 1); if (MODAL_STACK.length > 0) { const topModal = MODAL_STACK.pop(); setModalVisible(topModal, false); if (topModal === 'confirm-modal' && CONFIRM_RESOLVER) { const fn = CONFIRM_RESOLVER; CONFIRM_RESOLVER = null; fn(false); } syncHistoryState(true); return; } if (CURRENT_TAB !== 'summary') { switchTab('summary', { direction: -1 }); armBackSentinel(); return; } promptExitApp(); });
     function setModalVisible(id, open) { const el = document.getElementById(id); if (!el) return; if (open) { el.classList.add('open'); if (id === 'match-modal') { syncTeamSuggestions(); resetAddMatchDefaults(); const today = new Date().toISOString().split('T')[0]; if (!document.getElementById('f-date').value) { document.getElementById('f-date').value = today; autoFillDay(); } checkDoubleBooking(); } } else el.classList.remove('open'); }
     function toggleModal(id, open) { if (open && isViewOnly() && (id === 'match-modal' || id === 'exp-modal' || id === 'inventory-modal')) return; const el = document.getElementById(id), isOpen = el && el.classList.contains('open'); if (open && !isOpen) { setModalVisible(id, true); pushModalHistory(id); } else if (!open && isOpen) { closeModalByBack(id); } }
@@ -1179,11 +1117,10 @@
     function isViewOnly() { if (!CURRENT_USER) return false; const role = String(CURRENT_USER.role || '').trim().toLowerCase(), username = String(CURRENT_USER.username || '').trim().toLowerCase(); return role === 'viewer' || role === 'read-only' || role === 'readonly' || username === 'raj'; }
     function setSession(token, user) { if (token) AUTH_TOKEN = token; if (user) { CURRENT_USER = user; const badge = document.getElementById('user-badge'), label = user.name || user.username || ''; badge.textContent = isViewOnly() ? `${label} (View Only)` : label; badge.style.display = label ? 'inline-block' : 'none'; document.body.classList.toggle('view-only', isViewOnly()); } }
     function clearSession(reason) { AUTH_TOKEN = ''; CURRENT_USER = null; try { localStorage.removeItem(LEGACY_TOKEN_KEY); localStorage.removeItem(LEGACY_USER_KEY); } catch (_) {} const badge = document.getElementById('user-badge'); badge.textContent = ''; badge.style.display = 'none'; document.body.classList.remove('view-only'); document.getElementById('login-screen').classList.remove('hidden'); if (reason) document.getElementById('login-error').textContent = reason; }
-    async function submitLogin(e) { e.preventDefault(); const btn = document.getElementById('login-btn'), errEl = document.getElementById('login-error'); errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true; showLoader('Signing in...'); try { const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) }); const data = await res.json(); btn.textContent = 'Sign In'; btn.disabled = false; hideLoader(); if (!data || !data.ok || !data.token) { errEl.textContent = (data && data.error) || 'Login failed.'; return; } setSession(data.token, data.user); document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; document.getElementById('login-screen').classList.add('hidden'); armBackSentinel(); await loadData(true); } catch (err) { hideLoader(); btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; } }
-    async function logout() { const token = getToken(); if (token) fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token }) }).catch(() => {}); clearSession(); }
+    async function submitLogin(e) { e.preventDefault(); const btn = document.getElementById('login-btn'), errEl = document.getElementById('login-error'); errEl.textContent = ''; btn.textContent = 'Signing in...'; btn.disabled = true; showLoader('Signing in...'); try { const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', username: document.getElementById('login-user').value.trim(), password: document.getElementById('login-pass').value }) }); const data = await res.json(); btn.textContent = 'Sign In'; btn.disabled = false; hideLoader(); if (!data || !data.ok || !data.token) { errEl.textContent = (data && data.error) || 'Login failed.'; return; } setSession(data.token, data.user); document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; document.getElementById('login-screen').classList.add('hidden'); armBackSentinel(); appendDetailedAudit('LOGIN', `Signed in as ${getActorLabel()}`); await loadData(true); } catch (err) { hideLoader(); btn.textContent = 'Sign In'; btn.disabled = false; errEl.textContent = 'Network error: ' + err.message; } }
+    async function logout() { appendDetailedAudit('LOGOUT', `Signed out (${getActorLabel()})`); const token = getToken(); if (token) fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token }) }).catch(() => {}); clearSession(); }
     async function apiGet(action, extraQuery) { const q = extraQuery ? '&' + extraQuery : ''; const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&token=${encodeURIComponent(getToken())}${q}`); const data = await res.json(); if (data && data.authError) clearSession('Session expired or rejected: ' + (data.error || 'Please sign in again.')); return data; }
     async function apiPost(body) { const payload = { token: getToken(), requestId: newRequestId(), ...body }; const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); const data = await res.json(); if (data && data.authError) clearSession('Session expired or rejected: ' + (data.error || 'Please sign in again.')); return data; }
-    function recordClientEvent(eventAction, details) { if (getToken()) apiPost({ action: 'logClientEvent', eventAction, details }).catch(() => {}); }
 
     async function exportExcel() {
       const btn = document.getElementById('export-excel-btn'), prev = btn.textContent; btn.textContent = 'Exporting...'; btn.disabled = true; showLoader('Preparing Excel...');
@@ -1193,10 +1130,13 @@
         const matchRows = (APP_DATA.matches || []).map(m => [m['Match ID'] || '', formatShortDateWithDay(m['Date']) || m['Date'] || '', m['Time Slot'] || '', m['Team A'] || '', m['Team A Status'] || '', parseCurrencyNum(m['Team A Fee']), m['Team B'] || '', m['Team B Status'] || '', parseCurrencyNum(m['Team B Fee']), parseCurrencyNum(m['Ground Fee']), parseCurrencyNum(m['Umpire Cost']), parseCurrencyNum(m['Refreshment Amount']), parseCurrencyNum(m['Net Total'])]);
         const expRows = (APP_DATA.expenses || []).map(e => [e['Expense ID'] || '', formatShortDateWithDay(e['Date']) || e['Date'] || '', normalizeExpenseType(e['Type'], e['Category']), e['Category'] || '', parseCurrencyNum(e['Amount']), normalizeOwner(e['Paid By']), e['Notes'] || '']);
         const invRows = getInventoryItems().map(i => [i.id, i.name, i.category, i.inwardQty, i.consumedQty, i.balanceQty, i.minQty, i.unit, i.location, i.owner, i.notes]);
-        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Inward Qty', 'Consumed Qty', 'Balance Qty', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}</Workbook>`;
+        const auditRows = getMergedAuditLogs().map(a => [a.Timestamp, a.User, a.Action, a.Details, a.Diff]);
+        const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${makeSheet('Matches', ['Match ID', 'Date', 'Slot', 'Team A', 'Status A', 'Fee A', 'Team B', 'Status B', 'Fee B', 'Ground Fee', 'Umpire Cost', 'Refreshment', 'Net Total'], matchRows)}${makeSheet('Expenses', ['ID', 'Date', 'Type', 'Category', 'Amount', 'Paid By', 'Notes'], expRows)}${makeSheet('Inventory', ['ID', 'Item Name', 'Category', 'Inward Qty', 'Consumed Qty', 'Balance Qty', 'Min Alert', 'Unit', 'Location', 'Owner', 'Notes'], invRows)}${makeSheet('Audit Log', ['Timestamp', 'User', 'Action', 'Details', 'Diff'], auditRows)}</Workbook>`;
         const filename = `Crick_Hub_Export_${new Date().toISOString().split('T')[0]}.xls`;
         const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
-        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); showBanner(`Downloaded ${filename}`, false);
+        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+        appendDetailedAudit('EXPORT_XLS', `Downloaded ${filename} (${matchRows.length} matches, ${expRows.length} expenses, ${invRows.length} stock items)`);
+        showBanner(`Downloaded ${filename}`, false);
       } catch (err) { showBanner('Export error: ' + err.message, true); } finally { hideLoader(); btn.textContent = prev; btn.disabled = false; }
     }
 
@@ -1316,14 +1256,61 @@
       document.getElementById('collectors-container').innerHTML = people.length ? people.map(person => { const info = getCollectorBreakdown(person, 'month', activeMonthKey), col = info.collectedTotal, exp = info.dailyFixedTotal, ref = info.refTotal, net = col - exp - ref, expPct = col > 0 ? Math.min(100, Math.round(((exp + ref) / col) * 100)) : ((exp + ref) > 0 ? 100 : 0), netPct = col > 0 ? Math.max(0, 100 - expPct) : 0; return `<div class="card clickable" onclick="openCollectorModal('${person.replace(/'/g, "\\'")}')"><div class="row-top" style="margin-bottom:2px;flex-wrap:wrap;"><strong>${person} <span class="muted" style="font-weight:500;">· ${activeMonthKey} · Details ↗</span></strong><span class="kpi-val" style="margin:0;font-size:15px;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">Net Held: ${formatINR(net)}</span></div><div class="balance-track"><div class="balance-fill-net" style="width:${netPct}%;"></div><div class="balance-fill-exp" style="width:${expPct}%;"></div></div><div class="settlement-grid"><div class="settlement-cell"><div class="muted">Collected</div><strong>${formatINR(col)}</strong></div><div class="settlement-cell"><div class="muted">Expenses</div><strong style="color:var(--warn);">${formatINR(exp)}</strong></div><div class="settlement-cell"><div class="muted">Refreshment</div><strong style="color:var(--warn);">${formatINR(ref)}</strong></div></div></div>`; }).join('') : '<div class="card muted">No collected payments logged yet.</div>';
     }
 
-    function renderActivity() { const logs = APP_DATA.recentAudit || [], userSel = document.getElementById('activity-user-filter'), actionSel = document.getElementById('activity-action-filter'); const prevUser = userSel.value || 'all', prevAction = actionSel.value || 'all'; const users = Array.from(new Set(logs.map(a => String(a['User'] || '').trim()).filter(Boolean))).sort(), actions = Array.from(new Set(logs.map(a => String(a['Action'] || '').trim()).filter(Boolean))).sort(); userSel.innerHTML = `<option value="all">All Users</option>` + users.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join(''); actionSel.innerHTML = `<option value="all">All Actions</option>` + actions.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join(''); if (users.includes(prevUser)) userSel.value = prevUser; if (actions.includes(prevAction)) actionSel.value = prevAction; const q = (document.getElementById('activity-search').value || '').trim().toLowerCase(); const filtered = logs.filter(a => (userSel.value === 'all' || String(a['User'] || '').trim() === userSel.value) && (actionSel.value === 'all' || String(a['Action'] || '').trim() === actionSel.value) && (!q || `${a['User'] || ''} ${a['Action'] || ''} ${a['Details'] || ''} ${a['Timestamp'] || ''}`.toLowerCase().includes(q))); document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries`; document.getElementById('activity-container').innerHTML = filtered.length ? filtered.map(a => `<div class="card" style="padding:11px 12px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:4px;"><span class="badge na">${a['Action'] || 'EVENT'}</span><span class="muted">${a['Timestamp'] || ''}</span></div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">By: ${a['User'] || 'System'}</div><div class="muted">${a['Details'] || ''}</div></div>`).join('') : '<div class="card muted">No matching activity entries.</div>'; }
+    function renderActivity() {
+      const logs = getMergedAuditLogs(), userSel = document.getElementById('activity-user-filter'), actionSel = document.getElementById('activity-action-filter');
+      const prevUser = userSel.value || 'all', prevAction = actionSel.value || 'all';
+      const users = Array.from(new Set(logs.map(a => String(a['User'] || '').trim()).filter(Boolean))).sort();
+      const actions = Array.from(new Set(logs.map(a => String(a['Action'] || '').trim()).filter(Boolean))).sort();
+      userSel.innerHTML = `<option value="all">All Users</option>` + users.map(u => `<option value="${u.replace(/"/g, '&quot;')}">${u}</option>`).join('');
+      actionSel.innerHTML = `<option value="all">All Actions</option>` + actions.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
+      if (users.includes(prevUser)) userSel.value = prevUser;
+      if (actions.includes(prevAction)) actionSel.value = prevAction;
+      const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
+      const filtered = logs.filter(a => (userSel.value === 'all' || String(a['User'] || '').trim() === userSel.value) && (actionSel.value === 'all' || String(a['Action'] || '').trim() === actionSel.value) && (!q || `${a['User'] || ''} ${a['Action'] || ''} ${a['Details'] || ''} ${a['Diff'] || ''} ${a['Timestamp'] || ''}`.toLowerCase().includes(q)));
+      document.getElementById('activity-count-label').textContent = `${filtered.length} of ${logs.length} entries (timestamped + field diffs)`;
+      document.getElementById('activity-container').innerHTML = filtered.length ? filtered.map(a => {
+        const isDel = /DELETE|REMOVE/i.test(a.Action), isPay = /PAY/i.test(a.Action), badgeCls = isDel ? 'booked' : isPay ? 'paid' : 'info';
+        return `<div class="card ${isDel ? 'status-unpaid' : isPay ? 'status-settled' : 'status-open'}" style="padding:11px 13px;margin-bottom:8px;"><div class="row-top" style="margin-bottom:5px;flex-wrap:wrap;"><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${badgeCls}">${a.Action || 'EVENT'}</span><strong style="font-size:12.5px;">${a.User || 'System'}</strong></div><span class="muted num" style="font-size:11px;">${a.Timestamp || ''}</span></div><div style="font-size:13px;font-weight:600;white-space:pre-line;">${a.Details || ''}</div>${a.Diff ? `<div class="audit-diff">${a.Diff}</div>` : ''}</div>`;
+      }).join('') : '<div class="card muted">No matching activity entries.</div>';
+    }
+
     function getMergedTeams() { const map = new Map(), stats = new Map(); (APP_DATA.matches || []).forEach(m => ['Team A', 'Team B'].forEach(col => { const name = String(m[col] || '').trim(); if (!name || ['tbd', 'n/a', 'na', 'open', '-'].includes(name.toLowerCase())) return; const key = name.toLowerCase(), st = stats.get(key) || { matches: 0, lastDate: '' }; st.matches += 1; const iso = toIsoDate(m['Date']); if (!st.lastDate || (iso && iso > st.lastDate)) st.lastDate = iso; stats.set(key, st); if (!map.has(key)) map.set(key, { 'Team ID': '', 'Team Name': name, 'Captain Name': '', 'Contact Number': '', 'Active Status': 'Active', 'Notes': '' }); })); (APP_DATA.teams || []).forEach(t => { const name = String(t['Team Name'] || '').trim(); if (name) map.set(name.toLowerCase(), { ...(map.get(name.toLowerCase()) || {}), ...t, 'Team Name': name }); }); return Array.from(map.entries()).map(([key, t]) => ({ ...t, _captain: String(t['Captain Name'] || '').trim(), _contact: String(t['Contact Number'] || '').trim(), _stats: stats.get(key) || { matches: 0, lastDate: '' } })).sort((a, b) => b._stats.matches - a._stats.matches || a['Team Name'].localeCompare(b['Team Name'])); }
     function renderTeams() { const teams = getMergedTeams(), viewOnly = isViewOnly(); document.getElementById('teams-container').innerHTML = teams.length ? teams.map(t => `<div class="card ${viewOnly ? '' : 'clickable'}" ${viewOnly ? '' : `onclick="openEditTeam(decodeURIComponent('${encodeURIComponent(t['Team Name'])}'))"`}><div class="row-top"><strong>${t['Team Name']}</strong><span class="badge ${badgeClass(t['Active Status'])}">${t['Active Status'] || 'Active'}${viewOnly ? '' : ' · ✎'}</span></div><div class="team-meta-grid"><div class="team-meta-cell"><div class="muted">Captain Name</div><strong style="font-size:13px;">${t._captain || 'Not set'}</strong></div><div class="team-meta-cell"><div class="muted">Contact Number</div><strong style="font-size:13px;">${t._contact || 'Not set'}</strong></div></div><div class="muted" style="margin-top:8px;">Matches played: ${t._stats.matches} · Last seen: ${t._stats.lastDate ? formatShortDateWithDay(t._stats.lastDate) : 'Roster only'}</div></div>`).join('') : '<div class="card muted">No teams found yet.</div>'; }
     function openEditTeam(teamName) { if (isViewOnly()) return; const t = getMergedTeams().find(x => x['Team Name'].toLowerCase() === String(teamName).trim().toLowerCase()); if (!t) return; document.getElementById('et-id').value = t['Team ID'] || ''; document.getElementById('et-id-label').textContent = `${t['Team ID'] || 'New roster entry'} · ${t._stats.matches} matches`; document.getElementById('et-name').value = t['Team Name'] || ''; document.getElementById('et-captain').value = t._captain || ''; document.getElementById('et-contact').value = t._contact || ''; document.getElementById('et-status').value = t['Active Status'] || 'Active'; document.getElementById('et-notes').value = t['Notes'] || ''; toggleModal('edit-team-modal', true); }
-    async function submitTeamEdit(e) { e.preventDefault(); const teamName = document.getElementById('et-name').value.trim(); if (!await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}"?`, okText: 'Save Changes', danger: false })) return; const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating team...'); const res = await apiPost({ action: 'updateTeamDetails', payload: { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value } }); hideLoader(); btn.textContent = 'Save Team Details'; btn.disabled = false; if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true); closeModalByBack('edit-team-modal'); loadData(true); }
+    async function submitTeamEdit(e) {
+      e.preventDefault(); const teamName = document.getElementById('et-name').value.trim();
+      const prevTeam = getMergedTeams().find(x => x['Team Name'].toLowerCase() === teamName.toLowerCase()) || {};
+      const nextPayload = { teamId: document.getElementById('et-id').value, teamName, captainName: document.getElementById('et-captain').value.trim(), contactNumber: document.getElementById('et-contact').value.trim(), status: document.getElementById('et-status').value, notes: document.getElementById('et-notes').value };
+      if (!await askConfirm({ title: 'Save team changes?', message: `Update details for "${teamName}"?`, okText: 'Save Changes', danger: false })) return;
+      const btn = document.getElementById('save-edit-team-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating team...');
+      const res = await apiPost({ action: 'updateTeamDetails', payload: nextPayload });
+      hideLoader(); btn.textContent = 'Save Team Details'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Team update failed: ' + (res && res.error), true);
+      appendDetailedAudit('TEAM_EDIT', `Updated team "${teamName}"`, diffObjects({ captainName: prevTeam._captain || '', contactNumber: prevTeam._contact || '', status: prevTeam['Active Status'] || '', notes: prevTeam['Notes'] || '' }, nextPayload));
+      closeModalByBack('edit-team-modal'); loadData(true);
+    }
     function openEditExpense(expenseId) { if (isViewOnly()) return; const exp = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expenseId).trim()); if (!exp) return; document.getElementById('ee-id').value = exp['Expense ID'] || ''; document.getElementById('ee-id-label').textContent = exp['Expense ID'] || ''; document.getElementById('ee-date').value = toIsoDate(exp['Date']) || new Date().toISOString().split('T')[0]; document.getElementById('ee-type').value = normalizeExpenseType(exp['Type'], exp['Category']); document.getElementById('ee-cat').value = exp['Category'] || ''; document.getElementById('ee-amt').value = parseCurrencyNum(exp['Amount']); document.getElementById('ee-by').value = normalizeOwner(exp['Paid By']); document.getElementById('ee-notes').value = exp['Notes'] || ''; toggleModal('edit-exp-modal', true); }
-    async function submitExpenseEdit(e) { e.preventDefault(); const expId = document.getElementById('ee-id').value; if (!await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId}?`, okText: 'Save Changes', danger: false })) return; const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...'); const res = await apiPost({ action: 'updateExpense', payload: { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value } }); hideLoader(); btn.textContent = 'Save Expense Changes'; btn.disabled = false; if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true); closeModalByBack('edit-exp-modal'); loadData(true); }
-    async function deleteExpense(expenseId) { if (isViewOnly()) return; const cleanId = String(expenseId || '').trim(); if (!cleanId) return; if (!await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}?`, okText: 'Yes, Delete', danger: true })) return; showLoader('Deleting expense...'); const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId }); hideLoader(); if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true); closeModalByBack('edit-exp-modal'); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true); }
+    async function submitExpenseEdit(e) {
+      e.preventDefault(); const expId = document.getElementById('ee-id').value;
+      const before = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === String(expId).trim()) || {};
+      const payload = { expenseId: expId, date: document.getElementById('ee-date').value, type: document.getElementById('ee-type').value, category: document.getElementById('ee-cat').value, amount: document.getElementById('ee-amt').value, paidBy: normalizeOwner(document.getElementById('ee-by').value), notes: document.getElementById('ee-notes').value };
+      if (!await askConfirm({ title: 'Save expense changes?', message: `Update expense ${expId}?`, okText: 'Save Changes', danger: false })) return;
+      const btn = document.getElementById('save-edit-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...');
+      const res = await apiPost({ action: 'updateExpense', payload });
+      hideLoader(); btn.textContent = 'Save Expense Changes'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Expense update failed: ' + (res && res.error), true);
+      appendDetailedAudit('EXPENSE_EDIT', `Updated expense ${expId} (${payload.category})`, diffObjects({ date: toIsoDate(before['Date']), type: before['Type'], category: before['Category'], amount: before['Amount'], paidBy: before['Paid By'], notes: before['Notes'] }, payload));
+      closeModalByBack('edit-exp-modal'); loadData(true);
+    }
+    async function deleteExpense(expenseId) {
+      if (isViewOnly()) return; const cleanId = String(expenseId || '').trim(); if (!cleanId) return;
+      const target = (APP_DATA.expenses || []).find(x => String(x['Expense ID']).trim() === cleanId);
+      if (!await askConfirm({ title: 'Are you sure?', message: `Delete expense ${cleanId}?`, okText: 'Yes, Delete', danger: true })) return;
+      showLoader('Deleting expense...'); const res = await apiPost({ action: 'deleteExpense', expenseId: cleanId }); hideLoader();
+      if (!res || !res.ok) return showBanner('Delete expense failed: ' + (res && res.error), true);
+      appendDetailedAudit('EXPENSE_DELETE', `Deleted expense ${cleanId}`, target ? `Category="${target['Category'] || ''}", Amount=${formatINR(target['Amount'])}, PaidBy="${target['Paid By'] || ''}", Date=${toIsoDate(target['Date'])}` : '');
+      closeModalByBack('edit-exp-modal'); showBanner(`Deleted expense ${cleanId}. Syncing...`, false); loadData(true);
+    }
     function renderAll() { syncTeamSuggestions(); renderSummary(); document.getElementById('slots-container').innerHTML = (APP_DATA.slots || []).map(s => `<div class="card"><div class="row-top"><strong>${s['Slot Label'] || ''}</strong><span class="badge paid">${s['Matches Booked'] || 0} bookings</span></div><div class="muted">Revenue: ${s['Total Revenue'] || '₹0'} · Umpire: ${s['Umpire Cost'] || '₹0'} · <strong>Net: ${s['Net Revenue'] || '₹0'}</strong></div></div>`).join(''); renderMatches(); renderDues(); renderVacant(); renderExpenses(); renderInventory(); renderTeams(); renderActivity(); }
     function openMatchDetail(matchId, startEditing) { if (Date.now() - LAST_DELETE_TS < 500) return; const m = findMatchById(matchId); if (!m) return; ACTIVE_MATCH_ID = String(m['Match ID'] || '').trim(); renderMatchDetailModal(ACTIVE_MATCH_ID, !!startEditing); toggleModal('detail-modal', true); }
     function renderMatchDetailModal(matchId, startEditing) {
@@ -1335,11 +1322,42 @@
     }
     function enableMatchEditMode() { if (isViewOnly()) return; document.getElementById('detail-view').style.display = 'none'; document.getElementById('edit-match-form').style.display = 'block'; }
     function cancelMatchEdit() { document.getElementById('edit-match-form').style.display = 'none'; document.getElementById('detail-view').style.display = 'block'; }
-    async function deleteSlot(matchId) { if (isViewOnly()) return; LAST_DELETE_TS = Date.now(); const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim(); if (!cleanId) return; if (!await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}?`, okText: 'Yes, Delete Slot', danger: true })) return; showLoader('Deleting slot...'); const res = await apiPost({ action: 'deleteMatch', matchId: cleanId }); hideLoader(); if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true); if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; closeModalByBack('detail-modal'); } loadData(true); }
-    async function submitMatchEdit(e) { e.preventDefault(); const matchId = document.getElementById('ed-match-id').value, overwrite = document.getElementById('ed-override-booking').checked; if (!await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: `Apply changes to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite })) return; const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating match...'); const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim(); const res = await apiPost({ action: 'updateMatchDetails', payload: { matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite, teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value, refreshmentDetail: document.getElementById('ed-ref-detail').value, refreshmentAmount: document.getElementById('ed-ref-amt').value, refreshmentPaidBy: document.getElementById('ed-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('ed-rem').value } }); hideLoader(); btn.textContent = 'Save Changes'; btn.disabled = false; if (!res || !res.ok) { if (res && res.conflict) { document.getElementById('edit-conflict-warn').textContent = res.error; document.getElementById('edit-conflict-warn').style.display = 'block'; document.getElementById('edit-conflict-override-wrap').style.display = 'flex'; } return showBanner('Update failed: ' + ((res && res.error) || ''), true); } cancelMatchEdit(); loadData(true); }
+    async function deleteSlot(matchId) {
+      if (isViewOnly()) return; LAST_DELETE_TS = Date.now(); const m = findMatchById(matchId), cleanId = m ? String(m['Match ID'] || '').trim() : String(matchId || '').trim(); if (!cleanId) return;
+      if (!await askConfirm({ title: 'Are you sure?', message: `Delete schedule slot ${cleanId}?`, okText: 'Yes, Delete Slot', danger: true })) return;
+      showLoader('Deleting slot...'); const res = await apiPost({ action: 'deleteMatch', matchId: cleanId }); hideLoader();
+      if (!res || !res.ok) return showBanner('Delete failed: ' + (res && res.error), true);
+      appendDetailedAudit('MATCH_DELETE', `Deleted match ${cleanId}`, m ? `${formatDateSlot(m['Date'], m['Time Slot'])} · ${m['Team A'] || 'TBD'} vs ${m['Team B'] || 'TBD'} · Fee=${formatINR(m['Ground Fee'])}` : '');
+      if (ACTIVE_MATCH_ID === cleanId) { ACTIVE_MATCH_ID = null; closeModalByBack('detail-modal'); } loadData(true);
+    }
+    async function submitMatchEdit(e) {
+      e.preventDefault(); const matchId = document.getElementById('ed-match-id').value, overwrite = document.getElementById('ed-override-booking').checked;
+      const before = findMatchById(matchId) || {};
+      const byA = document.getElementById('ed-by-a').value.trim(), byB = document.getElementById('ed-by-b').value.trim();
+      const payload = { matchId, date: document.getElementById('ed-date').value, slot: document.getElementById('ed-slot').value, overwrite, teamA: document.getElementById('ed-teamA').value, teamAStatus: document.getElementById('ed-teamA-status').value, teamAFee: document.getElementById('ed-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('ed-teamB').value, teamBStatus: document.getElementById('ed-teamB-status').value, teamBFee: document.getElementById('ed-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('ed-fee').value, umpireCount: document.getElementById('ed-ump').value, refreshmentDetail: document.getElementById('ed-ref-detail').value, refreshmentAmount: document.getElementById('ed-ref-amt').value, refreshmentPaidBy: document.getElementById('ed-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('ed-rem').value };
+      if (!await askConfirm({ title: overwrite ? 'Overwrite existing booking?' : 'Save match changes?', message: `Apply changes to ${matchId}?`, okText: overwrite ? 'Yes, Overwrite' : 'Save Changes', danger: overwrite })) return;
+      const btn = document.getElementById('save-edit-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating match...');
+      const res = await apiPost({ action: 'updateMatchDetails', payload });
+      hideLoader(); btn.textContent = 'Save Changes'; btn.disabled = false;
+      if (!res || !res.ok) { if (res && res.conflict) { document.getElementById('edit-conflict-warn').textContent = res.error; document.getElementById('edit-conflict-warn').style.display = 'block'; document.getElementById('edit-conflict-override-wrap').style.display = 'flex'; } return showBanner('Update failed: ' + ((res && res.error) || ''), true); }
+      const diff = diffObjects({ date: toIsoDate(before['Date']), slot: before['Time Slot'], teamA: before['Team A'], teamAStatus: before['Team A Status'], teamAFee: before['Team A Fee'], teamACollector: before['Team A Collector'], teamB: before['Team B'], teamBStatus: before['Team B Status'], teamBFee: before['Team B Fee'], teamBCollector: before['Team B Collector'], groundFee: before['Ground Fee'], umpireCount: before['Umpire Count'], refreshmentAmount: before['Refreshment Amount'], remarks: before['Remarks'] }, payload);
+      appendDetailedAudit(overwrite ? 'MATCH_OVERWRITE' : 'MATCH_EDIT', `Updated match ${matchId} (${payload.teamA} vs ${payload.teamB})`, diff);
+      cancelMatchEdit(); loadData(true);
+    }
     function syncCustomReceiver() { const sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom'); custom.style.display = sel.value === '__custom__' ? 'block' : 'none'; if (sel.value === '__custom__') custom.focus(); }
     function openPaymentPopup(event, matchId, side, currentStatus) { if (isViewOnly()) return; if (event) event.stopPropagation(); const matchObj = findMatchById(matchId), isPaid = String(currentStatus || '').trim().toLowerCase() === 'paid', nextStatus = isPaid ? 'Pending' : 'Paid', teamName = matchObj ? (side === 'B' ? matchObj['Team B'] : matchObj['Team A']) : ('Team ' + side), existingCollector = matchObj ? String(matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] || matchObj['Received By'] || '').trim() : ''; PENDING_PAYMENT = { matchId, side, nextStatus, prevStatus: currentStatus }; document.getElementById('pay-modal-title').textContent = nextStatus === 'Paid' ? 'Mark as Paid' : 'Mark as Pending'; document.getElementById('pay-modal-subtitle').textContent = `${matchId} · ${teamName || ('Team ' + side)}`; document.getElementById('pay-error').textContent = ''; document.getElementById('pay-note').value = ''; const recWrap = document.getElementById('pay-received-wrap'), sel = document.getElementById('pay-received-select'), custom = document.getElementById('pay-received-custom'); custom.value = ''; custom.style.display = 'none'; if (nextStatus === 'Paid') { recWrap.style.display = 'block'; const preset = ['Raj', 'Rahul', 'Arindam'].find(p => p.toLowerCase() === existingCollector.toLowerCase()); if (preset) sel.value = preset; else if (existingCollector) { sel.value = '__custom__'; custom.value = existingCollector; custom.style.display = 'block'; } else sel.value = (CURRENT_USER && ['Raj', 'Rahul', 'Arindam'].includes(CURRENT_USER.name)) ? CURRENT_USER.name : 'Raj'; document.getElementById('pay-submit-btn').textContent = 'Confirm Paid'; } else { recWrap.style.display = 'none'; document.getElementById('pay-submit-btn').textContent = 'Confirm Pending'; } toggleModal('payment-modal', true); }
-    async function submitPaymentModal(e) { e.preventDefault(); if (!PENDING_PAYMENT) return; const { matchId, side, nextStatus, prevStatus } = PENDING_PAYMENT; let receivedBy = ''; if (nextStatus === 'Paid') { const selVal = document.getElementById('pay-received-select').value; receivedBy = selVal === '__custom__' ? document.getElementById('pay-received-custom').value.trim() : selVal; if (!receivedBy) { document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.'; return; } } const note = document.getElementById('pay-note').value.trim(), btn = document.getElementById('pay-submit-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating payment...'); const matchObj = findMatchById(matchId); if (matchObj) { matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus; if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy; } renderMatches(); renderDues(); renderSummary(); const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus, receivedBy, note }); hideLoader(); btn.disabled = false; if (!res || !res.ok) { if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = prevStatus; renderMatches(); renderDues(); renderSummary(); document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error'); return; } PENDING_PAYMENT = null; closeModalByBack('payment-modal'); loadData(true); }
+    async function submitPaymentModal(e) {
+      e.preventDefault(); if (!PENDING_PAYMENT) return; const { matchId, side, nextStatus, prevStatus } = PENDING_PAYMENT; let receivedBy = '';
+      if (nextStatus === 'Paid') { const selVal = document.getElementById('pay-received-select').value; receivedBy = selVal === '__custom__' ? document.getElementById('pay-received-custom').value.trim() : selVal; if (!receivedBy) { document.getElementById('pay-error').textContent = 'Please select or enter who received the payment.'; return; } }
+      const note = document.getElementById('pay-note').value.trim(), btn = document.getElementById('pay-submit-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Updating payment...');
+      const matchObj = findMatchById(matchId); if (matchObj) { matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = nextStatus; if (nextStatus === 'Paid') matchObj[side === 'B' ? 'Team B Collector' : 'Team A Collector'] = receivedBy; }
+      renderMatches(); renderDues(); renderSummary();
+      const res = await apiPost({ action: 'updateTeamPaymentStatus', matchId, side, status: nextStatus, receivedBy, note });
+      hideLoader(); btn.disabled = false;
+      if (!res || !res.ok) { if (matchObj) matchObj[side === 'B' ? 'Team B Status' : 'Team A Status'] = prevStatus; renderMatches(); renderDues(); renderSummary(); document.getElementById('pay-error').textContent = 'Update failed: ' + ((res && res.error) || 'Unknown error'); return; }
+      appendDetailedAudit('PAYMENT_UPDATE', `${matchId} · Team ${side} (${matchObj ? (matchObj[side === 'B' ? 'Team B' : 'Team A'] || '') : ''})`, `Status: "${prevStatus}" → "${nextStatus}"${receivedBy ? `\nReceived By: ${receivedBy}` : ''}${note ? `\nNote: ${note}` : ''}`);
+      PENDING_PAYMENT = null; closeModalByBack('payment-modal'); loadData(true);
+    }
     function renderTeamToggleButton(matchId, side, status) { const s = String(status || '').trim().toLowerCase(); if (s === 'n/a') return `<span class="badge na">N/A</span>`; const isPaid = s === 'paid', displayStatus = isPaid ? 'Paid' : 'Pending'; if (isViewOnly()) return `<span class="badge ${badgeClass(displayStatus)}" style="margin-top:6px;">${displayStatus}</span>`; return `<button type="button" class="badge toggle-btn ${badgeClass(displayStatus)}" onpointerdown="event.stopPropagation()" onclick="openPaymentPopup(event, '${matchId}', '${side}', '${displayStatus}')">${displayStatus} · ${isPaid ? 'Mark Pending' : 'Mark Paid'}</button>`; }
     function renderMatches() {
       const from = document.getElementById('filter-from').value, to = document.getElementById('filter-to').value, q = (document.getElementById('match-search').value || '').trim().toLowerCase(), viewOnly = isViewOnly();
@@ -1351,12 +1369,32 @@
     function renderDues() { const dues = []; (APP_DATA.matches || []).forEach(m => { if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return; const matchId = m['Match ID'] || '', dateSlot = formatDateSlot(m['Date'], m['Time Slot']), groundFee = parseCurrencyNum(m['Ground Fee']), statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase(), feeAVal = parseCurrencyNum(m['Team A Fee']), feeBVal = parseCurrencyNum(m['Team B Fee']), hasSplitFees = (feeAVal > 0 || feeBVal > 0); if (isUnpaidStatus(statusA)) { const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2); if (feeA > 0) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA }); } if (isUnpaidStatus(statusB)) { const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2); if (feeB > 0) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB }); } }); const totalDue = dues.reduce((s, d) => s + d.fee, 0); document.getElementById('dues-count-pill').textContent = dues.length; document.getElementById('dues-summary').innerHTML = `<div class="card" style="margin:0;"><div class="kpi-label">Total Due Amount</div><div class="kpi-val" style="color:${totalDue ? 'var(--danger)' : 'var(--accent)'};">${formatINR(totalDue)}</div></div><div class="card" style="margin:0;"><div class="kpi-label">Unpaid / Pending Teams</div><div class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};">${dues.length}</div></div>`; document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card status-partial clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top" style="flex-wrap:wrap;"><strong>${d.team}</strong><span class="muted">${d.dateSlot}</span></div><div class="muted num" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>'; }
     function renderVacant() { const fromIso = document.getElementById('vacant-from').value, toIso = document.getElementById('vacant-to').value || fromIso; if (!fromIso) return; const startD = parseDateSafe(fromIso), endD = parseDateSafe(toIso); if (!startD || !endD) return; if (endD < startD) { document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:var(--danger);">"Till Date" must be on or after "From Date".</span>`; document.getElementById('vacant-container').innerHTML = ''; return; } const totalDays = Math.min(62, Math.floor((endD - startD) / 86400000) + 1), matchesByDate = new Map(); (APP_DATA.matches || []).forEach(m => { if (m['Time Slot'] === 'Open') return; const iso = toIsoDate(m['Date']); if (!iso) return; if (!matchesByDate.has(iso)) matchesByDate.set(iso, []); matchesByDate.get(iso).push(m); }); let vacantCount = 0, bookedCount = 0, html = ''; for (let i = 0; i < totalDays; i++) { const cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i), iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`, dayMatches = matchesByDate.get(iso) || []; html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatShortDateWithDay(iso)}</strong></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => { const match = dayMatches.find(m => m['Time Slot'] === slot); if (match) { bookedCount += 1; return `<div class="card status-unpaid clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; } vacantCount += 1; return `<div class="card status-settled" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:#34d399;">Available for booking</div></div>`; }).join('') + `</div>`; } document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatShortDateWithDay(fromIso)} → ${formatShortDateWithDay(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`; document.getElementById('vacant-container').innerHTML = html; }
     function renderExpenses() { const viewOnly = isViewOnly(), monthSel = document.getElementById('exp-month-select'), monthKeys = getAvailableMonthKeys(), defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all', prevMonth = monthSel ? monthSel.value : ''; if (monthSel) { monthSel.innerHTML = `<option value="all">All Months</option>` + monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join(''); monthSel.value = (prevMonth && (prevMonth === 'all' || monthKeys.includes(prevMonth))) ? prevMonth : defaultMonth; } const activeMonth = monthSel ? monthSel.value : 'all', exps = (APP_DATA.expenses || []).filter(e => activeMonth === 'all' || getMonthKeyFromDate(e['Date']) === activeMonth).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' })), matchRefs = (APP_DATA.matches || []).filter(m => activeMonth === 'all' || getMonthKeyFromDate(m['Date']) === activeMonth).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0), dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0); document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(refTotal)}</div></div>`; const combined = [...exps, ...matchRefs], handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 }; combined.forEach(item => { const o = normalizeOwner(item.paidBy); handlerMap[o] = (handlerMap[o] || 0) + item.amount; }); document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(p => `<span class="handler-chip"><span>${p}</span><strong>${formatINR(handlerMap[p] || 0)}</strong></span>`).join('')}</div>`; const filtered = combined.filter(item => (EXPENSE_TYPE_FILTER === 'all' || item.expType === EXPENSE_TYPE_FILTER) && (EXPENSE_OWNER_FILTER === 'all' || normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER)), scopeLabel = activeMonth === 'all' ? 'All Months' : activeMonth; document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${scopeLabel} · ${EXPENSE_TYPE_FILTER === 'all' ? 'Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`; const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); }); document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => { const clickAttr = item.kind === 'refreshment' ? `onclick="openMatchDetail('${item.matchId}', false)"` : (viewOnly ? '' : `onclick="openEditExpense('${item.id}')"`); const dateLabel = item.slot ? formatDateSlot(item.dateRaw, item.slot) : formatShortDateWithDay(item.dateRaw); return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top" style="flex-wrap:wrap;"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong class="num" style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${dateLabel}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`; }).join('') : `<div class="card muted">No expenses for ${scopeLabel} under this filter.</div>`; }
-    async function submitMatch(e) { e.preventDefault(); syncAddMatchGroundFee(); const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked; if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true); if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${formatDateSlot(document.getElementById('f-date').value, document.getElementById('f-slot').value)}?`, okText: 'Yes, Overwrite', danger: true })) return; const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving booking...'); const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim(); const res = await apiPost({ action: 'addMatch', payload: { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value } }); hideLoader(); btn.textContent = 'Save Booking'; btn.disabled = false; if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true); document.getElementById('match-form').reset(); resetAddMatchDefaults(); closeModalByBack('match-modal'); loadData(true); }
-    async function submitExpense(e) { e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...'); const res = await apiPost({ action: 'addExpense', payload: { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value } }); hideLoader(); btn.textContent = 'Save Expense'; btn.disabled = false; if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true); document.getElementById('exp-form').reset(); closeModalByBack('exp-modal'); loadData(true); }
+    async function submitMatch(e) {
+      e.preventDefault(); syncAddMatchGroundFee(); const warnVisible = document.getElementById('double-book-warn').style.display === 'block', overrideChecked = document.getElementById('f-override-booking').checked;
+      if (warnVisible && !overrideChecked) return showBanner('Slot already booked. Check "Overwrite existing match" to replace it.', true);
+      if (overrideChecked && !await askConfirm({ title: 'Overwrite existing booking?', message: `Replace booking on ${formatDateSlot(document.getElementById('f-date').value, document.getElementById('f-slot').value)}?`, okText: 'Yes, Overwrite', danger: true })) return;
+      const btn = document.getElementById('save-match-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving booking...');
+      const byA = document.getElementById('f-by-a').value.trim(), byB = document.getElementById('f-by-b').value.trim();
+      const payload = { date: document.getElementById('f-date').value, day: document.getElementById('f-day').value, slot: document.getElementById('f-slot').value, overwrite: overrideChecked, teamA: document.getElementById('f-teamA').value, teamAStatus: document.getElementById('f-teamA-status').value, teamAFee: document.getElementById('f-teamA-fee').value, teamACollector: byA, teamB: document.getElementById('f-teamB').value, teamBStatus: document.getElementById('f-teamB-status').value, teamBFee: document.getElementById('f-teamB-fee').value, teamBCollector: byB, groundFee: document.getElementById('f-fee').value, umpireCount: document.getElementById('f-ump').value, refreshmentDetail: document.getElementById('f-ref-detail').value, refreshmentAmount: document.getElementById('f-ref-amt').value, refreshmentPaidBy: document.getElementById('f-ref-by').value, receivedBy: [byA, byB].filter(Boolean).join(' / '), remarks: document.getElementById('f-rem').value };
+      const res = await apiPost({ action: 'addMatch', payload });
+      hideLoader(); btn.textContent = 'Save Booking'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Save failed: ' + (res && res.error), true);
+      appendDetailedAudit(overrideChecked ? 'MATCH_OVERWRITE' : 'MATCH_ADD', `${formatDateSlot(payload.date, payload.slot)} · ${payload.teamA} vs ${payload.teamB}`, `Fee=${formatINR(payload.groundFee)}, A=${payload.teamAStatus}(${formatINR(payload.teamAFee)}), B=${payload.teamBStatus}(${formatINR(payload.teamBFee)}), Umpires=${payload.umpireCount}, Ref=${formatINR(payload.refreshmentAmount)}`);
+      document.getElementById('match-form').reset(); resetAddMatchDefaults(); closeModalByBack('match-modal'); loadData(true);
+    }
+    async function submitExpense(e) {
+      e.preventDefault(); const btn = document.getElementById('save-exp-btn'); btn.textContent = 'Saving...'; btn.disabled = true; showLoader('Saving expense...');
+      const payload = { date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, category: document.getElementById('e-cat').value, amount: document.getElementById('e-amt').value, paidBy: normalizeOwner(document.getElementById('e-by').value), notes: document.getElementById('e-notes').value };
+      const res = await apiPost({ action: 'addExpense', payload });
+      hideLoader(); btn.textContent = 'Save Expense'; btn.disabled = false;
+      if (!res || !res.ok) return showBanner('Expense save failed: ' + (res && res.error), true);
+      appendDetailedAudit('EXPENSE_ADD', `${payload.type} · ${payload.category} · ${formatINR(payload.amount)}`, `Date=${payload.date}, PaidBy=${payload.paidBy}${payload.notes ? ', Notes=' + payload.notes : ''}`);
+      document.getElementById('exp-form').reset(); closeModalByBack('exp-modal'); loadData(true);
+    }
 
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('vacant-from').value = todayIso; document.getElementById('vacant-to').value = todayIso; document.getElementById('e-date').value = todayIso;
-    resetAddMatchDefaults(); renderInventory(); renderVacant(); clearSession(); syncDockIndicator();
+    resetAddMatchDefaults(); renderInventory(); renderVacant(); renderActivity(); clearSession(); syncDockIndicator();
     window.addEventListener('pagehide', () => { AUTH_TOKEN = ''; CURRENT_USER = null; });
   </script>
 </body>
