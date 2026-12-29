@@ -44,32 +44,32 @@
     }
 
     :root[data-theme="light"] {
-      --bg: #f2f5f9;
+      --bg: #eef2f7;
       --surface: #ffffff;
       --card: #ffffff;
       --card-hover: #f8fafc;
-      --border: rgba(15, 23, 42, 0.10);
-      --border-strong: rgba(15, 23, 42, 0.18);
-      --text: #0f172a;
-      --muted: #5b6b82;
-      --accent: #059669;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.26);
+      --text: #0b1324;
+      --muted: #475569;
+      --accent: #047857;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(5, 150, 105, 0.12);
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.11);
-      --warn: #d97706;
-      --warn-soft: rgba(217, 119, 6, 0.12);
-      --info: #0284c7;
-      --info-soft: rgba(2, 132, 199, 0.11);
-      --glass-top: rgba(255, 255, 255, 0.82);
-      --glass-nav: rgba(255, 255, 255, 0.90);
-      --backdrop: rgba(15, 23, 42, 0.34);
-      --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06);
-      --shadow-sheet: 0 24px 60px rgba(15, 23, 42, 0.22);
-      --glow-1: rgba(16, 185, 129, 0.10);
-      --glow-2: rgba(2, 132, 199, 0.07);
-      --diff-text: #1e293b;
-      --sheen: rgba(255, 255, 255, 0.75);
+      --accent-soft: rgba(4, 120, 87, 0.12);
+      --danger: #be123c;
+      --danger-soft: rgba(190, 18, 60, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.13);
+      --info: #0369a1;
+      --info-soft: rgba(3, 105, 161, 0.12);
+      --glass-top: rgba(248, 250, 252, 0.88);
+      --glass-nav: rgba(255, 255, 255, 0.94);
+      --backdrop: rgba(15, 23, 42, 0.42);
+      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-sheet: 0 24px 60px rgba(15, 23, 42, 0.24);
+      --glow-1: rgba(4, 120, 87, 0.08);
+      --glow-2: rgba(3, 105, 161, 0.06);
+      --diff-text: #0f172a;
+      --sheen: rgba(255, 255, 255, 0.65);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -157,6 +157,23 @@
     .toggle-btn { cursor: pointer; margin-top: 7px; min-height: 34px; transition: transform 180ms var(--ease-press); }
     .toggle-btn:active { transform: scale(0.95); }
 
+    :root[data-theme="light"] .badge.paid,
+    :root[data-theme="light"] .badge.active,
+    :root[data-theme="light"] .badge.vacant,
+    :root[data-theme="light"] .badge.instock {
+      border-color: rgba(4, 120, 87, 0.32);
+    }
+    :root[data-theme="light"] .badge.pending,
+    :root[data-theme="light"] .badge.partial,
+    :root[data-theme="light"] .badge.lowstock {
+      border-color: rgba(180, 83, 9, 0.34);
+    }
+    :root[data-theme="light"] .badge.booked,
+    :root[data-theme="light"] .badge.inactive,
+    :root[data-theme="light"] .badge.outstock {
+      border-color: rgba(190, 18, 60, 0.32);
+    }
+
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-sm, .icon-btn, .btn, .btn-danger, .btn-danger-sm {
       border: 1px solid var(--border);
@@ -174,6 +191,10 @@
     .icon-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
     .btn { width: 100%; min-height: 44px; padding: 11px 14px; background: linear-gradient(180deg, #10b981, #059669); color: var(--accent-ink); border-color: transparent; font-size: 14px; font-weight: 750; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25); }
     .btn:hover { filter: brightness(1.05); }
+    :root[data-theme="light"] .btn {
+      background: linear-gradient(180deg, #059669, #047857);
+      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.22);
+    }
     .btn-danger { width: 100%; min-height: 44px; padding: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.34); font-size: 14px; }
     .btn-danger-sm { min-height: 32px; padding: 5px 9px; font-size: 11px; background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.3); }
     .btn:disabled, .btn-sm:disabled, .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -424,6 +445,11 @@
       will-change: transform, width;
     }
     .nav-indicator.tracking { transition: none !important; }
+    :root[data-theme="light"] .nav-indicator {
+      background: linear-gradient(180deg, rgba(4, 120, 87, 0.16), rgba(4, 120, 87, 0.08));
+      border-color: rgba(4, 120, 87, 0.34);
+      box-shadow: 0 2px 10px rgba(4, 120, 87, 0.10);
+    }
 
     .bnav-btn {
       position: relative;
@@ -639,6 +665,9 @@
 
         <!-- DUES -->
         <section id="tab-dues" class="tab-panel">
+          <div class="filter-bar">
+            <select id="dues-month-select" onchange="renderDues()"></select>
+          </div>
           <div id="dues-summary" class="kpi-grid" style="margin-bottom:10px;"></div>
           <div id="dues-container"></div>
         </section>
@@ -946,7 +975,7 @@
       const effective = mode === 'auto' ? (systemThemeMedia && systemThemeMedia.matches ? 'dark' : 'light') : mode;
       document.documentElement.setAttribute('data-theme', effective);
       const meta = document.getElementById('meta-theme-color');
-      if (meta) meta.setAttribute('content', effective === 'dark' ? '#070c14' : '#f2f5f9');
+      if (meta) meta.setAttribute('content', effective === 'dark' ? '#070c14' : '#eef2f7');
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) {
         btn.textContent = mode === 'auto' ? '🌗' : (mode === 'dark' ? '🌙' : '☀️');
@@ -1518,7 +1547,56 @@
     }
     (function bindMatchesDelegation() { const container = document.getElementById('matches-container'); container.addEventListener('click', (e) => { const delBtn = e.target.closest('[data-delete-id]'); if (delBtn) { e.preventDefault(); e.stopPropagation(); deleteSlot(delBtn.getAttribute('data-delete-id')); return; } if (e.target.closest('.toggle-btn')) return; const card = e.target.closest('.card[data-match-id]'); if (card) openMatchDetail(card.getAttribute('data-match-id'), false); }); })();
 
-    function renderDues() { const dues = []; (APP_DATA.matches || []).forEach(m => { if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return; const matchId = m['Match ID'] || '', dateSlot = formatDateSlot(m['Date'], m['Time Slot']), groundFee = parseCurrencyNum(m['Ground Fee']), statusA = String(m['Team A Status'] || '').trim().toLowerCase(), statusB = String(m['Team B Status'] || '').trim().toLowerCase(), feeAVal = parseCurrencyNum(m['Team A Fee']), feeBVal = parseCurrencyNum(m['Team B Fee']), hasSplitFees = (feeAVal > 0 || feeBVal > 0); if (isUnpaidStatus(statusA)) { const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2); if (feeA > 0) dues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, fee: feeA }); } if (isUnpaidStatus(statusB)) { const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2); if (feeB > 0) dues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, fee: feeB }); } }); const totalDue = dues.reduce((s, d) => s + d.fee, 0); document.getElementById('dues-count-pill').textContent = dues.length; document.getElementById('dues-summary').innerHTML = `<div class="card" style="margin:0;"><div class="kpi-label">Total Due Amount</div><div class="kpi-val" style="color:${totalDue ? 'var(--danger)' : 'var(--accent)'};">${formatINR(totalDue)}</div></div><div class="card" style="margin:0;"><div class="kpi-label">Unpaid / Pending Teams</div><div class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};">${dues.length}</div></div>`; document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card status-partial clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top" style="flex-wrap:wrap;"><strong>${d.team}</strong><span class="muted">${d.dateSlot}</span></div><div class="muted num" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : '<div class="card muted">All logged teams are marked Paid.</div>'; }
+    function renderDues() {
+      const monthSel = document.getElementById('dues-month-select');
+      const monthKeys = getAvailableMonthKeys();
+      const defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all';
+      const prevMonth = monthSel ? monthSel.value : '';
+
+      if (monthSel) {
+        monthSel.innerHTML = `<option value="all">All Months</option>` + monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join('');
+        monthSel.value = (prevMonth && (prevMonth === 'all' || monthKeys.includes(prevMonth))) ? prevMonth : defaultMonth;
+      }
+
+      const activeMonth = monthSel ? monthSel.value : 'all';
+      const allDues = [];
+
+      (APP_DATA.matches || []).forEach(m => {
+        if (String(m['Time Slot'] || '').trim().toLowerCase() === 'open') return;
+        const matchId = m['Match ID'] || '';
+        const dateSlot = formatDateSlot(m['Date'], m['Time Slot']);
+        const monthKey = getMonthKeyFromDate(m['Date']);
+        const isoDate = toIsoDate(m['Date']) || '0000-00-00';
+        const groundFee = parseCurrencyNum(m['Ground Fee']);
+        const statusA = String(m['Team A Status'] || '').trim().toLowerCase();
+        const statusB = String(m['Team B Status'] || '').trim().toLowerCase();
+        const feeAVal = parseCurrencyNum(m['Team A Fee']);
+        const feeBVal = parseCurrencyNum(m['Team B Fee']);
+        const hasSplitFees = (feeAVal > 0 || feeBVal > 0);
+
+        if (isUnpaidStatus(statusA)) {
+          const feeA = hasSplitFees ? feeAVal : (statusB === 'n/a' ? groundFee : groundFee / 2);
+          if (feeA > 0) allDues.push({ matchId, side: 'A', team: m['Team A'] || 'TBD', status: m['Team A Status'], dateSlot, monthKey, isoDate, slot: m['Time Slot'], fee: feeA });
+        }
+        if (isUnpaidStatus(statusB)) {
+          const feeB = hasSplitFees ? feeBVal : (statusA === 'n/a' ? 0 : groundFee / 2);
+          if (feeB > 0) allDues.push({ matchId, side: 'B', team: m['Team B'] || 'TBD', status: m['Team B Status'], dateSlot, monthKey, isoDate, slot: m['Time Slot'], fee: feeB });
+        }
+      });
+
+      document.getElementById('dues-count-pill').textContent = allDues.length;
+
+      const dues = allDues
+        .filter(d => activeMonth === 'all' || d.monthKey === activeMonth)
+        .sort((a, b) => b.isoDate.localeCompare(a.isoDate) || slotRank(a.slot) - slotRank(b.slot));
+
+      const totalDue = dues.reduce((s, d) => s + d.fee, 0);
+      const scopeLabel = activeMonth === 'all' ? 'All Months' : activeMonth;
+
+      document.getElementById('dues-summary').innerHTML = `<div class="card" style="margin:0;"><div class="kpi-label">Due Amount (${scopeLabel})</div><div class="kpi-val" style="color:${totalDue ? 'var(--danger)' : 'var(--accent)'};">${formatINR(totalDue)}</div></div><div class="card" style="margin:0;"><div class="kpi-label">Pending Teams (${scopeLabel})</div><div class="kpi-val" style="color:${dues.length ? 'var(--warn)' : 'var(--accent)'};">${dues.length}</div></div>`;
+      document.getElementById('dues-container').innerHTML = dues.length ? dues.map(d => `<div class="card status-partial clickable" onclick="openMatchDetail('${d.matchId}', false)"><div class="row-top" style="flex-wrap:wrap;"><strong>${d.team}</strong><span class="muted">${d.dateSlot}</span></div><div class="muted num" style="margin-bottom:8px;">Match ${d.matchId} · Team ${d.side} · Due: <strong style="color:var(--warn);">${formatINR(d.fee)}</strong></div>${renderTeamToggleButton(d.matchId, d.side, d.status)}</div>`).join('') : `<div class="card muted">No unpaid or pending dues for ${scopeLabel}.</div>`;
+    }
+
     function renderVacant() { const fromIso = document.getElementById('vacant-from').value, toIso = document.getElementById('vacant-to').value || fromIso; if (!fromIso) return; const startD = parseDateSafe(fromIso), endD = parseDateSafe(toIso); if (!startD || !endD) return; if (endD < startD) { document.getElementById('vacant-summary').innerHTML = `<span class="muted" style="color:var(--danger);">"Till Date" must be on or after "From Date".</span>`; document.getElementById('vacant-container').innerHTML = ''; return; } const totalDays = Math.min(62, Math.floor((endD - startD) / 86400000) + 1), matchesByDate = new Map(); (APP_DATA.matches || []).forEach(m => { if (m['Time Slot'] === 'Open') return; const iso = toIsoDate(m['Date']); if (!iso) return; if (!matchesByDate.has(iso)) matchesByDate.set(iso, []); matchesByDate.get(iso).push(m); }); let vacantCount = 0, bookedCount = 0, html = ''; for (let i = 0; i < totalDays; i++) { const cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i), iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`, dayMatches = matchesByDate.get(iso) || []; html += `<div class="vacant-day-group"><div class="vacant-day-header"><strong>${formatShortDateWithDay(iso)}</strong></div>` + ['Slot 1', 'Slot 2', 'Slot 3'].map(slot => { const match = dayMatches.find(m => m['Time Slot'] === slot); if (match) { bookedCount += 1; return `<div class="card status-unpaid clickable" style="margin-bottom:8px;" onclick="openMatchDetail('${match['Match ID']}', false)"><div class="row-top"><strong>${slot}</strong><span class="badge booked">Booked</span></div><div class="muted">${[match['Team A'], match['Team B']].filter(x => x && x !== 'TBD').join(' vs ') || 'Reserved'}</div></div>`; } vacantCount += 1; return `<div class="card status-settled" style="margin-bottom:8px;"><div class="row-top"><strong>${slot}</strong><span class="badge vacant">Vacant</span></div><div class="muted" style="color:var(--accent);">Available for booking</div></div>`; }).join('') + `</div>`; } document.getElementById('vacant-summary').innerHTML = `<div><div class="kpi-label">${totalDays} Day${totalDays === 1 ? '' : 's'} Checked</div><div class="muted">${formatShortDateWithDay(fromIso)} → ${formatShortDateWithDay(toIso)}</div></div><div style="text-align:right;"><span class="badge vacant">${vacantCount} Vacant</span> <span class="badge booked">${bookedCount} Booked</span></div>`; document.getElementById('vacant-container').innerHTML = html; }
     function renderExpenses() { const viewOnly = isViewOnly(), monthSel = document.getElementById('exp-month-select'), monthKeys = getAvailableMonthKeys(), defaultMonth = document.getElementById('month-select')?.value || monthKeys[0] || 'all', prevMonth = monthSel ? monthSel.value : ''; if (monthSel) { monthSel.innerHTML = `<option value="all">All Months</option>` + monthKeys.map(mk => `<option value="${mk}">${mk}</option>`).join(''); monthSel.value = (prevMonth && (prevMonth === 'all' || monthKeys.includes(prevMonth))) ? prevMonth : defaultMonth; } const activeMonth = monthSel ? monthSel.value : 'all', exps = (APP_DATA.expenses || []).filter(e => activeMonth === 'all' || getMonthKeyFromDate(e['Date']) === activeMonth).map(e => ({ kind: normalizeExpenseType(e['Type'], e['Category']).toLowerCase(), expType: normalizeExpenseType(e['Type'], e['Category']), id: e['Expense ID'] || '', dateRaw: e['Date'], category: e['Category'] || 'Expense', amount: parseCurrencyNum(e['Amount']), paidBy: normalizeOwner(e['Paid By']), notes: e['Notes'] || '' })), matchRefs = (APP_DATA.matches || []).filter(m => activeMonth === 'all' || getMonthKeyFromDate(m['Date']) === activeMonth).map(m => ({ kind: 'refreshment', expType: 'Refreshment', matchId: m['Match ID'] || '', id: m['Match ID'] || '', dateRaw: m['Date'], slot: m['Time Slot'] || '', category: String(m['Refreshment Detail'] || '').trim() ? `Refreshment · ${String(m['Refreshment Detail']).trim()}` : 'Match Refreshment', amount: parseCurrencyNum(m['Refreshment Amount']), paidBy: normalizeOwner(m['Refreshment Paid By'] || m['Team A Collector'] || m['Team B Collector'] || m['Received By']), notes: [m['Match ID'], m['Time Slot']].filter(Boolean).join(' · ') })).filter(r => r.amount > 0), dailyTotal = exps.filter(x => x.expType === 'Daily').reduce((s, x) => s + x.amount, 0), fixedTotal = exps.filter(x => x.expType === 'Fixed').reduce((s, x) => s + x.amount, 0), refTotal = matchRefs.reduce((s, x) => s + x.amount, 0); document.getElementById('expense-type-kpis').innerHTML = `<div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Daily</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(dailyTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Fixed</div><div class="kpi-val" style="font-size:16px;color:var(--info);">${formatINR(fixedTotal)}</div></div><div class="card" style="margin:0;padding:11px;"><div class="kpi-label">Refreshment</div><div class="kpi-val" style="font-size:16px;color:var(--warn);">${formatINR(refTotal)}</div></div>`; const combined = [...exps, ...matchRefs], handlerMap = { Raj: 0, Rahul: 0, Unassigned: 0 }; combined.forEach(item => { const o = normalizeOwner(item.paidBy); handlerMap[o] = (handlerMap[o] || 0) + item.amount; }); document.getElementById('expense-handlers-container').innerHTML = `<div class="chip-row">${['Raj', 'Rahul', 'Unassigned'].map(p => `<span class="handler-chip"><span>${p}</span><strong>${formatINR(handlerMap[p] || 0)}</strong></span>`).join('')}</div>`; const filtered = combined.filter(item => (EXPENSE_TYPE_FILTER === 'all' || item.expType === EXPENSE_TYPE_FILTER) && (EXPENSE_OWNER_FILTER === 'all' || normalizeOwner(item.paidBy) === EXPENSE_OWNER_FILTER)), scopeLabel = activeMonth === 'all' ? 'All Months' : activeMonth; document.getElementById('expenses-total').innerHTML = `<div><div class="kpi-label">${scopeLabel} · ${EXPENSE_TYPE_FILTER === 'all' ? 'Expenses' : EXPENSE_TYPE_FILTER + ' Expenses'}</div><div class="muted">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div></div><span class="kpi-val" style="color:var(--warn);margin:0;">${formatINR(filtered.reduce((s, x) => s + x.amount, 0))}</span>`; const sorted = filtered.slice().sort((a, b) => { const da = parseDateSafe(a.dateRaw), db = parseDateSafe(b.dateRaw); return (da && db && db - da !== 0) ? db - da : String(b.id).localeCompare(String(a.id)); }); document.getElementById('expenses-container').innerHTML = sorted.length ? sorted.map(item => { const clickAttr = item.kind === 'refreshment' ? `onclick="openMatchDetail('${item.matchId}', false)"` : (viewOnly ? '' : `onclick="openEditExpense('${item.id}')"`); const dateLabel = item.slot ? formatDateSlot(item.dateRaw, item.slot) : formatShortDateWithDay(item.dateRaw); return `<div class="card ${item.kind === 'refreshment' || !viewOnly ? 'clickable' : ''}" ${clickAttr}><div class="row-top" style="flex-wrap:wrap;"><div><strong>${item.category}</strong><span class="muted" style="margin-left:6px;">${item.id}</span></div><div style="display:flex;gap:8px;align-items:center;"><strong class="num" style="color:var(--warn);font-size:15px;">${formatINR(item.amount)}</strong>${item.kind !== 'refreshment' ? `<button type="button" class="btn-danger-sm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();deleteExpense('${item.id}')">Delete</button>` : ''}</div></div><div class="exp-meta">${item.kind === 'refreshment' ? '<span class="exp-tag ref">Match Refreshment</span>' : item.expType === 'Fixed' ? '<span class="exp-tag fixed">Fixed Expense</span>' : '<span class="exp-tag">Daily Expense</span>'}<span class="exp-tag">${dateLabel}</span><span class="exp-tag">Paid by: ${item.paidBy}</span></div>${item.notes ? `<div class="muted" style="margin-top:8px;">${item.notes}</div>` : ''}</div>`; }).join('') : `<div class="card muted">No expenses for ${scopeLabel} under this filter.</div>`; }
     async function submitMatch(e) {
